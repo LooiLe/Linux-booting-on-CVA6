@@ -104,3 +104,8 @@ secrets/
 secrets.json
 secrets.yaml
 secrets.yml
+
+# CVA6 artifacts selected for transfer outside generated build trees
+!/hardware/fpga/ariane_xilinx.bit
+!/firmware/baremetal/rvkrypto_cva6/hash_bench.elf
+!/hardware/device-tree/**/*.dtb
