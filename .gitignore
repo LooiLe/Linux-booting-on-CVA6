@@ -29,7 +29,6 @@ toolchains/
 *.dll
 *.dylib
 *.exe
-*.elf
 *.ko
 *.mod
 *.mod.c
@@ -56,7 +55,6 @@ toolchains/
 *.xsa
 
 # Firmware, kernel and root filesystem outputs
-*.bin
 *.hex
 *.map
 *.dtb
