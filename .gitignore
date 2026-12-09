@@ -48,13 +48,13 @@ toolchains/
 *.ltx
 *.wdb
 *.vcd
-*.bit
 *.bit.gz
 *.mcs
 *.prm
 *.xsa
 
 # Firmware, kernel and root filesystem outputs
+*.bin
 *.hex
 *.map
 *.dtb
