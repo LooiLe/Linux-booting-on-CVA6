@@ -4,7 +4,7 @@ Start here when opening a Codex session or refreshing either ChatGPT conversatio
 
 ## Objective and current baseline
 
-Boot Linux on the existing Digilent Genesys II FPGA at TUMCREATE using upstream OpenHW CVA6, as confirmed by the project owner. The separate customised QUASAR ML-DSA integration is future work. Its RTL and bare-metal work are documented in the [comparative fork audit](rtl-audit.md).
+The approved first experiment is **BOOT-001 — SHA3 v3 hardware compatibility boot using the upstream CVA6 SDK** on the Digilent Genesys II at TUMCREATE. The operator reports directly programming the recovered SHA3 v3 bitstream and subsequently powering off the board. A pristine upstream hardware baseline and customised QUASAR ML-DSA integration are separate milestones. [Programming history](hardware-audit.md#2026-12-10--boot-001b1-programming-history-and-reset) · [Engineering decision](engineering-decisions.md#2026-12-10--sha3-v3-approved-for-the-first-sdk-compatibility-run)
 
 The pinned Genesys II RV64 SDK build succeeded. The firmware, Linux FIT and SD image were verified offline. The active FPGA's exact source revision, ISA and Boot ROM handoff are still unverified. No successful board boot has been recorded. Week 4 Lesson 3 is in progress. See the [learning record](learning-progress.md) and [engineering progress](progress.md) for their respective milestones.
 

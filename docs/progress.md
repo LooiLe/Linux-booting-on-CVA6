@@ -4,22 +4,27 @@ Last updated 2026-12-10.
 
 ## Current engineering status
 
-The project owner confirmed that the active Genesys II target uses upstream OpenHW CVA6. The first objective is a baseline Linux boot. The separate QUASAR ML-DSA integration remains future work, with its Vivado/OpenOCD/GDB benchmark workflow preserved.
+The project owner approved **BOOT-001 — SHA3 v3 hardware compatibility boot using the upstream CVA6 SDK**. The operator reports directly loading the verified SHA3 v3 artifact with Vivado on 2026-12-09 and subsequently powering off the board. A pristine upstream hardware baseline and the QUASAR ML-DSA integration remain separate milestones. [Engineering decision](engineering-decisions.md#2026-12-10--sha3-v3-approved-for-the-first-sdk-compatibility-run)
 
 | Area | Status and evidence |
 | --- | --- |
 | Reference software | Complete offline. The pinned RV64 SDK built generic OpenSBI, U-Boot, Linux and a final SD image. Firmware, FIT and GPT contents were verified. See the [SDK build report](sdk-build-report.md). |
-| Hardware compatibility | Pending. The active bitstream's exact source revision, ISA, Boot ROM/FDT handoff and live UART behavior are unverified. See the [hardware audit](hardware-audit.md#2026-12-10--first-boot-compatibility-audit). |
+| Work-computer deployment | BOOT-001A.2 retrieved approved commit `40f04fe1573745d1a76b3587393e9cce9100ce7f`. The ZIP, all 40 manifest hashes and all 41 extracted files passed. See the [transfer record](boot-001a-git-transfer.md#2026-12-10--boot-001a2-work-computer-verification). |
+| Hardware compatibility | BOOT-001B.0 recovered the SHA3 v3 implementation records and verified its ROM bytes against two saved netlists. Static ROM/SDK comparison supports the nominal early boot contract. Active image identity and on-board behavior are pending. See the [hardware audit](hardware-audit.md#2026-12-10--boot-001b0-recovered-build-and-offline-preflight). |
 | Board boot | Pending. No physical observation of the baseline Linux boot has been recorded. See [boot validation](boot-validation.md). |
 | Learning | Weeks 1–3 and Week 4 Lessons 1–2 are complete. Week 4 Lesson 3 is in progress. See [learning progress](learning-progress.md). |
 
 ## Blockers and next engineering action
 
-Recover the original Vivado build manifest, effective CVA6 configuration, generated Boot ROM/FDT and OpenOCD files. If unavailable, record the gap and arrange an authorized first-board validation using the staged checklist. Start with passive UART capture and use an approved debug snapshot if needed to check the ISA, reset-to-M-mode handoff, hart ID and FDT. Record actual observations in [boot validation](boot-validation.md).
+The board is off and its next power-on configuration is unverified. Confirm the configuration source, the supervisor-approved spare microSD, workplace approval for USBImager or an alternative, and permission for the physical run. Confirm the reader/card pairing, UART capture and Ethernet isolation at the run. Use the [BOOT-001B.2 entry conditions](boot-validation.md#2026-12-10--boot-001b2-entry-conditions). The seven-file documentation synchronization is approved. The curated raw evidence remains on the work computer pending workplace and destination approval.
 
 ## Dated history
 
 The following entries retain what was known and planned at the time.
+
+## 2026-12-10 — BOOT-001B.0 offline preflight
+
+Traced the recovered bitstream to the SHA3 v3 implementation and verified the reconstructed ROM against both saved simulation netlists. On SD success the ROM loads GPT entry 1 into DDR at `0x80000000` and transfers control with zero in `a0` and the embedded FDT at `0x11a00` in `a1`. The operator named the matching file used to flash the board. The actual active image, first boot and card preparation remain pending. [Hardware evidence](hardware-audit.md#2026-12-10--boot-001b0-recovered-build-and-offline-preflight) · [Host readiness](boot-validation.md#2026-12-10--boot-001b0-non-invasive-readiness)
 
 
 ## 2026-12-09 transfer and hardware audit

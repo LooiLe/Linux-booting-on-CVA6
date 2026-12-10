@@ -15,3 +15,21 @@ When a decision changes, record the date, reason, supporting evidence and which 
 ## 2026-12-10 — package fresh SSH host identities at runtime
 
 Remove the SDK overlay's four host keypairs only from a separate CPIO derivative. The installed `S50sshd` already calls `ssh-keygen -A`; retaining it preserves the SDK startup and SSH configuration. Preserve all other initramfs records and the original SDK artifacts. First boot may take longer and the volatile rootfs can generate a new identity on reboot. Authentication settings, including the inherited empty root password field, are unchanged. Revisit the lab login and SSH configuration separately if needed. See [verification evidence](sdk-build-report.md#2026-12-10--boot-001a3-deployment-derivative).
+
+## 2026-12-10 — preserve the baseline target after SHA3 v3 recovery
+
+The offline evidence supports using the SHA3 v3 build for a separately authorized compatibility experiment if the project owner chooses it. Keep the first upstream-baseline milestone tied to a positively identified upstream image. Revisit after corroborating the active configuration or receiving explicit approval to evaluate SHA3 v3. Preserve the existing board state until the experiment is authorized. [Recovered hardware evidence](hardware-audit.md#2026-12-10--boot-001b0-recovered-build-and-offline-preflight)
+
+## 2026-12-10 — SHA3 v3 approved for the first SDK compatibility run
+
+The project owner approved **BOOT-001 — SHA3 v3 hardware compatibility boot using the upstream CVA6 SDK**. This run pairs the recovered Genesys II bitstream (SHA-256 `cc6cb2ea8ee118ab946f59c622069d040102f046dff4c6ff553643e9aa042863`) with the verified upstream OpenHW CVA6 SDK deployment. A successful result establishes compatibility for the SHA3 v3 hardware. The pristine upstream hardware baseline and QUASAR ML-DSA integration retain separate milestones.
+
+The operator's earlier direct Vivado load ended at power-off. Approval covers selection of the hardware and software baseline. Power-on, target configuration, serial capture, and SD-card operations require separate authorization for the physical run.
+
+| Approach | Benefit and limitation |
+| --- | --- |
+| Observe whatever powers up | Avoids deliberate FPGA programming. It is a reasonable first passive capture after an authorized power-on if a persistent image is expected. With unknown JP5 and media contents, the result may be ambiguous or the FPGA may remain unconfigured. |
+| Direct-load the verified SHA3 v3 `.bit` | Reproduces the hardware file tied to the recovered ROM and SDK comparison, and gives the clearest identity for the compatibility run. It needs separate permission and the configuration is volatile. |
+| Obtain or build a clean upstream bitstream | Provides a reproducible reference for the upstream hardware milestone when source, build, and artifact are pinned. It adds sourcing or build/verification work and requires separately authorized programming. |
+
+Record the actual configuration method and bitstream identity with the run. [Programming history and reset](hardware-audit.md#2026-12-10--boot-001b1-programming-history-and-reset)
