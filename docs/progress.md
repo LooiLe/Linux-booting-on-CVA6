@@ -1,27 +1,91 @@
 # Linux bring-up progress
 
-Last updated 2026-12-09.
+Last updated 2026-12-10.
 
-## Documented status
+## Current engineering status
 
-These entries reflect the project handover.
+The project owner confirmed that the active Genesys II target uses upstream OpenHW CVA6. The first objective is a baseline Linux boot. The separate QUASAR ML-DSA integration remains future work, with its Vivado/OpenOCD/GDB benchmark workflow preserved.
 
-| Milestone or activity | Status |
+| Area | Status and evidence |
 | --- | --- |
-| Linux boot learning programme, Weeks 1–3 | Complete |
-| Week 4 Lessons 1 and 2 | Complete |
-| Week 4 Lesson 3, OpenSBI implementation | Next |
-| Bare-metal ML-DSA benchmarks | Existing workflow uses Vivado, OpenOCD and GDB |
-| Linux on the customised CVA6 system | Successful boot pending |
+| Reference software | Complete offline. The pinned RV64 SDK built generic OpenSBI, U-Boot, Linux and a final SD image. Firmware, FIT and GPT contents were verified. See the [SDK build report](sdk-build-report.md). |
+| Hardware compatibility | Pending. The active bitstream's exact source revision, ISA, Boot ROM/FDT handoff and live UART behavior are unverified. See the [hardware audit](hardware-audit.md#2026-12-10--first-boot-compatibility-audit). |
+| Board boot | Pending. No physical observation of the baseline Linux boot has been recorded. See [boot validation](boot-validation.md). |
+| Learning | Weeks 1–3 and Week 4 Lessons 1–2 are complete. Week 4 Lesson 3 is in progress. See [learning progress](learning-progress.md). |
 
-## Assumptions to verify
+## Blockers and next engineering action
 
-Treat any OpenHW reference design defaults used for planning as provisional. Check firmware-relevant hardware details, including the memory map, boot address and peripheral configuration, against the customised design before relying on them.
+Recover the original Vivado build manifest, effective CVA6 configuration, generated Boot ROM/FDT and OpenOCD files. If unavailable, record the gap and arrange an authorized first-board validation using the staged checklist. Start with passive UART capture and use an approved debug snapshot if needed to check the ISA, reset-to-M-mode handoff, hart ID and FDT. Record actual observations in [boot validation](boot-validation.md).
 
-## Experimentally verified results
+## Dated history
 
-No Linux bring-up experiments have been recorded in this file yet. For each result, record the date, hardware and software revisions, procedure, observed output and relevant evidence location.
+The following entries retain what was known and planned at the time.
 
-## Next action
 
-Start Week 4 Lesson 3, OpenSBI implementation. Record the hardware evidence used to choose the OpenSBI platform configuration and capture the results of the first firmware bring-up attempt.
+## 2026-12-09 transfer and hardware audit
+
+Fast-forwarded local main to 76c604da767e4c9bf84741dbe7cc812e176faaaa. The transfer supplied the bare-metal linker script, startup assembly and experiment run guide. No LFS objects were tracked.
+
+The linker defines a 64 KiB benchmark region at 0x80000000. The physical memory map, CVA6 build configuration, bitstream metadata and benchmark ELF machine type are still unverified. No FPGA or software execution was performed.
+
+Week 4 Lesson 3 remains next. Before building OpenSBI, obtain the missing board and debug artifacts and verify the reset and M-mode entry, RAM bounds, hart and ISA configuration, console and timer/IPI details. See the [hardware audit](hardware-audit.md) for source locations and the full handoff.
+
+
+## 2026-12-09 follow-up — bitstream synchronized
+
+Local main matches origin/main at `6b7455831b469fc9cfc857f343d2d9934d3a940b`. Static inspection of `hardware/ariane_xilinx.bit` identified Vivado 2025.2 and FPGA part `7k325tffg900`. The build-to-RTL relationship remains unknown. The transferred `firmware/baremetal/hash_bench.elf` is x86-64. The target RISC-V executable, hardware design, Boot ROM and device tree are still missing.
+
+Week 4 Lesson 3 has yet to start. Evaluate the generic OpenSBI platform once the actual hardware map, FDT and reset-to-M-mode handoff are established. See the [hardware audit](hardware-audit.md) and [Lesson 3 handoff](lesson-3-handoff.md). No on-board experiment or OpenSBI build was performed.
+
+
+## 2026-12-09 — Week 4 Lesson 3 RTL investigation
+
+Lesson 3 source investigation has started. The separate cva6-mldsa checkout at `94192db3c8a5b40838070402c19b260535789153` documents the default Genesys II single-hart RV64/Sv39 configuration, the 50 MHz fabric clock, 1 GiB DDR3 decode and Boot ROM handoff. See the [RTL audit](rtl-audit.md) for source locations, submodule pins and differences to verify in the device tree.
+
+OpenSBI generic is the preliminary candidate. Confirm the recovered bitstream's build provenance, the actual ROM handoff (especially the hart ID), UART access width and device-tree mappings before fixing firmware placement. OpenSBI implementation and board testing are pending.
+
+
+## 2026-12-09 — upstream baseline correction
+
+The project owner confirms that the current Genesys II board uses upstream OpenHW CVA6. The immediate objective is baseline Linux boot before integrating ML-DSA. This supersedes older notes that described the active board as the QUASAR fork. The [fork audit](rtl-audit.md) is preserved for future comparative work.
+
+The [upstream audit](upstream-cva6-audit.md) records the inspected RTL and SDK pins, reference hardware settings and SDK chain from Boot ROM through OpenSBI FW_PAYLOAD, U-Boot and Linux. The original bitstream build revision remains unknown. Reuse the SDK as the baseline, subject to confirming the board's actual ISA and boot handoff. No build, card write or board test was performed.
+
+
+## 2026-12-09 — reference SDK build paused
+
+The pinned RV64 Genesys II SDK ran in Ubuntu 24.04 WSL2 on ext4. Buildroot passed host checks and built the RISC-V cross-toolchain, U-Boot 2026.04 and generic OpenSBI 1.7. The first build was deliberately interrupted during Linux 7.1.10 compilation at about 18:06 SGT. Exit 130 and an empty SDK process group confirmed the stop. No source or build compatibility error had been observed.
+
+Downloads, intermediate files and the four generated firmware outputs are preserved. Resume from `/home/looile/quasar-cva6-sdk-267794d` with `make XLEN=64 BOARD=genesys2`. Kernel completion, rootfs, FIT and SD-image packaging, and final artifact verification remain pending. See the [build report](sdk-build-report.md) for the exact logged resume command and partial ELF results.
+
+## 2026-12-10 — reference SDK build and image inspection complete
+
+The pinned Genesys II RV64 SDK resumed in Ubuntu WSL2 and completed with exit code 0. The output directory is `/home/looile/quasar-cva6-sdk-267794d/install64_genesys2/`. Verified the RISC-V OpenSBI firmware ELF and U-Boot payload, FIT contents and Linux entry, and the final SD image's GPT and partition contents. See the [SDK build report](sdk-build-report.md) for artifact sizes, checksums, and the resume log.
+
+The next board-side milestone remains a separately authorized baseline boot check after confirming the FPGA image's ISA and Boot ROM handoff. This successful reference build does not establish FPGA compatibility.
+
+
+## 2026-12-10 — first-boot compatibility audit
+
+Reviewed the built OpenSBI, U-Boot, Linux and userspace against the upstream Genesys II reference. OpenSBI/U-Boot declare the base RV64 extensions; userspace declares extra bit-manipulation and crypto extensions. Original bitstream build records, generated ROM and effective OpenOCD configuration were not located. The source ROM C handoff sets the FDT pointer and leaves the explicit hart-ID setup to a separate assembly path, so the active handoff remains a board check.
+
+See the [hardware audit](hardware-audit.md#2026-12-10--first-boot-compatibility-audit) for provenance, ELF relocation, staged UART/debug checks and exact evidence. Offline compatibility investigation is complete. Hardware confirmation and first Linux boot are pending. The bitstream and the successful SDK build were preserved.
+
+## 2026-12-10 — shared documentation organized
+
+Added [shared project context](project-context.md), [engineering decisions](engineering-decisions.md), [learning progress and manual mapping](learning-progress.md), and [boot validation](boot-validation.md). Updated README and AGENTS guidance to point both ChatGPT workflows to the maintained records. Existing technical evidence remains in the hardware, fork, upstream and SDK reports.
+
+## 2026-12-10 — BOOT-001A deployment preparation
+
+Rechecked the pinned SDK and Buildroot revisions, all nine SDK output sizes and hashes, and the recovered FPGA bitstream hash. They matched the recorded baseline. The local BOOT-001 deployment package is a partial handoff: the initramfs includes private SSH host keys, so it and the FIT, FAT and SD images containing it were excluded under the transfer restriction. Original SDK files remain on the personal computer. A credential-free image or explicit instructions for handling the embedded keys are required before the deployment is complete. Board compatibility and physical boot remain pending.
+
+The verified partial ZIP was pushed with the project owner's approval to the private GitHub repository as commit `e5fb1d5`. The ZIP is the transfer snapshot. The extracted folder and repository documentation edits remain local. The transfer does not resolve the missing autonomous boot image.
+
+## 2026-12-10 — BOOT-001A.1 Git transfer audit
+
+Confirmed GitHub `main` still points to `e5fb1d5e021daa7b853f3cbceb37be4ad1c963d4` and the repository is private. Verified all 35 checksummed files, all 36 ZIP members, and the exact committed archive bytes. The archive transfers through ordinary Git. The extracted contents stay local to avoid duplicate tracking. See the [transfer audit](boot-001a-git-transfer.md) for per-file sizes and ignore rules. The complete boot image remains blocked by the embedded private keys. No new commit or push was performed.
+
+
+## 2026-12-10 — BOOT-001A.3 complete deployment derivative
+
+Regenerated the initramfs, FIT, FAT and SD image in a separate staging directory. Removed only the four SDK-provided SSH host keypairs; preserved remaining CPIO records and kept the original SDK outputs unchanged. The existing SSH startup generates missing keys at runtime. Verified payloads, FIT integrity, FAT readback and both GPT partitions offline. The revised SD image SHA-256 is `44c5a933ccba3224695d29a1ea75c9ad26341c1cd4b13e13f9657d9052c51ea8`. The [build report](sdk-build-report.md) records the original and revised hashes. The complete ZIP is prepared locally. Explicit commit/push approval and workplace transfer confirmation are pending. BOOT-001B and physical boot remain pending.

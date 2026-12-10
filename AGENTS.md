@@ -1,18 +1,16 @@
 # QUASAR CVA6 Linux bring-up
 
-The project goal is to boot Linux on a customised CVA6 RISC-V processor implemented on a Digilent Genesys II FPGA at TUMCREATE.
+Read [shared project context](docs/project-context.md) and [engineering progress](docs/progress.md) before starting project tasks. Use the relevant linked record for detailed evidence.
 
 ## Project state
 
-- Weeks 1–3 of the Linux boot learning programme are complete.
-- Week 4 Lessons 1 and 2 are complete.
-- Next is Week 4 Lesson 3, OpenSBI implementation.
-- The existing bare-metal ML-DSA benchmarking workflow uses Vivado, OpenOCD and GDB.
-- Linux has yet to boot successfully on the customised system.
+- The immediate objective is Linux boot on the existing upstream OpenHW CVA6 Genesys II baseline. The separate customised QUASAR ML-DSA design is for future integration.
+- The [learning record](docs/learning-progress.md) tracks the lesson position separately from engineering progress.
+- The bare-metal ML-DSA benchmarking workflow uses Vivado, OpenOCD and GDB. Preserve it.
 
 ## Working practices
 
-- Verify the customised CVA6 hardware configuration against the actual design sources and hardware observations. Use the standard OpenHW reference design as a reference whose applicability must be checked.
-- Maintain [project progress](docs/progress.md) as work advances. Record completed milestones, the next action and the evidence for each bring-up result.
-- Distinguish documented findings, assumptions and experimentally verified results. Cite the design file, revision or documentation for documented findings. Identify what would resolve each assumption. For verified results, record the setup, procedure and observed output.
-- Preserve the bare-metal benchmarking workflow during Linux bring-up. Keep generated FPGA and software build artifacts, local logs and credentials out of Git by default.
+- Treat the repository Markdown as the shared record. After completing work, update the relevant evidence, decision, learning or validation record and refresh engineering progress when status changes. Keep the context entry point concise and preserve dated history.
+- Label official reference information, locally inspected source, verified build artifacts, user-confirmed information, physical observations and assumptions. Cite source paths, lines and revisions, or record the experiment setup, procedure and output. Establish build provenance or hardware evidence before applying reference RTL findings to the active FPGA.
+- Route lesson explanations, quizzes and presentations to the Lessons conversation. Route engineering progress and reviews to the Reports conversation. Use current repository excerpts for both handoffs. Codex maintains the project files and carries out repository work.
+- Keep generated FPGA and software build artifacts, local logs and credentials out of Git by default.
