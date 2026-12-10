@@ -4,13 +4,14 @@ Read [shared project context](docs/project-context.md) and [engineering progress
 
 ## Project state
 
-- The immediate objective is Linux boot on the existing upstream OpenHW CVA6 Genesys II baseline. The separate customised QUASAR ML-DSA design is for future integration.
-- The [learning record](docs/learning-progress.md) tracks the lesson position separately from engineering progress.
+- The approved experiment is **BOOT-001 — SHA3 v3 hardware compatibility boot using the upstream CVA6 SDK** on Genesys II. Pristine upstream CVA6 hardware and the customised QUASAR ML-DSA design are separate milestones. See the [engineering decision](docs/engineering-decisions.md#2026-12-10--sha3-v3-approved-for-the-first-sdk-compatibility-run).
+- The Lessons conversation tracks learning completion in Living Project Progress. An engineering milestone does not advance a lesson. [Living Project Progress](https://docs.google.com/document/d/1CjZ7DD1mNPoJZTq-MaRuKRwnAv2qnLeZMOq4MrcPh7Y/edit)
 - The bare-metal ML-DSA benchmarking workflow uses Vivado, OpenOCD and GDB. Preserve it.
 
 ## Working practices
 
-- Treat the repository Markdown as the shared record. After completing work, update the relevant evidence, decision, learning or validation record and refresh engineering progress when status changes. Keep the context entry point concise and preserve dated history.
+- Codex maintains repository Markdown as the authoritative engineering evidence. After completing work, update the relevant engineering, decision or validation record and preserve dated history.
 - Label official reference information, locally inspected source, verified build artifacts, user-confirmed information, physical observations and assumptions. Cite source paths, lines and revisions, or record the experiment setup, procedure and output. Establish build provenance or hardware evidence before applying reference RTL findings to the active FPGA.
-- Route lesson explanations, quizzes and presentations to the Lessons conversation. Route engineering progress and reviews to the Reports conversation. Use current repository excerpts for both handoffs. Codex maintains the project files and carries out repository work.
+- The Lessons conversation maintains the learning checkpoint and the Reports conversation maintains the engineering checkpoint in Living Project Progress. Both read current committed engineering records directly from GitHub. Routine manual uploads are no longer required. [Living Project Progress](https://docs.google.com/document/d/1CjZ7DD1mNPoJZTq-MaRuKRwnAv2qnLeZMOq4MrcPh7Y/edit) · [Engineering repository](https://github.com/LooiLe/Linux-booting-on-CVA6)
+- In Codex handoffs, identify the relevant commit and any uncommitted findings by path. Use the live internship technical manual for chapter titles and structure. [Internship technical manual](https://docs.google.com/document/d/1y7LvaQA4BS5AKQLrLw89NFCVX6iHubbwGxih574OSLc/edit?tab=t.7ly03tz81kdi)
 - Keep generated FPGA and software build artifacts, local logs and credentials out of Git by default.
