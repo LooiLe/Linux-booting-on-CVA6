@@ -1,0 +1,7 @@
+\chapter{Complete Boot Sequence Diagrams}
+\label{sec:A}
+
+Boot sequence (approved reference flow): FPGA configuration → Boot ROM (M-mode) → SD GPT partition 1 → OpenSBI FW\_PAYLOAD (M-mode) → embedded U-Boot (S-mode) → FAT partition 2/FIT → Linux kernel (S-mode) → initramfs/PID 1 → userspace (U-mode).
+
+Handoff landmarks: Boot ROM at 0x00010000; firmware at 0x80000000, a0=0 and a1=0x11a00 on the recovered ROM SD success path; U-Boot initial entry and later Linux physical entry at 0x80200000. FIT buffer reference 0x90000000. The ROM FDT and Linux FIT DTB are distinct. See \hyperref[sec:4]{Chapters 4}, 5 and 9 for the full requirements; target Linux root-shell execution is observed, while individual handoff details await full boot-log review.
+\par

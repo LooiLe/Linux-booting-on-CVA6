@@ -1,0 +1,7 @@
+git clone https://github.com/openhwfoundation/cva6-sdk.git
+cd cva6-sdk
+git checkout --detach 267794dfa2e217461719511297f6a57a4e7eb939
+git rev-parse HEAD && git status --short
+git submodule update --init --recursive
+git submodule status --recursive
+make XLEN=64 BOARD=genesys2

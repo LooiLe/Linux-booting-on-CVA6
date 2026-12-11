@@ -1,0 +1,4 @@
+mmc list
+mmc dev 0
+fatls mmc 0:2
+fatload mmc 0:2 0x90000000 fitImage.itb

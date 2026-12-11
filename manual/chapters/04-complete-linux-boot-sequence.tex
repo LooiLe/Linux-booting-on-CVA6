@@ -1,0 +1,165 @@
+\chapter{Complete Linux Boot Sequence}
+\label{sec:4}
+
+\section{Overview}
+\label{sec:4.1}
+
+The Linux boot process on a CVA6 RISC-V FPGA platform consists of several stages, beginning with FPGA hardware configuration and ending with the execution of Linux userspace applications \cite{ref3}, \cite{ref5}.
+
+The boot process is responsible for preparing the hardware, initializing firmware services, loading the Linux kernel, supplying the kernel with a description of the underlying hardware, and starting the initial userspace environment.
+
+For the OpenHW CVA6 SDK's Genesys II reference implementation, the documented software boot sequence is:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Boot ROM (M-mode)
+\item OpenSBI (M-mode)
+\item U-Boot (S-mode)
+\item Linux kernel (S-mode)
+\item Userspace applications (U-mode)
+\end{itemize}
+
+The FPGA must first be configured with a compatible hardware bitstream before the processor can execute this sequence.
+
+\section{Processor Reset and Boot ROM}
+\label{sec:4.2}
+
+Following FPGA configuration and processor reset, CVA6 begins executing instructions from its configured reset address.
+
+In the CVA6 SDK implementation, the Boot ROM loads the first SD-card partition, containing OpenSBI firmware with an embedded U-Boot payload, into DRAM.
+
+After loading the firmware image, execution is transferred to OpenSBI.
+
+\section{OpenSBI Initialization}
+\label{sec:4.3}
+
+OpenSBI executes in Machine Mode and initializes the machine-mode firmware environment \cite{ref14}.
+
+It implements the Supervisor Binary Interface, allowing supervisor-mode software to request privileged firmware services \cite{ref13}.
+
+In the SDK implementation, OpenSBI launches the embedded U-Boot payload in Supervisor Mode. OpenSBI remains resident after the handoff to provide SBI services.
+
+\section{U-Boot and Linux Kernel Loading}
+\label{sec:4.4}
+
+U-Boot executes in Supervisor Mode and acts as the second-stage bootloader.
+
+In the CVA6 SDK implementation, it loads a FIT image from the second SD-card partition. This image contains the Linux kernel, device tree and initial ramdisk \cite{ref4}.
+
+U-Boot prepares the required boot information and transfers execution to the kernel according to the RISC-V Linux boot protocol.
+
+\section{Linux Kernel Initialization}
+\label{sec:4.5}
+
+After receiving control, the Linux kernel begins architecture-specific initialization.
+
+The kernel establishes memory management, initializes core operating system subsystems, discovers hardware through the device tree, and initializes the required drivers.
+
+The kernel can request machine-mode services from resident OpenSBI firmware through SBI calls.
+
+\section{Root Filesystem and Userspace}
+\label{sec:4.6}
+
+The CVA6 SDK provides a Buildroot-generated initial root filesystem packaged as a ramdisk.
+
+Linux uses this filesystem to execute its initial userspace program, such as \code{/\allowbreak{}sbin/\allowbreak{}init}.
+
+The initialization process starts the required userspace programs and enables interaction with the running Linux system.
+
+\section{Scope and Implementation Caveats}
+\label{sec:4.7}
+
+This description follows the CVA6 SDK's documented Genesys II boot architecture.
+
+The separate OpenHW CVA6 Platform project also supports Genesys II but employs a different hardware and software integration.
+
+The final implementation manual must identify the actual SoC configuration, memory map, firmware versions, boot media layout and source-code revisions used by the target hardware.
+
+\section[Hardware Dependencies and Peripheral Initialization During Boot]{Hardware Dependencies and\\Peripheral Initialization During Boot}
+\label{sec:4.8}
+
+\subsection{Overview}
+\label{sec:4.8.1}
+
+The Linux boot process on the CVA6 Genesys II FPGA platform depends on hardware resources provided by the surrounding system-on-chip (SoC).
+
+Each boot stage has distinct responsibilities and therefore requires access to different hardware resources. Hardware initialization is not necessarily repeated at every stage; later software may inherit an operational peripheral or reconfigure it through its own driver.
+
+This section distinguishes hardware availability, peripheral initialization, software driver support and privilege-based access permissions.
+
+\subsection{Boot ROM Hardware Dependencies}
+\label{sec:4.8.2}
+
+The Boot ROM begins executing after the CVA6 processor is released from reset.
+
+In the CVA6 SDK reference boot flow, the Boot ROM reads the initial firmware image from SD storage and loads it into DRAM.
+
+This process requires a functioning storage interface, an accessible destination memory region, and the associated SoC interconnect.
+
+For the CVA6 APU Genesys II reference design, SD storage is connected through a Xilinx SPI controller.
+
+Before firmware can be loaded into DDR3, the memory subsystem must be sufficiently initialized to support the required memory accesses.
+
+The exact ownership of DDR3 controller initialization must be established from the FPGA hardware design.
+
+\subsection{OpenSBI Hardware Dependencies}
+\label{sec:4.8.3}
+
+OpenSBI executes in Machine Mode and provides the Supervisor Binary Interface to supervisor-mode software.
+
+Its responsibilities include machine-level firmware initialization, trap handling, privilege transition preparation, and supported timer, interrupt and hart-management services.
+
+The hardware-specific functionality depends on the OpenSBI platform configuration and the processor's implemented architectural extensions.
+
+OpenSBI may also provide a firmware console through a platform-specific UART driver.
+
+In the CVA6 SDK's documented boot arrangement, OpenSBI is already loaded into DRAM by Boot ROM and does not inherently need to access SD storage to launch its embedded U-Boot payload.
+
+\subsection{U-Boot Hardware Dependencies}
+\label{sec:4.8.4}
+
+U-Boot executes in Supervisor Mode in the studied CVA6 SDK reference flow.
+
+Its primary responsibility is to locate, load and prepare the Linux kernel and associated boot data.
+
+The Genesys II reference procedure loads a FIT image from SD storage. Therefore, U-Boot requires appropriate storage-controller support and access to usable DRAM.
+
+U-Boot may also use UART, timer and other peripheral services depending on its configuration.
+
+Although earlier firmware may have already initialized certain hardware, U-Boot maintains its own software state and hardware drivers.
+
+\subsection{Linux Kernel Hardware Dependencies}
+\label{sec:4.8.5}
+
+After U-Boot transfers control, Linux initializes its own operating-system subsystems and required device drivers.
+
+The kernel relies on a suitable hardware description, commonly provided through the device tree, to discover system memory, interrupt controllers and peripherals \cite{ref12}, \cite{ref15}.
+
+Linux may inherit operational hardware state from the earlier boot stages, including the initialized DDR3 controller. However, it must establish its own memory management and initialize the drivers required for normal operation.
+
+For example, successful SD card access by Boot ROM or U-Boot does not guarantee that Linux has a functioning SD card driver.
+
+If the root filesystem is provided as an initramfs already loaded into memory, Linux may be able to complete userspace initialization without accessing the SD card.
+
+\subsection{Hardware Initialization Versus Hardware Usage}
+\label{sec:4.8.6}
+
+It is important to distinguish four conditions:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Hardware presence: The peripheral exists in the SoC.
+\item Hardware readiness: The peripheral is clocked, released from reset and sufficiently initialized.
+\item Hardware accessibility: The executing software has permission and a valid method to access the peripheral.
+\item Software support: The executing stage contains the appropriate driver or access routine.
+\end{itemize}
+
+These conditions must be evaluated separately when analyzing peripheral dependencies.
+
+\subsection{Implementation Verification}
+\label{sec:4.8.7}
+
+The exact hardware initialization responsibilities of the target Genesys II system must be verified using the selected FPGA hardware design and firmware/software revisions.
+
+Verification should include the hardware memory map, Boot ROM source, OpenSBI platform configuration, U-Boot driver configuration, Linux device tree and relevant boot logs.
+
+Where source-level evidence is unavailable, the behavior should be recorded as unverified rather than assumed.
+\par

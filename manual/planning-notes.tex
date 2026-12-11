@@ -1,0 +1,72 @@
+% Preliminary Google Docs material. It is intentionally outside the manual.
+\documentclass[a4paper,11pt,oneside]{report}
+\input{preamble}
+\begin{document}
+\section*{Technical Manual — Chapter Overview}
+
+\textbf{Project:} Linux Booting on CVA6 RISC-V FPGA\par \textbf{Purpose: Configure, build, deploy and validate a Linux boot chain on the Genesys II FPGA.}
+
+\begin{longtable}{@{}p{.30\linewidth} p{.64\linewidth}@{}}
+\toprule
+\textbf{\textbf{Chapter}} & \textbf{\textbf{Overview of Contents}} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\textbf{Chapter}} & \textbf{\textbf{Overview of Contents}} \\
+\midrule
+\endhead
+\textbf{1. Introduction and Project Scope} & Introduce RISC-V and CVA6, establish the project objectives, scope, expected outcomes and deliverables. \\
+\textbf{2. CVA6 Architecture and FPGA Platform} & Explain CVA6 architecture, FPGA hardware, memory organization, peripherals and hardware requirements for running Linux. \\
+\textbf{3. RISC-V Privilege Architecture and Boot Fundamentals} & Explain privilege modes (M/S/U), control and status registers, privilege transitions, the SBI interface and Linux boot requirements. \\
+\textbf{4. Complete Linux Boot Sequence} & Describe the entire boot process from FPGA configuration and processor reset through Boot ROM, OpenSBI, U-Boot, Linux kernel initialization and userspace startup. Include boot sequence diagrams. \\
+\textbf{5. Boot Components: Boot ROM, OpenSBI, U-Boot and Linux} & Explain the responsibilities, internal operation, configuration and interactions of each boot component, including device trees and kernel handoff. \\
+\textbf{6. Toolchain and Development Environment} & Identify the tools needed to build, deploy and debug Linux on CVA6, including cross-compilers, FPGA development tools, firmware build tools and debugging utilities. \\
+\textbf{7. Tool Selection, Alternatives and Justification} & Compare available firmware, bootloaders, compilers, build systems and debugging tools. Explain why particular tools are selected over alternatives. \\
+\textbf{8. OpenHW Reference Boot Configuration} & Identify the upstream FPGA and SDK configuration, supported boot flow, image layout and compatibility checks. \\
+\textbf{9. Step-by-Step FPGA Linux Boot Instructions} & Provide a reproducible implementation guide covering environment setup, source acquisition, firmware and kernel compilation, FPGA programming, boot media preparation and Linux booting. \\
+\textbf{10. Linux Kernel Configuration and Device Tree} & Explain the kernel configuration, hardware drivers, device tree structure, boot arguments and platform-specific modifications needed for CVA6. \\
+\textbf{11. Root Filesystem and Userspace Initialization} & Explain filesystem selection and creation, root filesystem mounting, init systems and how to reach a functioning Linux userspace. \\
+\textbf{12. Testing, Debugging and Troubleshooting} & Define boot success criteria, validation procedures, common failure scenarios, debugging techniques and expected boot logs. \\
+\textbf{13. Limitations, Design Decisions and Future Work} & Document hardware/software constraints, implementation decisions, alternative boot approaches, unresolved issues and potential improvements. \\
+\textbf{14. References and Technical Q\&A} & Consolidate official documentation, research references, source-to-answer evidence and technical questions expected from supervisors and reviewers. \\
+\bottomrule
+\end{longtable}
+
+\section*{Supporting Appendices}
+
+\begin{longtable}{@{}p{.30\linewidth} p{.64\linewidth}@{}}
+\toprule
+\textbf{\textbf{Appendix}} & \textbf{\textbf{Contents}} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\textbf{Appendix}} & \textbf{\textbf{Contents}} \\
+\midrule
+\endhead
+\textbf{A. Boot Sequence Diagrams} & Detailed boot flowcharts, privilege transitions and firmware handoff diagrams. \\
+\textbf{B. Build Commands and Scripts} & Reproducible commands and scripts for firmware, bootloader, kernel and filesystem builds. \\
+\textbf{C. Hardware and Software Configuration} & FPGA specifications, memory map, software versions, configurations and repository revisions. \\
+\textbf{D. Boot Logs and Testing Results} & Boot logs, test results, error records and debugging evidence. \\
+\textbf{E. Technical Presentation Materials} & Final presentation outline, demonstration procedure, technical questions and lessons learned. \\
+\bottomrule
+\end{longtable}
+
+\section*{Proposed Four-Week Documentation Plan}
+
+\begin{longtable}{@{}p{.29\linewidth} p{.22\linewidth} p{.42\linewidth}@{}}
+\toprule
+\textbf{\textbf{Week}} & \textbf{\textbf{Focus}} & \textbf{\textbf{Primary Deliverables}} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\textbf{Week}} & \textbf{\textbf{Focus}} & \textbf{\textbf{Primary Deliverables}} \\
+\midrule
+\endhead
+\textbf{Week 1 — Fundamentals} & Chapters 1–5 & Finalised documentation structure, understanding of CVA6 architecture and RISC-V privilege modes, complete boot sequence diagram and boot component explanations. \\
+\textbf{Week 2 — Tools and Reference Research} & Chapters 6–8 & Toolchain inventory, comparison of alternatives, technical justifications and analysis of OpenHW's FPGA Linux reference implementation. \\
+\textbf{Week 3 — Implementation} & Chapters 9–11 & Step-by-step Linux boot instructions, kernel and device tree configuration, and root filesystem setup. \\
+\textbf{Week 4 — Validation and Presentation} & Chapters 12–14 and appendices & Testing evidence, troubleshooting guide, final documentation review and technical presentation preparation. \\
+\bottomrule
+\end{longtable}
+
+\end{document}

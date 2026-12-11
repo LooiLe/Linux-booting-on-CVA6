@@ -1,0 +1,97 @@
+\chapter{References and Technical Q\&A}
+\label{sec:14}
+
+\section{Consolidated References}
+\label{sec:14.1}
+
+\printbibliography[heading=none]
+
+\section{Academic and Technical References}
+\label{sec:14.2}
+
+Use the consolidated numbered references in \hyperref[sec:14.1]{§14.1} for the RISC-V architecture, CVA6, SBI, Linux boot protocol, device tree and Buildroot. Cite the exact specification revision or source location supporting each implementation requirement. Do not duplicate the bibliography in this section.
+
+\section{Community and Implementation References}
+\label{sec:14.3}
+
+Use upstream project repositories, release documentation and relevant source code for implementation guidance. Record the inspected commit/version and distinguish reference behavior from the recovered FPGA design. Project-specific engineering evidence is maintained in the GitHub repository and \hyperref[sec:D]{Appendix D}.
+
+\section{Technical Reference Notes}
+\label{sec:14.4}
+
+Use this section for implementation-specific reference notes. For each item retain:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Component or configuration parameter.
+\item Required behavior or compatibility constraint.
+\item Applicable implementation detail.
+\item Reference number (Section 14.1).
+\item Relevant specification section or code location.
+\item Source version or commit.
+\item Verification status and outstanding checks.
+\end{itemize}
+
+\subsection*{QUASAR accelerator reference (deferred integration)}
+
+\textbf{These notes apply to the customised fork only. Verify the RTL revision and address decoding before integrating the accelerator; do not use these values as active upstream board configuration.}
+
+ariane\_xilinx.sv \cite{ref6}: Inspect the FPGA top-level and AXI interconnect. The reported processor boot-address input connects to ariane\_soc::ROMBase.
+
+ariane\_soc\_pkg.sv \cite{ref1}: Check ROM base 0x00010000 and accelerator base 0x50000000 against the actual source revision and address decoding. These are provisional fork values.
+
+ariane\_peripherals\_xilinx.sv \cite{ref10}: Check module defaults, top-level overrides and FPGA build configuration; an address definition alone does not establish peripheral enablement.
+
+CVA6 ML-DSA integration documentation \cite{ref9}: Inspect axi\_mldsa\_bridge.sv for the memory-mapped AXI interface and verify the accelerator register map and signal semantics before driver implementation.
+
+Compatibility status: reference only; no target validation. See Section 14.1 for citations.
+
+\textbf{Memory-map and device-tree evidence (8 December 2026):} Devicetree Specification, §§2.3.5–2.3.8 and \hyperref[sec:3.4]{§3.4}. Question: How are memory and peripheral ranges represented? Finding: reg encodes address–length pairs in the parent bus address space; address and size cell counts are determined by the parent, and ranges describes bus translation \cite{ref33}.
+
+\textbf{Linux RISC-V Kernel Boot Requirements and Constraints, pre-kernel requirements. Question:} What must firmware provide at handoff? Finding: For conventional device-tree boot, a0 identifies the boot hart, a1 points to the DTB, address translation is disabled, and resident firmware memory must be properly reserved \cite{ref34}.
+
+\textbf{Validation:} These general requirements are supported by the referenced specifications; project-specific address ranges, firmware placements and the exact FPGA build remain unverified.
+
+\textbf{DDR3 readiness evidence (8 December 2026):} AMD UG586 v4.2, Memory Initialization and Calibration Sequence and init\_calib\_complete. Question: Does calibration completion necessarily control processor reset or command submission? Finding: Calibration establishes PHY timing; the completion signal reports its status. The documented controller interface can accept commands without the application explicitly waiting for that status; actual acceptance and completion depend on interface handshakes \cite{ref35}.
+
+\textbf{Validation:} General MIG behaviour documented by AMD; specific QUASAR reset gating, memory controller configuration and first DRAM transaction are not yet verified.
+
+\textbf{Interrupt and timer evidence (9 December 2026):} RISC-V Privileged Architecture, machine timer registers; RISC-V PLIC v1.0, claim and completion; SBI TIME extension. These specify the timer comparison, external interrupt arbitration and supervisor timer service respectively \cite{ref36}, \cite{ref37}, \cite{ref38}, \cite{ref39}.
+
+\textbf{Validation:} Architectural behaviour is documented; QUASAR interrupt wiring, source IDs, hart contexts, timebase frequency and firmware/kernel integration remain unverified.
+
+\textbf{Accelerator integration evidence (9 December 2026):} NIST FIPS 204 defines ML-DSA digital signature algorithms, including key generation, signing and verification. Linux device I/O documentation describes MMIO mappings and width-specific register accessors \cite{ref40}, \cite{ref41}.
+
+\textbf{Validation:} General algorithm and Linux driver principles are documented; QUASAR register semantics, supported operations, data transfer mechanism, interrupt availability and performance remain unverified against RTL and the programmed FPGA.
+
+\section{Technical Questions and Answers}
+\label{sec:14.5}
+
+Why does Linux need an MMU? This RV64/Sv39 baseline uses virtual memory and privilege isolation; the implemented hardware and kernel configuration must agree.
+
+Why OpenSBI? It provides machine-mode platform services to S-mode software through SBI.
+
+Why U-Boot? It implements the selected SD/FAT and FIT loading workflow and provides a diagnostic console. Direct Linux boot is possible with a different verified loader contract.
+
+How does Linux discover hardware? The bootloader supplies a DTB describing platform resources; driver matching and initialization still need validation.
+
+How does userspace start? Linux unpacks the selected initramfs and executes init; a functional shell is stronger acceptance evidence than a kernel banner.
+
+How are failures isolated? Identify the last verified boot stage and follow \hyperref[sec:12]{Chapter 12}. Do not infer physical success from reference documentation.
+
+\section{Glossary and Abbreviations}
+\label{sec:14.6}
+
+RISC-V — open instruction set architecture; RV64 — 64-bit integer register architecture; ISA — instruction set architecture.
+
+CVA6 — RISC-V processor core; SoC — system on chip; FPGA — field-programmable gate array.
+
+M/S/U-mode — machine, supervisor and user privilege modes; SBI — supervisor binary interface; OpenSBI — open-source SBI firmware implementation.
+
+Boot ROM — reset-entry firmware; ZSBL — zero-stage bootloader; SPL — secondary program loader; FIT — flattened image tree.
+
+MMU — memory management unit; PMP — physical memory protection; CSR — control and status register.
+
+DTS/DTB/FDT — device tree source, blob and flattened device tree; JTAG — debug/test interface; UART — asynchronous serial interface.
+
+Initramfs — initial RAM filesystem archive; rootfs — root filesystem; GPT — GUID partition table; LBA — logical block address; MMIO — memory-mapped I/O.
+\par

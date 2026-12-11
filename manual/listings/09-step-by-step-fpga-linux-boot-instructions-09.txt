@@ -1,0 +1,3 @@
+gzip -t rootfs.cpio.gz
+gzip -dc rootfs.cpio.gz | cpio -itv
+mkimage -l fitImage.itb

@@ -1,0 +1,469 @@
+\chapter{Boot Components: Boot ROM, OpenSBI, U-Boot and Linux}
+\label{sec:5}
+
+\section{Boot ROM}
+\label{sec:5.1}
+
+\subsection{Purpose of the Boot ROM}
+\label{sec:5.1.1}
+
+The Boot ROM is the memory region or hardware implementation that stores the initial instructions executed by the processor after reset. It provides the entry point for the early boot process and contains or executes the initial bootloader code.
+
+In the CVA6 Genesys II FPGA reference design, the Boot ROM contains a Zero-Stage Bootloader (ZSBL) and a device tree. The ZSBL is the earliest bootloader software executed by the processor. Its responsibility is to perform the initial platform-specific boot operations and transfer control to the next software stage \cite{ref3}, \cite{ref4}.
+
+The terms Boot ROM and ZSBL should not be treated as interchangeable. Boot ROM refers to the storage or hardware implementation, whereas ZSBL refers to the initial bootloader code stored or represented within it.
+
+\subsection{Zero-Stage Bootloader (ZSBL)}
+\label{sec:5.1.2}
+
+The ZSBL is the first software stage in the boot process. Its responsibilities may include early platform setup, accessing the boot medium, locating the next firmware image, loading that image into memory and transferring execution to it.
+
+The CVA6 FPGA tutorial distinguishes between the ZSBL used in RTL simulation and the FPGA-specific ZSBL. The RTL-simulation bootcode is described as jumping to the base of DRAM, where the first-stage bootloader takes over. The FPGA bootcode performs additional platform-specific housekeeping.
+
+The tutorial also documents that the bootloader passes the hart ID and device-tree address through the RISC-V argument registers \code{a0} and \code{a1}, respectively.
+
+\subsection{Boot ROM Generation}
+\label{sec:5.1.3}
+
+In the documented CVA6 FPGA build flow, the FPGA Boot ROM is generated as a SystemVerilog ROM. The build process resolves the board-specific device-tree source, compiles it into a device-tree blob (DTB), and embeds the DTB into the bootloader using the assembly directive \code{.\allowbreak{}incbin} \cite{ref16}.
+
+The bootloader ELF is subsequently converted into a SystemVerilog ROM representation. The CVA6 build flow provides an \code{fpga-\allowbreak{}bootrom} target and supports the Genesys II board.
+
+This means that the Boot ROM contents are associated with the software build process as well as the FPGA hardware design. The exact ROM contents therefore depend on the source revision and build configuration.
+
+\subsection{Boot ROM and the Next Firmware Stage}
+\label{sec:5.1.4}
+
+The CVA6 SDK documents a Genesys II SD-card boot arrangement in which the Boot ROM loads the first SD-card partition into DRAM. This partition contains \code{fw\_\allowbreak{}payload.\allowbreak{}bin}, an OpenSBI firmware image with U-Boot embedded as its payload.
+
+After the Boot ROM transfers execution to the loaded image, OpenSBI runs in machine mode and provides machine-mode services. It then transfers control to the embedded U-Boot payload. U-Boot loads the Linux FIT image from the second SD-card partition.
+
+The second partition is a FAT filesystem containing \code{fitImage.\allowbreak{}itb}, which packages the Linux kernel, device tree and ramdisk.
+
+This is the documented CVA6 SDK reference arrangement. The SD-card layout and firmware-loading procedure used in the project's own implementation must be verified independently.
+
+\subsection{Implementation-Specific Verification}
+\label{sec:5.1.5}
+
+The following details remain to be verified for the project's actual \code{ariane\_\allowbreak{}xilinx.\allowbreak{}bit} configuration:
+
+\begin{itemize}[leftmargin=1.65em]
+\item The exact Boot ROM module instantiated by the FPGA top-level design.
+\item The source revision and build configuration used to generate the ROM contents.
+\item The exact reset entry address and Boot ROM address range.
+\item The ZSBL implementation and its boot-medium access procedure.
+\item The firmware image format and location expected by the ZSBL.
+\item The DRAM address where the next firmware stage is loaded.
+\item The device-tree address and handoff register values.
+\item Whether the project's SD-card layout matches the CVA6 SDK reference arrangement.
+\end{itemize}
+
+The presence of a file named \code{ariane\_\allowbreak{}xilinx.\allowbreak{}bit} does not establish these details. They require source-code inspection, build-artifact examination or boot-time evidence.
+
+\section{OpenSBI}
+\label{sec:5.2}
+
+\subsection{Purpose of OpenSBI}
+\label{sec:5.2.1}
+
+OpenSBI is an open-source implementation of the RISC-V Supervisor Binary Interface (SBI). It provides machine-mode firmware services to software executing in supervisor mode.
+
+In a typical RISC-V Linux system, the operating system kernel executes in supervisor mode (S-mode), while OpenSBI executes in machine mode (M-mode). This arrangement allows the operating system to request privileged services without requiring the kernel to execute directly in machine mode.
+
+The SBI provides a standard interface between supervisor-mode software and the higher-privilege execution environment. This improves software portability across different RISC-V hardware platforms.
+
+\subsection{Supervisor Binary Interface (SBI)}
+\label{sec:5.2.2}
+
+The SBI defines the communication mechanism through which supervisor-mode software requests services from machine-mode firmware \cite{ref17}.
+
+An SBI call uses the RISC-V \code{ecall} instruction. This instruction generates an environment-call exception, transferring control to the higher privilege level where the firmware handles the request \cite{ref18}.
+
+For the modern SBI calling convention:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Register \code{a7} contains the SBI Extension ID (EID).
+\item Register \code{a6} contains the SBI Function ID (FID).
+\item Registers \code{a0} to \code{a5} contain function arguments.
+\item Registers \code{a0} and \code{a1} contain return values.
+\end{itemize}
+
+Examples of SBI functionality include timer services, inter-processor communication, hart management and remote fence operations, depending on the extensions implemented by the firmware.
+
+The SBI is not a hardware-discovery mechanism. Hardware information is normally provided separately through a device tree or another supported hardware-description mechanism.
+
+\subsection{OpenSBI Firmware Types}
+\label{sec:5.2.3}
+
+OpenSBI supports different firmware types depending on how the next boot stage is supplied and identified \cite{ref14}.
+
+\textbf{FW\_PAYLOAD}
+
+FW\_PAYLOAD directly embeds the next-stage software into the OpenSBI firmware image. The payload is typically a bootloader such as U-Boot.
+
+This arrangement is useful when the preceding boot stage cannot independently load both OpenSBI and the subsequent bootloader.
+
+\textbf{FW\_DYNAMIC}
+
+FW\_DYNAMIC obtains information about the next boot stage at runtime from the preceding boot stage. It is useful when an earlier loader, such as U-Boot SPL, can load OpenSBI and the subsequent software separately.
+
+\textbf{FW\_JUMP}
+
+FW\_JUMP uses a predetermined address for the next boot stage. It is useful when the next-stage software is already loaded at a known address.
+
+The selected firmware type affects how OpenSBI determines the entry point and execution environment of the next software stage.
+
+\subsection{OpenSBI Initialization and Privilege Handoff}
+\label{sec:5.2.4}
+
+After receiving control from the preceding boot stage, OpenSBI performs its firmware initialization and prepares the execution environment for the next stage.
+
+For the CVA6 SDK reference boot arrangement, OpenSBI receives the \code{FW\_\allowbreak{}PAYLOAD} firmware image containing embedded U-Boot.
+
+OpenSBI executes in machine mode and subsequently transfers control to U-Boot in supervisor mode.
+
+The privilege transition uses the RISC-V machine exception return mechanism. OpenSBI prepares the return state, including the intended privilege level in the \code{MPP} field of \code{mstatus}, and executes \code{mret} to enter the next stage.
+
+The next-stage boot argument convention includes:
+
+\begin{itemize}[leftmargin=1.65em]
+\item \code{a0}: hart ID.
+\item \code{a1}: device-tree blob address.
+\end{itemize}
+
+These boot arguments must be distinguished from the register convention used for individual SBI function calls.
+
+\subsection{OpenSBI in the CVA6 Genesys II Reference Boot Flow}
+\label{sec:5.2.5}
+
+The CVA6 SDK documents a firmware arrangement in which the Boot ROM loads \code{fw\_\allowbreak{}payload.\allowbreak{}bin} from the first SD-card partition into DRAM \cite{ref3}, \cite{ref4}.
+
+The firmware image contains OpenSBI and an embedded U-Boot payload.
+
+The boot sequence is:
+
+\begin{itemize}[leftmargin=1.65em]
+\item The Boot ROM loads the OpenSBI firmware image into DRAM.
+\item OpenSBI starts in machine mode.
+\item OpenSBI performs firmware initialization and prepares the next-stage execution environment.
+\item OpenSBI transfers control to its embedded U-Boot payload in supervisor mode.
+\item U-Boot continues the boot process by loading the Linux FIT image from the second SD-card partition.
+\end{itemize}
+
+This arrangement reduces the responsibility of the initial Boot ROM because the subsequent bootloader is already packaged within the OpenSBI firmware image.
+
+\subsection{Implementation-Specific Verification}
+\label{sec:5.2.6}
+
+The following details must be verified for the project's actual Genesys II implementation:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Whether the firmware image uses \code{FW\_\allowbreak{}PAYLOAD}, \code{FW\_\allowbreak{}DYNAMIC} or another configuration.
+\item Whether U-Boot is embedded within the OpenSBI image.
+\item The OpenSBI firmware execution address.
+\item The U-Boot payload entry address.
+\item The privilege mode used when OpenSBI transfers control to U-Boot.
+\item The device-tree address and contents passed to U-Boot.
+\item The SBI specification version and supported extensions.
+\item The exact OpenSBI build configuration and source revision.
+\end{itemize}
+
+The CVA6 SDK reference flow provides a useful baseline, but it must not be assumed to describe the project's actual firmware artifacts until they have been inspected.
+
+\section{U-Boot}
+\label{sec:5.3}
+
+\subsection{Purpose of U-Boot}
+\label{sec:5.3.1}
+
+U-Boot (Das U-Boot) is an open-source bootloader widely used in embedded Linux systems. Its main responsibility is to prepare the system and load the operating system kernel.
+
+In a typical RISC-V Linux boot arrangement, U-Boot executes after the machine-mode firmware has initialized the required environment. When OpenSBI is used, U-Boot commonly executes in supervisor mode (S-mode), while OpenSBI remains available in machine mode (M-mode) to provide SBI services.
+
+U-Boot performs several important tasks:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Accesses boot devices such as SD cards.
+\item Locates and loads the Linux kernel image.
+\item Loads or prepares the device tree blob.
+\item Loads an initial ramdisk when required.
+\item Configures kernel boot arguments.
+\item Transfers execution to the Linux kernel.
+\end{itemize}
+
+\subsection{U-Boot in the CVA6 Genesys II Reference Flow}
+\label{sec:5.3.2}
+
+The CVA6 SDK documents a boot arrangement in which the Boot ROM loads an OpenSBI firmware image containing an embedded U-Boot payload \cite{ref4}.
+
+After OpenSBI initializes and transfers control to its payload, U-Boot begins executing in supervisor mode.
+
+U-Boot then accesses the second SD-card partition, which contains \code{fitImage.\allowbreak{}itb}. This FIT image packages the Linux kernel, device tree and initial ramdisk.
+
+U-Boot loads the FIT image components into memory and launches the Linux kernel.
+
+The reference boot sequence is:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Boot ROM loads \code{fw\_\allowbreak{}payload.\allowbreak{}bin} from the first SD-card partition.
+\item OpenSBI executes in machine mode.
+\item OpenSBI transfers control to its embedded U-Boot payload.
+\item U-Boot executes in supervisor mode.
+\item U-Boot loads \code{fitImage.\allowbreak{}itb} from the second SD-card partition.
+\item U-Boot prepares the kernel, device tree and ramdisk.
+\item U-Boot transfers control to the Linux kernel.
+\end{itemize}
+
+This describes the CVA6 SDK reference arrangement. The actual firmware and storage configuration used by the project must be verified independently.
+
+\subsection{Flattened Image Tree (FIT)}
+\label{sec:5.3.3}
+
+A Flattened Image Tree (FIT) is a packaging format used by U-Boot to describe and distribute multiple boot components in a single image \cite{ref19}.
+
+The CVA6 SDK provides a \code{fitImage.\allowbreak{}its.\allowbreak{}template} file that defines three main components \cite{ref20}:
+
+\begin{itemize}[leftmargin=1.65em]
+\item \code{kernel-\allowbreak{}1}: Linux kernel image.
+\item \code{fdt-\allowbreak{}1}: Flattened device tree blob.
+\item \code{ramdisk-\allowbreak{}1}: Initial ramdisk image.
+\end{itemize}
+
+The FIT description also specifies image properties such as architecture, compression, load address, entry address and integrity hashes where applicable.
+
+This packaging approach allows U-Boot to load the kernel and its supporting boot components from a single image.
+
+\subsection{Kernel Boot Arguments}
+\label{sec:5.3.4}
+
+U-Boot can provide the Linux kernel with command-line arguments describing how it should initialize the system.
+
+Examples include:
+
+\begin{itemize}[leftmargin=1.65em]
+\item \code{console=ttyS0,115200}: Configures the serial console.
+\item \code{root=/\allowbreak{}dev/\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}}: Specifies the root filesystem device.
+\item \code{rootwait}: Waits for the root device to become available.
+\end{itemize}
+
+The exact command line depends on the hardware platform and root filesystem arrangement.
+
+The CVA6 SDK reference image includes an initial ramdisk. Therefore, its root filesystem arrangement must be distinguished from a configuration that mounts a persistent filesystem directly from an SD-card partition.
+
+\subsection{U-Boot-to-Linux Handoff}
+\label{sec:5.3.5}
+
+When U-Boot starts the Linux kernel, it must provide the required execution information and ensure that the kernel's supporting data structures are available in memory.
+
+For the RISC-V Linux boot convention:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Register \code{a0} contains the hart ID.
+\item Register \code{a1} contains the device-tree blob address.
+\end{itemize}
+
+The device tree describes the hardware platform, while the kernel command line supplies additional boot configuration.
+
+U-Boot transfers execution to the Linux kernel entry point after preparing the required components and arguments. The kernel then begins its initialization process in supervisor mode.
+
+\subsection{Alternative U-Boot SPL Boot Arrangement}
+\label{sec:5.3.6}
+
+A separate Genesys II U-Boot board-support proposal documents an alternative boot arrangement using U-Boot SPL \cite{ref21}, \cite{ref22}.
+
+In this configuration, the boot sequence is:
+
+Boot ROM → U-Boot SPL (M-mode) → OpenSBI (\code{FW\_\allowbreak{}DYNAMIC}) → U-Boot proper (S-mode) → Linux.
+
+The SPL loads a FIT image containing OpenSBI, U-Boot proper and the device tree. OpenSBI then transfers control to U-Boot proper.
+
+This arrangement differs from the CVA6 SDK's payload-based configuration, in which U-Boot is embedded inside OpenSBI's \code{FW\_\allowbreak{}PAYLOAD} image.
+
+The two arrangements must be treated separately because they have different firmware packaging and loading responsibilities.
+
+\subsection{Implementation-Specific Verification}
+\label{sec:5.3.7}
+
+The following details must be verified for the project's actual Genesys II implementation:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Whether U-Boot is embedded in OpenSBI or loaded separately.
+\item Whether U-Boot SPL is part of the boot sequence.
+\item The U-Boot build configuration and source revision.
+\item The storage device and partition layout used by U-Boot.
+\item The exact FIT image filename and contents.
+\item Kernel, DTB and ramdisk load addresses.
+\item The kernel entry address.
+\item The actual kernel command line.
+\item The root filesystem arrangement.
+\item The U-Boot command or boot script used to start Linux.
+\end{itemize}
+
+The presence of a FIT image in the CVA6 SDK does not prove that the project uses the same image or boot configuration.
+
+\section{Linux Kernel}
+\label{sec:5.4}
+
+\subsection{Linux Kernel Entry Requirements on RISC-V}
+\label{sec:5.4.1}
+
+After U-Boot prepares the Linux kernel image and supporting boot information, it transfers control to the kernel entry point \cite{ref4}, \cite{ref20}.
+
+The RISC-V Linux boot protocol specifies the required processor state and register values at kernel entry \cite{ref12}.
+
+The main requirements include:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Register \code{a0} contains the hart ID of the current hardware thread.
+\item Register \code{a1} contains the physical address of the device tree blob (DTB).
+\item The \code{satp} register is zero, meaning that the MMU is disabled at kernel entry.
+\item The kernel is loaded at an appropriate physical memory address. For RV64, the documented kernel placement requirement is a 2 MiB boundary, subject to the supported boot mechanism and possible relocation.
+\item The processor and interrupt state must satisfy the architecture-specific boot requirements.
+\end{itemize}
+
+The device tree is particularly important because it provides the Linux kernel with information about the hardware platform.
+
+\subsection{Early Kernel Initialization}
+\label{sec:5.4.2}
+
+The Linux kernel begins execution through architecture-specific startup code before entering its main initialization routines \cite{ref23}.
+
+For RISC-V, the early startup code establishes the minimum processor and memory environment needed for the kernel to continue initialization.
+
+The early boot process includes:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Entering the architecture-specific kernel startup code.
+\item Establishing early memory mappings.
+\item Processing essential device-tree information.
+\item Discovering available physical memory and reserved regions.
+\item Establishing the kernel's virtual memory environment.
+\item Entering the main kernel initialization sequence.
+\end{itemize}
+
+The \code{start\_\allowbreak{}kernel()} function in \code{init/\allowbreak{}main.\allowbreak{}c} coordinates much of the general kernel initialization.
+
+\subsection{Device Tree Processing}
+\label{sec:5.4.3}
+
+The device tree blob (DTB) is passed to the Linux kernel by the preceding boot stage \cite{ref24}.
+
+For a conventional RISC-V kernel entry, its physical address is provided in register \code{a1}.
+
+The device tree describes the hardware resources available to the operating system, including:
+
+\begin{itemize}[leftmargin=1.65em]
+\item CPU and hart information.
+\item Physical memory regions.
+\item Reserved memory regions.
+\item UART controllers.
+\item Interrupt controllers.
+\item Timers.
+\item SPI and SD-card controllers.
+\item GPIO and Ethernet controllers.
+\end{itemize}
+
+Linux examines the device tree to identify hardware resources and match devices against available drivers.
+
+A correct device tree is essential. Incorrect register addresses, interrupt assignments or compatible strings may prevent drivers from initializing the corresponding hardware.
+
+\subsection{Memory Management Initialization}
+\label{sec:5.4.4}
+
+Linux must identify which physical memory regions are available for normal allocation and which regions must remain reserved.
+
+The device tree can describe physical memory through memory nodes and reserved regions through the reserved-memory mechanism \cite{ref25}.
+
+Reserved regions may contain firmware, device-specific buffers or other data that must not be overwritten by ordinary kernel memory allocation.
+
+The RISC-V kernel also establishes virtual memory mappings during early initialization. This process includes an early mapping phase followed by the establishment of the final kernel virtual mapping.
+
+For the Genesys II FPGA platform, the actual DDR3 memory range and reserved memory regions must match the hardware design and firmware memory layout.
+
+\subsection{Driver and Subsystem Initialization}
+\label{sec:5.4.5}
+
+After the kernel establishes its core execution environment, it initializes its subsystems and device drivers.
+
+Linux uses initialization-call mechanisms, commonly referred to as initcalls, to execute initialization functions at different stages.
+
+Device drivers use hardware descriptions and compatible strings to identify supported devices.
+
+For example, a UART driver may be matched against a UART device-tree node. If the hardware description is correct and the required driver is enabled, Linux can probe and initialize the UART.
+
+The existence of a peripheral in the FPGA design alone does not guarantee that Linux can use it. The device tree and kernel driver configuration must also be correct.
+
+\subsection{Root Filesystem and Userspace Startup}
+\label{sec:5.4.6}
+
+After the kernel has initialized the required subsystems, it must prepare a root filesystem and start the first userspace process.
+
+In the CVA6 SDK reference arrangement, the FIT image includes an initial ramdisk containing the root filesystem. The SDK documentation describes the Linux kernel loading and launching \code{/\allowbreak{}sbin/\allowbreak{}init} from this ramdisk.
+
+The initial userspace process normally runs as process ID 1 and is responsible for starting the remaining userspace environment.
+
+The root filesystem arrangement must be distinguished from systems that mount a persistent root filesystem from an SD-card partition or another storage device.
+
+\subsection{Linux Startup Verification}
+\label{sec:5.4.7}
+
+Successful Linux startup should be verified using boot logs and runtime evidence.
+
+Useful indicators include:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Linux kernel banner and version information.
+\item Memory initialization messages.
+\item Device-tree and hardware initialization messages.
+\item UART and storage driver initialization.
+\item Root filesystem mounting.
+\item Execution of the initial userspace process.
+\item Appearance of a shell or login prompt.
+\end{itemize}
+
+Reaching the Linux kernel entry point does not by itself establish that the entire operating system has booted successfully. Root filesystem and userspace initialization must also complete.
+
+\subsection{Implementation-Specific Verification}
+\label{sec:5.4.8}
+
+The following details remain to be established for the project's actual Genesys II implementation:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Linux kernel version and source revision.
+\item Kernel configuration and enabled drivers.
+\item Kernel physical load and entry addresses.
+\item Actual DTB source and compiled DTB contents.
+\item DDR3 memory range and reserved memory regions.
+\item UART, interrupt-controller and storage-controller descriptions.
+\item Kernel command-line arguments.
+\item Initial ramdisk and root filesystem configuration.
+\item Initial userspace process and successful startup evidence.
+\end{itemize}
+
+These details must be verified from the project's source code, build artifacts and actual boot logs rather than inferred from the generic CVA6 SDK reference arrangement.
+
+\section{Device Tree}
+\label{sec:5.5}
+
+\textbf{Purpose: }The device tree is a hierarchical hardware description, not executable firmware or FPGA configuration.
+
+\textbf{Source and binary formats: }Device Tree Source (DTS) and included source files (DTSI) are compiled into a flattened Device Tree Blob (DTB) using the Device Tree Compiler (DTC).
+
+\textbf{Compilation and inspection: }For a standalone source, use \code{dtc -\allowbreak{}I dts -\allowbreak{}O dtb -\allowbreak{}o board.\allowbreak{}dtb board.\allowbreak{}dts}. To inspect an existing binary, use \code{dtc -\allowbreak{}I dtb -\allowbreak{}O dts -\allowbreak{}o decoded.\allowbreak{}dts board.\allowbreak{}dtb}. Kernel sources using preprocessor directives should be compiled through the kernel build system.
+
+\textbf{Boot-stage handoff: }In the conventional RISC-V boot protocol, a0 carries the boot hart ID and a1 the physical DTB address at kernel entry; \code{satp} must be zero. Boot ROM, OpenSBI, U-Boot and Linux may consume different DTBs or modify the tree during handoff.
+
+\textbf{CVA6 reference flow: }Distinguish the Boot ROM device tree from the DTB packaged in the Linux FIT image. The final DTB supplied to Linux must match the implemented SoC. See \hyperref[sec:10]{Chapter 10} for register ranges, interrupts, driver matching and source references.
+
+\section{Relationship Between Boot Components}
+\label{sec:5.6}
+
+\begin{itemize}[leftmargin=1.65em]
+\item Why each component exists.
+\item Dependencies between components.
+\item Which components remain resident after boot.
+\item Which components can be replaced or omitted.
+\item Whether Linux can boot without U-Boot.
+\item Whether Linux can run without OpenSBI on the target platform.
+\end{itemize}
+\par

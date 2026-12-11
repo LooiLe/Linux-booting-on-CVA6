@@ -10,3 +10,9 @@
 - **Next engineering action:** Reconcile card preparation and authorize a controlled repeat with a separate UART capture and read-only userspace survey. The first-shell write-up is local and uncommitted on the work computer. [Engineering progress](progress.md)
 
 Start with [shared project context](project-context.md). For rationale and comparisons, see [engineering decisions](engineering-decisions.md), the [upstream reference audit](upstream-cva6-audit.md), and the [QUASAR fork audit](rtl-audit.md).
+
+## 2026-12-11 — Technical manual migration approved
+
+Use [manual/](../manual/README.md) for the approved manual and `docs/` for engineering evidence. The migration is in the personal checkout based on `0d57572022800f2c83488c44d25d7b0520c351fb`. It covers Chapters 1–14 and Appendices A–E. The local A4 PDF passed compilation, link and visual checks. Living Project Progress synchronization is tracked separately. [Migration verification](../manual/migration-review.md)
+
+For later manual handoffs, record the reviewed commit and local paths, changed sections, PDF path, compilation results, visual checks and synchronization status.

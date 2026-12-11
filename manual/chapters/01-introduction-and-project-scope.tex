@@ -1,0 +1,45 @@
+\chapter{Introduction and Project Scope}
+\label{sec:1}
+
+\section{Purpose and Target Platform}
+\label{sec:1.1}
+
+Use this manual to configure the Genesys II FPGA, prepare compatible CVA6 Linux boot images, start Linux and diagnose failures at each boot stage.
+
+The existing experimental environment uses a Xilinx FPGA configuration bitstream named \code{ariane\_\allowbreak{}xilinx.\allowbreak{}bit}. The FPGA is programmed using Xilinx Vivado, while OpenOCD and GDB provide JTAG-based debugging and program execution.
+
+The existing JTAG workflow provides a hardware execution baseline: a C application has previously been compiled and executed on CVA6.
+
+JTAG-assisted application execution does not demonstrate autonomous boot. Follow \hyperref[sec:9]{Chapter 9} to establish the firmware-to-userspace boot chain and \hyperref[sec:12]{Chapter 12} to isolate failures.
+
+Target baseline: upstream OpenHW CVA6 \cite{ref2}. Establish Linux boot on this design before integrating the QUASAR ML-DSA accelerator. The exact bitstream build revision remains unverified; fork-specific details apply only to the later accelerator integration.
+
+\section{Bring-up Checklist}
+\label{sec:1.2}
+
+Use the following bring-up objectives as an implementation checklist:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Establish the hardware architecture and configuration of the CVA6 Genesys II FPGA implementation.
+\item Verify the reset vector, Boot ROM and firmware loading mechanism.
+\item Identify and integrate the required boot components, including OpenSBI and U-Boot where applicable.
+\item Configure and build a compatible Linux kernel and device tree.
+\item Prepare a suitable root filesystem.
+\item Execute and debug the complete Linux boot process.
+\item Document the implementation procedure, technical decisions, test results and limitations.
+\end{itemize}
+
+\section{Project Scope}
+\label{sec:1.3}
+
+The project covers FPGA hardware configuration, RISC-V boot architecture, firmware integration, Linux kernel configuration, device-tree development, root filesystem preparation and system-level debugging.
+
+Before deployment, identify the exact source revision, firmware configuration, boot medium and boot architecture.
+
+\section{Starting Configuration and Manual Status}
+\label{sec:1.4}
+
+Previous experiments demonstrated FPGA programming through Vivado and C application execution through OpenOCD and GDB over JTAG.
+
+How to use this manual: Start with \hyperref[sec:9]{Chapter 9} for the operating procedure, \hyperref[sec:2]{Chapters 2}–5 for architectural background and \hyperref[sec:10]{Chapters 10}–12 for configuration and troubleshooting. Reference settings are not confirmed target settings. Retain actual test output in \hyperref[sec:D]{Appendix D}; do not mark a stage validated until its acceptance criteria pass.
+\par

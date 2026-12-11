@@ -1,0 +1,5 @@
+uname -a
+cat /proc/cmdline
+cat /proc/mounts
+ps
+cat /proc/meminfo

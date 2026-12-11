@@ -1,0 +1,40 @@
+\chapter{Tool Selection, Alternatives and Justification}
+\label{sec:7}
+
+\section{Tool Selection Criteria}
+\label{sec:7.1}
+
+Select tools according to target ISA and board compatibility, support for the required boot stages, documented interfaces, maintainability and reproducibility. Prefer the integrated SDK baseline over independent component builds until physical boot is demonstrated. Evaluate alternatives against implementation effort and evidence rather than popularity.
+
+\section{Firmware Selection}
+\label{sec:7.2}
+
+Selected: generic OpenSBI FW\_PAYLOAD with embedded U-Boot, built in the SDK. It supplies SBI services and matches the recovered ROM's raw firmware loading contract. FW\_JUMP and FW\_DYNAMIC require a different next-stage loading or handoff arrangement; consider them only if a later architecture requires it \cite{ref14}.
+
+\section{Bootloader Selection}
+\label{sec:7.3}
+
+Selected: U-Boot, because it supports the SDK's SD/FAT and FIT loading workflow, interactive diagnostics and kernel handoff. U-Boot SPL or direct firmware-to-kernel boot may suit other platforms but would require a separate verified loading contract. Preserve the integrated baseline [47]–\cite{ref51}.
+
+\section{Cross-Compiler Selection}
+\label{sec:7.4}
+
+Selected: SDK-generated GCC 14.4.0, which matches the integrated recipes and Linux userspace ABI. LLVM/Clang is an alternative compiler, not a validated substitute for BOOT-001. Verify actual generated ISA requirements against the hardware before executing binaries.
+
+\section{Linux Build System Selection}
+\label{sec:7.5}
+
+Selected: pinned Buildroot through the CVA6 SDK. It integrates firmware, kernel, userspace and image generation. Manual builds provide control but increase integration work; Yocto offers extensive distribution customization but is unnecessary for initial bring-up \cite{ref31}, \cite{ref44}.
+
+\section{FPGA Debugging Tool Selection}
+\label{sec:7.6}
+
+Use UART for minimally invasive boot observation; use Vivado for FPGA configuration and hardware instrumentation; use OpenOCD/GDB for authorized CPU state inspection. RTL simulation can isolate logic issues before hardware deployment but does not substitute for a physical run. See \hyperref[sec:12]{Chapter 12}.
+
+\section{Final Tool Selection Matrix}
+\label{sec:7.7}
+
+Reference build: GCC 14.4.0 (cross-compilation); Buildroot at the pinned revision (integrated build); OpenSBI 1.7 (SBI firmware); U-Boot 2026.04 (SD/FIT boot); Linux 7.1.10 (kernel); BusyBox (minimal userspace).
+
+Board-side tools: Vivado 2025.2 (FPGA programming); PuTTY (UART capture); OpenOCD/\allowbreak{}GDB (separately approved diagnostics); an approved raw-image writer (SD preparation and readback). The build and image passed offline verification; a physical Linux-to-root-shell run has been observed. Exact loaded design provenance and repeatability remain pending. See \hyperref[sec:9.2]{§§9.2}–9.9 and \hyperref[sec:D]{Appendix D}.
+\par

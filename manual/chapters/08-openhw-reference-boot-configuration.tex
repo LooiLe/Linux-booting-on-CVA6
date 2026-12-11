@@ -1,0 +1,89 @@
+\chapter{OpenHW Reference Boot Configuration}
+\label{sec:8}
+
+\section{Overview}
+\label{sec:8.1}
+
+The OpenHW ecosystem provides multiple CVA6-based FPGA implementations, including the CVA6 Application Processing Unit (APU) and the separate CVA6 Platform integration \cite{ref2}.
+
+Both have documented support for the Digilent Genesys II FPGA board but differ in their hardware integration, firmware configurations and operating-system build environments.
+
+Use the CVA6 APU and CVA6 SDK as the initial reference. Match the FPGA bitstream and software revisions before deploying the generated image.
+
+\section{CVA6 APU Reference Hardware}
+\label{sec:8.2}
+
+The CVA6 APU integrates the CVA6 processor with memory and peripheral controllers.
+
+The documented Genesys II RV64 reference configuration provides DDR3 memory, a CLINT, a PLIC, a UART, a Xilinx SPI controller connected to SD storage, and GPIO peripherals \cite{ref3}.
+
+A Linux device-tree patch submitted on November 2, 2026, describes the RV64 configuration using Sv39 virtual memory and 1 GiB of DDR3 memory beginning at physical address \code{0x80000000}.
+
+The same reference describes peripheral base addresses including UART at \code{0x10000000}, SPI at \code{0x20000000}, CLINT at \code{0x02000000} and PLIC at \code{0x0C000000}.
+
+These addresses are implementation-specific and must be verified against the final FPGA hardware configuration.
+
+\section{Reference Boot Architecture}
+\label{sec:8.3}
+
+The CVA6 SDK documents the following Linux boot sequence \cite{ref4}:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Boot ROM executes in Machine Mode and loads the initial firmware image from SD storage into DRAM.
+\item OpenSBI executes in Machine Mode, initializes its firmware environment and launches U-Boot.
+\item U-Boot executes in Supervisor Mode, loads the Linux kernel, device tree and initial ramdisk, and transfers control to Linux.
+\item The Linux kernel initializes its operating-system subsystems and required hardware drivers.
+\item Linux starts its initial userspace process using the provided root filesystem.
+\end{itemize}
+
+In this arrangement, OpenSBI remains resident to provide SBI services, while U-Boot is no longer required for normal Linux execution after the kernel handoff.
+
+\section{Storage and Boot Image Organization}
+\label{sec:8.4}
+
+The CVA6 SDK produces an SD-card image containing a GPT partition table and two partitions.
+
+The first partition stores the OpenSBI firmware image with an embedded U-Boot payload.
+
+The second partition contains a FAT filesystem with a FIT image, which packages the Linux kernel, device tree and initial ramdisk.
+
+This arrangement separates initial firmware loading from Linux image loading.
+
+An alternative boot arrangement using U-Boot SPL has also been proposed for the CVA6 APU, demonstrating that the boot sequence can be changed while preserving the same overall objective.
+
+\section{Hardware Dependencies}
+\label{sec:8.5}
+
+Each boot stage requires access to particular hardware resources.
+
+The Boot ROM requires an executable reset environment, working storage access and usable memory. OpenSBI depends on machine-level architectural facilities and the configured platform support. U-Boot requires the hardware and drivers needed to locate and load Linux boot images. Linux requires suitable memory, timer and interrupt facilities, and the drivers needed for its configured devices.
+
+Hardware readiness may be inherited from an earlier boot stage. However, later stages can still require their own software drivers and configuration.
+
+The presence of a peripheral in the FPGA design does not guarantee that every software stage supports it.
+
+\section{Alternative CVA6 Platform Implementation}
+\label{sec:8.6}
+
+The separate OpenHW CVA6 Platform uses a multi-core CVA6 integration with CV-MESH and documents a Genesys II Linux build involving OpenPiton, OpenSBI, U-Boot and a platform-specific Linux source tree \cite{ref5}.
+
+Because the system architecture differs, its memory map, firmware platform configuration, device tree and boot procedure must be analyzed independently.
+
+\section{Reference Compatibility Checklist}
+\label{sec:8.7}
+
+Confirm the following before deploying the reference image:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Exact FPGA bitstream and SoC implementation.
+\item CVA6 processor configuration.
+\item Repository branches and commit hashes.
+\item Boot ROM implementation and reset vector.
+\item DDR3 initialization and calibration mechanism.
+\item OpenSBI platform initialization and hardware drivers.
+\item U-Boot configuration and storage drivers.
+\item Linux device tree and enabled kernel drivers.
+\item Root filesystem layout.
+\item Successful boot logs and runtime validation.
+\end{itemize}
+\par

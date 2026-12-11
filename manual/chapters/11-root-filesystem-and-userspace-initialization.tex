@@ -1,0 +1,191 @@
+\chapter{Root Filesystem and Userspace Initialization}
+\label{sec:11}
+
+\section{Purpose of the Root Filesystem}
+\label{sec:11.1}
+
+The root filesystem is the directory hierarchy mounted at \code{/\allowbreak{}} and provides the files, libraries, configuration and executable programs required by the Linux userspace environment.
+
+While the Linux kernel manages processor execution, memory, interrupts and hardware devices, the root filesystem provides the software environment in which ordinary applications and system services execute.
+
+A typical embedded Linux root filesystem contains:
+
+\begin{itemize}[leftmargin=1.65em]
+\item \code{/\allowbreak{}bin}: Essential command-line programs.
+\item \code{/\allowbreak{}sbin}: System administration programs.
+\item \code{/\allowbreak{}etc}: System configuration files.
+\item \code{/\allowbreak{}dev}: Device nodes.
+\item \code{/\allowbreak{}proc}: Process and kernel information filesystem.
+\item \code{/\allowbreak{}sys}: Kernel and device information filesystem.
+\item \code{/\allowbreak{}lib}: Essential shared libraries and supporting files.
+\item \code{/\allowbreak{}usr}: Additional applications, utilities and libraries.
+\item \code{/\allowbreak{}tmp}: Temporary files.
+\item \code{/\allowbreak{}root}: Root user's home directory.
+\end{itemize}
+
+The kernel and root filesystem are separate components, although they may be packaged together in a boot image.
+
+\section{Initial RAM Filesystem (initramfs)}
+\label{sec:11.2}
+
+An initramfs is an initial root filesystem supplied to the Linux kernel as a cpio archive, commonly compressed using gzip \cite{ref30}.
+
+The kernel extracts the archive into its root filesystem during startup. This provides an initial userspace environment without requiring the kernel to immediately mount a persistent storage device.
+
+An initramfs may contain:
+
+\begin{itemize}[leftmargin=1.65em]
+\item An initial userspace program.
+\item A shell and essential utilities.
+\item Shared libraries.
+\item Device-management utilities.
+\item Configuration files.
+\item Scripts for mounting additional filesystems.
+\end{itemize}
+
+The conventional initial userspace program in an initramfs is \code{/\allowbreak{}init}. If present, it is executed as process ID 1 and can perform additional setup, including mounting a persistent root filesystem.
+
+This differs from the conventional root filesystem arrangement, where the kernel commonly executes \code{/\allowbreak{}sbin/\allowbreak{}init}.
+
+The terms initramfs and initrd are related but technically different. Initramfs uses a cpio archive extracted into the kernel's rootfs, whereas the older initrd mechanism uses a separate initial RAM disk image.
+
+\section{Buildroot}
+\label{sec:11.3}
+
+Buildroot is an embedded Linux build system that automates the generation of software components for a target platform \cite{ref31}.
+
+It can generate:
+
+\begin{itemize}[leftmargin=1.65em]
+\item A cross-compilation toolchain.
+\item A Linux kernel image.
+\item A bootloader.
+\item A target root filesystem.
+\item Different root filesystem image formats.
+\end{itemize}
+
+Buildroot supports RISC-V and can be configured to generate a root filesystem independently of the kernel and bootloader.
+
+This is useful for embedded FPGA systems because the developer can select a relatively small collection of software components appropriate for the target hardware.
+
+The CVA6 SDK repository includes Buildroot as part of its embedded Linux development environment.
+
+\section{Root Filesystem Components}
+\label{sec:11.4}
+
+An embedded Linux root filesystem may include several important components.
+
+\textbf{BusyBox}
+
+BusyBox combines many commonly used Unix command-line utilities into a compact executable. It can provide commands such as \code{ls}, \code{cp}, \code{cat}, \code{mount}, \code{mkdir} and \code{sh}.
+
+\textbf{C library}
+
+The C library provides standard functions used by userspace programs. The selected library must be compatible with the target architecture and software toolchain.
+
+\textbf{Init system}
+
+The init system is the first userspace process and is responsible for starting system services and applications. Buildroot supports several init implementations, including BusyBox init and systemd.
+
+\textbf{Device-management utilities}
+
+These utilities help manage device nodes and respond to hardware-device events.
+
+\textbf{Configuration files}
+
+Files under \code{/\allowbreak{}etc} configure system services, users, startup behaviour and other operating-system settings.
+
+The exact components depend on the Buildroot configuration selected for the target platform.
+
+\section{CVA6 SDK Root Filesystem Arrangement}
+\label{sec:11.5}
+
+The CVA6 SDK documents a Genesys II SD-card layout containing two partitions \cite{ref4}, \cite{ref20}:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Partition 1 is a raw partition containing \code{fw\_\allowbreak{}payload.\allowbreak{}bin}, which packages OpenSBI and its embedded U-Boot payload.
+\item Partition 2 is a FAT filesystem containing \code{fitImage.\allowbreak{}itb}.
+\end{itemize}
+
+The SDK FIT image template defines three components:
+
+\begin{itemize}[leftmargin=1.65em]
+\item \code{kernel-\allowbreak{}1}: Compressed Linux kernel image (\code{Image.\allowbreak{}gz}).
+\item \code{fdt-\allowbreak{}1}: Device tree blob (\code{u-\allowbreak{}boot.\allowbreak{}dtb}).
+\item \code{ramdisk-\allowbreak{}1}: Initial ramdisk (\code{rootfs.\allowbreak{}cpio.\allowbreak{}gz}).
+\end{itemize}
+
+The FIT configuration associates these components with a standard boot configuration.
+
+U-Boot loads the FIT image and provides the kernel, device tree and ramdisk addresses when starting Linux.
+
+The CVA6 SDK README describes the Linux kernel launching \code{/\allowbreak{}sbin/\allowbreak{}init} from the ramdisk.
+
+This is the documented reference arrangement. The exact root filesystem contents, initial userspace entry point and persistence behaviour must be confirmed by inspecting the generated archive and its initialization scripts.
+
+\section{Userspace Initialization}
+\label{sec:11.6}
+
+After the kernel has completed its essential initialization, it starts the first userspace program.
+
+This program normally runs as process ID 1.
+
+The init process is responsible for establishing the remaining userspace environment. Depending on the selected init implementation, this can include:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Mounting \code{/\allowbreak{}proc}, \code{/\allowbreak{}sys} and \code{/\allowbreak{}dev}.
+\item Setting up device nodes.
+\item Starting system services.
+\item Initializing networking.
+\item Starting a shell or login service.
+\end{itemize}
+
+In a BusyBox-based system, BusyBox init reads its \code{/\allowbreak{}etc/\allowbreak{}inittab} configuration to determine which processes and services should be started.
+
+The presence of a Linux kernel banner does not establish that userspace has started successfully. A complete boot should be verified by observing successful root filesystem initialization and execution of the initial userspace process.
+
+\section{Initial RAM Filesystem and Persistent Root Filesystem}
+\label{sec:11.7}
+
+There are two common root filesystem arrangements \cite{ref32}.
+
+\textbf{Running directly from initramfs}
+
+The initial RAM filesystem contains the required userspace environment and remains the system's root filesystem.
+
+This is relatively simple and useful for small embedded systems. However, ordinary changes made to the RAM-based filesystem are generally not persistent across reboots.
+
+\textbf{Using initramfs to mount a persistent root filesystem}
+
+The initial RAM filesystem provides early userspace utilities and scripts. These locate and mount a persistent root filesystem from storage, such as an SD card or other block device.
+
+The initial userspace then switches to the persistent filesystem using mechanisms such as \code{switch\_\allowbreak{}root} or \code{pivot\_\allowbreak{}root}.
+
+This approach is useful when the system needs persistent configuration, application data or a larger software environment.
+
+The project's actual arrangement must be determined from the root filesystem archive, initialization scripts and kernel boot arguments.
+
+\section{Root Filesystem Verification}
+\label{sec:11.8}
+
+The following evidence can be used to inspect and verify the root filesystem:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Buildroot configuration and selected packages.
+\item Root filesystem archive format and contents.
+\item Presence of \code{/\allowbreak{}init} or \code{/\allowbreak{}sbin/\allowbreak{}init}.
+\item Presence of BusyBox and its applets.
+\item \code{/\allowbreak{}etc/\allowbreak{}inittab} and other startup configuration files.
+\item Scripts that mount persistent storage.
+\item Kernel command-line arguments.
+\item Runtime evidence showing the initial userspace process.
+\end{itemize}
+
+A compressed cpio archive can be inspected using:
+
+\VerbatimInput{listings/11-root-filesystem-and-userspace-initialization-01.txt}
+
+This lists the archive contents without extracting them.
+
+The actual generated archive should be inspected before making claims about the userspace components or root filesystem behaviour.
+\par
