@@ -98,3 +98,13 @@ Initramfs and shell, 243, 268, 290--322 & Linux unpacked initramfs and ran \code
 
 \RunIn{Open validation} Reconcile the writer and byte readback record, including which settings applied to the actual write. A settings screenshot and a reported write completion do not establish a verified readback. Repeatability across CPU RESET or power cycles, independent FPGA configuration identity, full ISA coverage, a separately built Linux test application, accelerator functionality and network access remain open. Runtime SSH host-key generation and sshd startup were logged; no SSH login was tested.
 \par
+
+\section{APP-001B native userspace application}
+\label{sec:app001b-evidence}
+
+The paced UART transfer verified all 22 chunks and the 6,248-byte application
+on the SHA3 v3 Genesys II running Buildroot Linux 7.1.10. The operator reported
+\texttt{Hello from CVA6 Linux!} and exit status zero. The transfer log records
+the target SHA-256 check. The execution result comes from the operator's
+terminal transcript. See the engineering record at
+\url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/app-001b-validation.md}.

@@ -4,6 +4,8 @@ Last updated 2026-12-11.
 
 ## Current engineering status
 
+**APP-001B passed on 2026-12-11.** The SHA3 v3 board ran the verified RV64 Linux `hello` application from `/tmp`, printed `Hello from CVA6 Linux!` and returned exit status zero. [Application validation](app-001b-validation.md)
+
 The project owner approved **BOOT-001 — SHA3 v3 hardware compatibility boot using the upstream CVA6 SDK**. The operator reports directly loading the verified SHA3 v3 artifact with Vivado on 2026-12-09 and subsequently powering off the board. A pristine upstream hardware baseline and the QUASAR ML-DSA integration remain separate milestones. [Engineering decision](engineering-decisions.md#2026-12-10--sha3-v3-approved-for-the-first-sdk-compatibility-run)
 
 | Area | Status and evidence |

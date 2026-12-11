@@ -221,6 +221,8 @@ Deployment safety: the revised BOOT-001 package removes four pre-generated SSH h
 \subsection{Prepare a Linux userspace test application}
 \label{sec:9.7.3}
 
+On 11 December 2026, APP-001B verified the 6,248-byte RV64 Linux PIE after a paced UART transfer to the SHA3 v3 system. The operator ran the application from the volatile \texttt{/tmp} filesystem and recorded \texttt{Hello from CVA6 Linux!} followed by exit status zero. See \hyperref[sec:app001b-evidence]{Appendix D}.
+
 After the baseline serial shell is validated, use the SDK-generated Linux-target compiler in build64\_genesys2/host/bin. Confirm the exact executable with the host directory listing and query its target triple, ISA, ABI and sysroot. Do not reuse the bare-metal linker script, startup assembly or unknown-elf compiler. Build a minimal C program that returns normally from main before porting the cryptographic benchmark. Use file and readelf -h -l -A -d on the resulting ELF to inspect RV64 architecture, ISA attributes, ABI, program interpreter and shared-library dependencies. Compare these with the approved root filesystem and verified hardware; static linking does not eliminate ISA requirements. \cite{ref31}
 
 For repeatable deployment, use a version-controlled Buildroot root filesystem overlay for prebuilt test files or a Buildroot package for source-based applications. Do not modify the approved baseline image or the transient target directory as the permanent solution. Generate a separate derivative through the integrated SDK packaging workflow; record configuration, application source revision, hashes and image checks. Keep the approved BOOT-001 deployment unchanged until baseline validation is complete. \cite{ref31}
