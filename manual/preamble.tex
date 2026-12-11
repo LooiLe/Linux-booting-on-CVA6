@@ -1,0 +1,78 @@
+\usepackage[a4paper,left=24mm,right=24mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Sans}
+\setsansfont{Liberation Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\newfontfamily\manualsymbols{DejaVu Sans}
+\usepackage[english]{babel}
+\addto\captionsenglish{\renewcommand{\contentsname}{Table of Contents}}
+\usepackage{ragged2e}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs,longtable}
+\usepackage{enumitem}
+\usepackage{fvextra}
+\usepackage{csquotes}
+\usepackage{newunicodechar}
+\usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\definecolor{ManualAccent}{HTML}{17475D}
+\hypersetup{colorlinks, linkcolor=ManualAccent, urlcolor=ManualAccent,
+  citecolor=ManualAccent, bookmarksnumbered=true}
+\urlstyle{same}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}
+\setlist{nosep,topsep=3pt}
+\raggedbottom
+\AtBeginDocument{\RaggedRight}
+
+\titleformat{\chapter}[block]
+  {\normalfont\bfseries\fontsize{17}{22}\selectfont}
+  {\thechapter}{.65em}{}
+\titleformat{\section}
+  {\normalfont\bfseries\fontsize{14}{18}\selectfont}
+  {\thesection}{.65em}{}
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{12}{16}\selectfont}
+  {\thesubsection}{.65em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{14pt}
+\titlespacing*{\section}{0pt}{13pt plus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt}{3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small QUASAR CVA6}
+\fancyhead[R]{\small Linux Bring-up Manual}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[R]{\small\thepage}
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\fvset{fontsize=\small,breaklines=true,breakanywhere=true,
+  breakautoindent=false,breaksymbolleft={},breaksymbolright={},
+  breaksymbolindentleft=0pt,frame=leftline,rulecolor=\color{ManualAccent}}
+
+% Bibliography entries retain the original IEEE wording and links.
+\addbibresource{references.bib}
+\DeclareFieldFormat[misc]{title}{#1}
+\DeclareFieldFormat{url}{\url{#1}}
+\DeclareBibliographyDriver{misc}{%
+  \usebibmacro{begentry}%
+  \printfield{title}%
+  \setunit{\addcomma\space}%
+  \printtext{[Online]. Available\addcolon\space}%
+  \printfield{url}%
+  \usebibmacro{finentry}%
+}
+\setlength{\bibitemsep}{3pt}

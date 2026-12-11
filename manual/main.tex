@@ -1,0 +1,55 @@
+\documentclass[a4paper,11pt,oneside]{report}
+\input{preamble}
+
+\title{LINUX BOOTING ON CVA6 RISC-V FPGA}
+\hypersetup{pdftitle={LINUX BOOTING ON CVA6 RISC-V FPGA}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\raggedright
+\vspace*{.18\textheight}
+{\color{ManualAccent}\rule{26mm}{1.1pt}\par}
+\vspace{8mm}
+{\fontsize{23}{28}\selectfont\bfseries LINUX BOOTING ON CVA6 RISC-V FPGA\par}
+\vspace{4mm}
+{\fontsize{14}{19}\selectfont\bfseries FPGA Linux Bring-up and Troubleshooting Manual\par}
+\vspace{14mm}
+Project: Linux Booting on CVA6 RISC-V FPGA\par Duration: 4 Weeks\par Target Platform: CVA6 RV64 on FPGA\par Document Type: Hardware and Software Bring-up Manual\par
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+% Preserve the original IEEE numbers irrespective of order of first citation.
+\nocite{ref1,ref2,ref3,ref4,ref5,ref6,ref7,ref8,ref9,ref10,ref11,ref12,ref13,ref14,ref15,ref16,ref17,ref18,ref19,ref20,ref21,ref22,ref23,ref24,ref25,ref26,ref27,ref28,ref29,ref30,ref31,ref32,ref33,ref34,ref35,ref36,ref37,ref38,ref39,ref40,ref41,ref42,ref43,ref44,ref45,ref46,ref47,ref48,ref49,ref50,ref51}
+
+\input{chapters/01-introduction-and-project-scope}
+\input{chapters/02-cva6-architecture-and-fpga-platform}
+\input{chapters/03-risc-v-privilege-architecture-and-boot-fundamentals}
+\input{chapters/04-complete-linux-boot-sequence}
+\input{chapters/05-boot-components-boot-rom-opensbi-u-boot-and-linux}
+\input{chapters/06-toolchain-and-development-environment}
+\input{chapters/07-tool-selection-alternatives-and-justification}
+\input{chapters/08-openhw-reference-boot-configuration}
+\input{chapters/09-step-by-step-fpga-linux-boot-instructions}
+\input{chapters/10-linux-kernel-configuration-and-device-tree}
+\input{chapters/11-root-filesystem-and-userspace-initialization}
+\input{chapters/12-testing-debugging-and-troubleshooting}
+\input{chapters/13-limitations-design-decisions-and-future-work}
+\input{chapters/14-references-and-technical-q-a}
+
+\appendix
+\titleformat{\chapter}[block]
+  {\normalfont\bfseries\fontsize{17}{22}\selectfont}
+  {\appendixname~\thechapter}{.65em}{}
+\addtocontents{toc}{\protect\contentsline{part}{Appendices}{}{appendix.A}}
+\input{appendices/a-complete-boot-sequence-diagrams}
+\input{appendices/b-build-commands-and-scripts}
+\input{appendices/c-hardware-and-software-configuration}
+\input{appendices/d-boot-logs-and-testing-results}
+\input{appendices/e-technical-presentation-materials}
+\end{document}

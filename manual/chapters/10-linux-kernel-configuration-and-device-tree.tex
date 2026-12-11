@@ -1,0 +1,101 @@
+\chapter{Linux Kernel Configuration and Device Tree}
+\label{sec:10}
+
+\section{Purpose of Hardware Description}
+\label{sec:10.1}
+
+The Linux kernel requires information about the underlying hardware platform to initialize memory, interrupt controllers and peripheral devices \cite{ref24}.
+
+Although the kernel provides generic operating-system functionality, hardware-specific information remains necessary for device initialization.
+
+For the CVA6 Genesys II FPGA platform, this information is commonly provided through a Device Tree.
+
+\section{Device Tree Source and Device Tree Blob}
+\label{sec:10.2}
+
+The Device Tree Source (DTS) is a human-readable description of the hardware platform. It contains nodes representing processors, memory regions, peripheral controllers and their connections \cite{ref29}.
+
+The Device Tree Blob (DTB) is the compiled binary representation of the device tree.
+
+The Device Tree Compiler (DTC) converts device-tree source information into a binary format that can be consumed by firmware and the Linux kernel.
+
+A DTS may include shared \code{.\allowbreak{}dtsi} files representing common SoC hardware components.
+
+\section{Device Tree Handoff to Linux}
+\label{sec:10.3}
+
+In the standard RISC-V device-tree boot protocol, the bootloader provides the boot hart ID in register \code{a0} and the physical address of the DTB in register \code{a1} \cite{ref12}.
+
+Linux reads the DTB to discover platform information, including available system memory and the configuration of supported hardware devices.
+
+\section{Peripheral Description}
+\label{sec:10.4}
+
+Device-tree nodes may describe hardware properties such as:
+
+\begin{itemize}[leftmargin=1.65em]
+\item \code{compatible}: Identifies a hardware interface for driver matching.
+\item \code{reg}: Defines the peripheral's address range.
+\item \code{interrupts}: Describes interrupt connections.
+\item \code{clocks} or \code{clock-\allowbreak{}frequency}: Supplies clock-related information.
+\item \code{status}: Indicates whether a device is available.
+\end{itemize}
+
+The required properties depend on the device type and its binding specification.
+
+The reg property encodes address and length pairs in the address space of the parent bus. The parent node's \#address-cells and \#size-cells properties determine the number of 32-bit cells used for each quantity, and ranges describes translation to the parent's address space where applicable.
+
+A root memory node describes physical RAM and its capacity. For illustration only, with two address cells and two size cells, a 1 GiB RAM region starting at \code{0x80000000} is represented by reg = <0x0 \code{0x80000000} 0x0 \code{0x40000000}>. The example capacity and addresses must be confirmed before use in the target DTS.
+
+The device tree describes implemented hardware; it does not configure the AXI crossbar. The final DTS must be reconciled with verified decode ranges, enabled peripherals, clocks, interrupts, firmware reservations and device bindings.
+
+Interrupt descriptions must match actual RTL routing. A peripheral interrupt specifier identifies an input of its interrupt parent, not an MMIO address. For a conventional PLIC, \code{interrupts-\allowbreak{}extended} describes connections to hart interrupt-controller contexts; \code{riscv,ndev} describes the implemented source range. The /cpus \code{timebase-\allowbreak{}frequency} property must match the actual timer frequency. Use the bindings for the selected kernel revision, rather than copying unverified reference values.
+
+\section{Device Driver Matching and Initialization}
+\label{sec:10.5}
+
+Linux uses device-tree information to create device representations and match them with compatible drivers.
+
+When an appropriate driver is available, its initialization or probe routine obtains the required hardware resources and prepares the device for operation.
+
+A successful device-tree match does not guarantee successful initialization. Incorrect addresses, missing clocks, incompatible drivers or other hardware configuration problems can prevent the device from functioning.
+
+\textbf{Driver matching and mapping: }A future ML-DSA platform driver could match a project-specific device-tree compatible string, obtain its MMIO resource and map it using managed kernel resource mapping.
+
+\textbf{Register access: }Use appropriate Linux I/O accessors, such as \code{readl} and \code{writel} for suitable 32-bit registers, with hardware-defined ordering, access widths and byte order.
+
+\textbf{Completion and concurrency: }Implement bounded completion waits, error handling and concurrent-access protection. Interrupt handling is an option only if the RTL provides and routes an interrupt. A device-tree node alone does not implement a driver or register the accelerator with the kernel cryptographic subsystem.
+
+\section{CVA6 Genesys II Hardware Compatibility}
+\label{sec:10.6}
+
+The exact device tree must correspond to the FPGA SoC implemented on the Genesys II board.
+
+The CVA6 APU reference design includes hardware such as UART, SPI, interrupt controllers and DDR3 memory, but software compatibility depends on the selected FPGA design, kernel version, device-tree contents and enabled drivers \cite{ref4}, \cite{ref15}.
+
+The final manual must verify the hardware descriptions against the selected reference implementation and source-code revisions.
+
+\textbf{Pre-deployment checks: }Compare the effective DTB with the RTL address decode, peripheral inclusion parameters, CPU ISA and MMU configuration, DDR capacity, interrupt routing, clock frequencies and firmware reservations.
+
+\textbf{Static validation: }Successful DTC compilation verifies syntax and some structural rules, not hardware correctness. Where bindings are available, use the selected kernel's \code{dtbs\_\allowbreak{}check} target.
+
+\textbf{Runtime verification: }After boot, inspect \code{/\allowbreak{}sys/\allowbreak{}firmware/\allowbreak{}devicetree/\allowbreak{}base}, \code{/\allowbreak{}proc/\allowbreak{}iomem}, \code{/\allowbreak{}proc/\allowbreak{}interrupts} and \code{dmesg} to compare the running system with the intended description.
+
+\textbf{Initial bring-up scope: }Keep the optional ML-DSA device disabled or omitted if it is not needed and no verified driver or binding exists.
+
+\section{Console and Driver Troubleshooting}
+\label{sec:10.7}
+
+If OpenSBI and U-Boot produce UART output but Linux does not, possible causes include:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Incorrect UART register addresses in the device tree.
+\item Missing or incompatible Linux UART drivers.
+\item Incorrect clock or baud-rate configuration.
+\item Incorrect kernel \code{console=} parameters.
+\item Failure during early kernel initialization.
+\item Interrupt-controller or UART interrupt configuration errors.
+\end{itemize}
+
+A working bootloader console does not guarantee a working Linux console.
+\par

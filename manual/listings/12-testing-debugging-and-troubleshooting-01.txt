@@ -1,0 +1,3 @@
+info registers pc a0 a1
+info registers
+x/8i $pc

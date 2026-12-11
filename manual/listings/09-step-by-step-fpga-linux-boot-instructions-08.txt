@@ -1,0 +1,2 @@
+cd ..
+find . -path '*/linux-*/.config' -o -name vmlinux

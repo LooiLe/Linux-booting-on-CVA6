@@ -10,7 +10,7 @@ The pinned reference SDK and the deployment image passed offline verification. T
 
 - Codex maintains authoritative engineering evidence in this repository. Both ChatGPT conversations read the current committed Markdown on GitHub. Codex handoffs identify any uncommitted findings by path. [Engineering repository](https://github.com/LooiLe/Linux-booting-on-CVA6)
 - The Lessons conversation maintains the learning checkpoint and the Reports conversation maintains the engineering checkpoint in the shared Google Doc. Learning completion is tracked independently of engineering completion. [Living Project Progress](https://docs.google.com/document/d/1CjZ7DD1mNPoJZTq-MaRuKRwnAv2qnLeZMOq4MrcPh7Y/edit)
-- Use the project's live internship technical manual for its chapter structure and implementation narrative. [Internship technical manual](https://docs.google.com/document/d/1y7LvaQA4BS5AKQLrLw89NFCVX6iHubbwGxih574OSLc/edit?tab=t.7ly03tz81kdi)
+- Use [the LaTeX technical manual](manual/README.md) for chapter structure and the implementation narrative. Living Project Progress also tracks the documentation checkpoint.
 
 Routine manual uploads of repository Markdown to ChatGPT are no longer required.
 
@@ -24,7 +24,8 @@ Routine manual uploads of repository Markdown to ChatGPT are no longer required.
 | `linux/` | Kernel configuration, device tree sources and patches |
 | `rootfs/` | Root filesystem recipes, configuration and overlays |
 | `scripts/` | Build, debug and bring-up scripts |
-| `docs/` | Project progress, hardware findings and reproducible procedures |
+| `docs/` | Authoritative engineering evidence, progress and reproducible procedures |
+| `manual/` | Approved technical manual source and local build instructions |
 | `logs/` | Local captures from builds, debugging and boot attempts |
 
 See [repository engineering progress](docs/progress.md), [learning history and reference reading](docs/learning-progress.md), and [project guidance](AGENTS.md).

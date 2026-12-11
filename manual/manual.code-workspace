@@ -1,0 +1,39 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "extensions": {
+    "recommendations": [
+      "James-Yu.latex-workshop"
+    ]
+  },
+  "settings": {
+    "latex-workshop.latex.outDir": "%DIR%/build",
+    "latex-workshop.view.pdf.viewer": "tab",
+    "latex-workshop.latex.autoBuild.run": "never",
+    "latex-workshop.latex.tools": [
+      {
+        "name": "latexmk (WSL Ubuntu 24.04)",
+        "command": "wsl.exe",
+        "args": [
+          "-d",
+          "Ubuntu-24.04",
+          "--",
+          "latexmk",
+          "-xelatex",
+          "%DOCFILE%"
+        ]
+      }
+    ],
+    "latex-workshop.latex.recipes": [
+      {
+        "name": "Build manual with XeLaTeX in WSL",
+        "tools": [
+          "latexmk (WSL Ubuntu 24.04)"
+        ]
+      }
+    ]
+  }
+}

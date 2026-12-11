@@ -1,0 +1,16 @@
+/build/
+/*.aux
+/*.bcf
+/*.bbl
+/*.blg
+/*.fdb_latexmk
+/*.fls
+/*.lof
+/*.lot
+/*.out
+/*.run.xml
+/*.synctex.gz
+/*.toc
+/*.xdv
+/main.pdf
+/planning-notes.pdf

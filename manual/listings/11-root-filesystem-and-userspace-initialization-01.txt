@@ -1,0 +1,1 @@
+gzip -dc rootfs.cpio.gz | cpio -it

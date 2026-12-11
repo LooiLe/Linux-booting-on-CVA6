@@ -1,0 +1,7 @@
+file fw_payload.elf
+readelf -h fw_payload.elf
+readelf -lW fw_payload.elf
+readelf -SW fw_payload.elf
+readelf -sW fw_payload.elf
+readelf -A fw_payload.elf
+sha256sum fw_payload.elf fw_payload.bin

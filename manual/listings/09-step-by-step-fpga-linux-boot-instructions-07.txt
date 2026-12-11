@@ -1,0 +1,4 @@
+cd install64_genesys2
+gzip -t Image.gz
+mkimage -l fitImage.itb
+dtc -I dtb -O dts u-boot.dtb

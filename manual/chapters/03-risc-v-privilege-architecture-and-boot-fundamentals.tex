@@ -1,0 +1,70 @@
+\chapter{RISC-V Privilege Architecture and Boot Fundamentals}
+\label{sec:3}
+
+\section{RISC-V Privilege Modes}
+\label{sec:3.1}
+
+The RISC-V privileged architecture defines execution privilege levels that control access to architectural resources and isolate software components \cite{ref11}.
+
+A typical RISC-V Linux system uses three privilege modes:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Machine Mode (M-mode), which provides the highest standard level of architectural privilege and is commonly used by machine-level firmware.
+\item Supervisor Mode (S-mode), which is used by the Linux kernel and may also be used by bootloaders.
+\item User Mode (U-mode), which is used by ordinary userspace applications.
+\end{itemize}
+
+In the CVA6 Linux boot architecture, OpenSBI executes in M-mode and provides firmware services to supervisor-mode software. U-Boot and Linux operate in S-mode in the studied reference boot flow, while userspace applications execute in U-mode.
+
+\section{Control and Status Registers}
+\label{sec:3.2}
+
+RISC-V Control and Status Registers (CSRs) manage privileged processor state, including trap handling, execution context, interrupt control and address translation.
+
+Relevant machine-level CSRs include \code{mstatus}, \code{mepc}, \code{mtvec}, \code{mcause}, \code{medeleg} and \code{mideleg}.
+
+Relevant supervisor-level CSRs include \code{sstatus}, \code{sepc}, \code{stvec}, \code{scause} and \code{satp}.
+
+These registers are fundamental to firmware execution, privilege transitions and Linux initialization.
+
+\section{Privilege Transitions}
+\label{sec:3.3}
+
+Machine-mode firmware can transfer execution to supervisor-mode software using the RISC-V trap-return mechanism.
+
+A typical handoff prepares the MPP field of \code{mstatus} with the desired privilege level, places the next-stage entry address into \code{mepc}, and executes \code{mret}.
+
+This transitions the processor to the configured privilege mode and resumes execution at the specified address.
+
+In the studied boot architecture, OpenSBI uses machine-level initialization and handoff mechanisms to launch U-Boot in S-mode.
+
+\section{Supervisor Binary Interface}
+\label{sec:3.4}
+
+The Supervisor Binary Interface (SBI) defines an interface through which supervisor-mode software can request services from its execution environment \cite{ref12}.
+
+OpenSBI is an open-source implementation of this interface \cite{ref5}, \cite{ref13}.
+
+Linux can issue an SBI call using the \code{ecall} instruction. In the studied M-mode OpenSBI environment, the call causes a trap into machine-mode firmware, which handles the requested operation and returns control to Linux.
+
+The SBI interface separates certain machine-level hardware and firmware responsibilities from the operating system.
+
+\section{Traps, Exceptions and Interrupts}
+\label{sec:3.5}
+
+A trap redirects execution to a handler in response to an exception or interrupt.
+
+RISC-V provides machine- and supervisor-level trap-handling facilities.
+
+Machine-mode firmware may configure trap delegation using \code{medeleg} and \code{mideleg}, allowing supported exceptions and interrupts to be handled by supervisor-mode software.
+
+This enables Linux to manage appropriate events directly while still relying on machine-mode firmware for services that require it.
+
+\textbf{Machine timer: }In a conventional CLINT/PLIC platform, a machine timer interrupt becomes pending when the unsigned 64-bit \code{mtime} counter reaches or exceeds the hart's \code{mtimecmp} deadline. This is distinct from external peripheral interrupts.
+
+\textbf{Supervisor timer delivery: }In the selected M-mode OpenSBI and S-mode Linux flow, Linux can request a future timer event through the SBI TIME extension; firmware arranges supervisor timer delivery. Direct supervisor timer programming through \code{stimecmp} is an alternative only where Sstc is implemented and enabled.
+
+\textbf{Linux timer uses: }Timer facilities support scheduling, timekeeping, wake-ups and timeouts; periodic ticks are not mandatory.
+
+\textbf{External interrupt delivery: }Linux requires a suitable supervisor interrupt context, CPU interrupt enables and appropriate delegation. The handler services the peripheral and completes the PLIC interrupt. A pending interrupt alone does not establish that a trap will be taken.
+\par

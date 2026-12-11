@@ -1,0 +1,7 @@
+\chapter{Hardware and Software Configuration}
+\label{sec:C}
+
+Hardware: Digilent Genesys II; recovered SHA3 v3 bitstream (Vivado 2025.2), RV64 single hart 0, IMAFDC, M/S/U and Sv39. Static nominal configuration: 50 MHz CPU, 25 MHz timebase, 1 GiB DDR3 at 0x80000000; ROM 0x00010000, UART 0x10000000, CLINT 0x02000000, PLIC 0x0C000000, SHA3 MMIO 0x50000000. Full immutable RTL source provenance and independent identification of the live FPGA configuration remain open. The operator confirmed selecting the original deployment-package bitstream for the observed run in \hyperref[sec:D]{Appendix D}.
+
+Software: SDK 267794df\allowbreak{}a2e21746\allowbreak{}17195112\allowbreak{}97f6a57a\allowbreak{}4e7eb939; Buildroot 72d9d4fa\allowbreak{}636a371e\allowbreak{}f9eb99c9\allowbreak{}2a735ce9\allowbreak{}f6d829d5; GCC 14.4.0; OpenSBI 1.7; U-Boot 2026.04; Linux 7.1.10. See \hyperref[sec:D]{Appendix D} for artifact verification and approved deployment identity.
+\par

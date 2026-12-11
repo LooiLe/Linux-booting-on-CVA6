@@ -1,0 +1,281 @@
+\chapter{CVA6 Architecture and FPGA Platform}
+\label{sec:2}
+
+\section{Overview of CVA6}
+\label{sec:2.1}
+
+CVA6 is an open-source, configurable, application-class RISC-V processor core maintained within the OpenHW Group ecosystem. It implements the RISC-V instruction set architecture and can be integrated into a system-on-chip (SoC) to execute software, including operating systems such as Linux when configured with the necessary architectural capabilities.
+
+Unlike a complete SoC, CVA6 is primarily a CPU implementation. Supporting components such as memory controllers, interrupt controllers, timers, peripheral interfaces and boot firmware must be provided by the surrounding platform.
+
+For this project, CVA6 is implemented on a field-programmable gate array (FPGA), allowing the processor and its supporting hardware to be configured without fabricating a dedicated integrated circuit.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.9\linewidth,height=.62\textheight,keepaspectratio]{figures/cva6-source-figure.png}
+\caption{CVA6 architecture figure from the source manual}
+\label{fig:cva6-architecture}
+\end{figure}
+
+\section{Requirements for Running Linux}
+\label{sec:2.2}
+
+Running standard MMU-based Linux on a RISC-V system requires appropriate processor and platform capabilities, including supervisor-mode execution, virtual memory support, usable system memory, and suitable timer and interrupt facilities.
+
+The processor must also be provided with a compatible firmware and boot environment capable of preparing the hardware, loading the kernel, and transferring execution according to the RISC-V Linux boot protocol.
+
+The exact hardware configuration, memory map, peripheral addresses and boot procedure depend on the selected CVA6 FPGA platform.
+
+\section{FPGA Configuration Versus Linux Booting}
+\label{sec:2.3}
+
+FPGA configuration and Linux booting are separate processes.
+
+FPGA configuration establishes the digital hardware design described by the FPGA bitstream. Once the configured processor is released from reset, it begins executing software from its designated reset address.
+
+The software boot sequence then prepares the runtime environment, initializes the required firmware and bootloader components, loads the Linux kernel, and eventually starts userspace.
+
+The precise boot stages and their implementation depend on the selected hardware platform and firmware configuration.
+
+\section{Memory Map and Boot Environment}
+\label{sec:2.4}
+
+\subsection{Processor Reset and Reset Vector}
+\label{sec:2.4.1}
+
+Following FPGA configuration and processor reset release, the CVA6 processor begins executing instructions from its configured reset address.
+
+The reset vector defines the initial instruction address used by the processor when execution starts following reset.
+
+The reset vector is an important part of the platform integration because it determines where the processor initially fetches instructions. In a system using a Boot ROM, the initial execution address must correspond to the appropriate ROM entry point or another platform-defined startup location.
+
+The earlier inspection of the published QUASAR RTL reported that ariane\_xilinx.sv connects boot\_addr\_i to ariane\_soc::ROMBase, defined as 64'h0001\_0000 in ariane\_soc\_pkg.sv [7, 8]. This indicates a configured initial instruction-fetch address of 0x00010000 in the reported source. The exact source revision, Boot ROM contents and correspondence to the programmed FPGA bitstream remain to be verified.
+
+\subsection{Boot ROM}
+\label{sec:2.4.2}
+
+The Boot ROM provides the initial instructions required to begin the software boot process.
+
+In the documented CVA6 SDK Genesys II reference implementation, the Boot ROM contains a zero-stage bootloader and device-tree information. Its documented boot procedure loads the initial firmware image from the SD card into DRAM before transferring execution to the firmware.
+
+The Boot ROM's location, address range, contents and loading procedure are implementation-specific and must be verified against the exact FPGA source-code revision.
+
+\subsection{DRAM and Memory Initialization}
+\label{sec:2.4.3}
+
+The Genesys II APU reference design provides external DDR3 memory through a Xilinx Memory Interface Generator (MIG) implementation.
+
+The MIG performs the DDR3 initialization and calibration required to establish a usable memory interface.
+
+The \code{init\_\allowbreak{}calib\_\allowbreak{}complete} signal indicates that the MIG calibration process has completed successfully.
+
+The boot firmware may use DRAM to store subsequent firmware components, Linux kernel images, device trees and initial ramdisk data.
+
+The exact relationship between processor reset release, DDR3 calibration and the first DRAM access must be verified from the hardware design.
+
+\subsection{Memory Map and Firmware Regions}
+\label{sec:2.4.4}
+
+The platform memory map must identify the address ranges assigned to:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Boot ROM and initial firmware instructions.
+\item External DDR3 memory.
+\item Memory-mapped peripheral controllers.
+\item Reserved firmware and platform memory regions.
+\item Kernel and device-tree loading locations.
+\end{itemize}
+
+The final memory map must be obtained from the actual hardware design, Boot ROM configuration, firmware linker scripts and device tree. Addresses from another CVA6 reference platform must not be assumed to apply to the target implementation.
+
+A memory-mapped region is defined by its base address and size. Its last included byte is base + size − 1; its exclusive upper boundary is base + size. The address offset is the transaction address minus the region base. The AXI crossbar routes requests according to implemented decode rules. The address space between adjacent defined bases must not be assumed to belong entirely to one device.
+
+Preliminary reported QUASAR RTL base addresses: Boot ROM 0x00010000; CLINT 0x02000000; PLIC 0x0C000000; UART 0x10000000; timer 0x18000000; SPI 0x20000000; Ethernet 0x30000000; GPIO 0x40000000; ML-DSA 0x50000000; DRAM 0x80000000. These are historical source findings, not independently reverified or validated against the programmed bitstream. Region lengths, peripheral enablement and DDR3 capacity remain to be confirmed \cite{ref1}.
+
+For example, a 1 GiB DRAM region beginning at 0x80000000 would end at 0xBFFFFFFF inclusive. This is an illustrative calculation using the reference capacity, not a verified target configuration.
+
+Physical addresses identify hardware-visible locations; virtual addresses are translated by the processor MMU when address translation is active. After translation, external memory and peripheral requests are routed by the interconnect. The firmware image, kernel, DTB and initial ramdisk must occupy compatible, non-overlapping physical memory regions, accounting for resident firmware and reserved memory.
+
+\section{Hardware Requirements for Linux}
+\label{sec:2.5}
+
+\begin{itemize}[leftmargin=1.65em]
+\item Required RISC-V ISA and privilege capabilities.
+\item MMU and address translation.
+\item Main memory requirements.
+\item Timer and interrupt support.
+\item Console and storage interfaces.
+\item Hardware dependencies that must be satisfied before Linux can boot.
+\end{itemize}
+
+\section{CVA6 APU Genesys II FPGA Integration}
+\label{sec:2.6}
+
+\subsection{Overview of the FPGA Integration}
+\label{sec:2.6.1}
+
+The CVA6 processor requires additional hardware components to operate as a complete system on an FPGA. These components are integrated into a system-on-chip (SoC) design that connects the processor to external memory, peripheral controllers and board-level interfaces \cite{ref2}.
+
+The OpenHW CVA6 FPGA tutorial documents a Genesys II implementation based on the CVA6 Application Processing Unit (APU). Its listed hardware resources include a DDR3 memory controller, SPI controller connected to an SD card, JTAG interface, Boot ROM, UART and GPIO connected to LEDs \cite{ref3}, \cite{ref4}.
+
+The existing project experiment records identify an FPGA bitstream named \code{ariane\_\allowbreak{}xilinx.\allowbreak{}bit}, which was programmed onto the Genesys II board using Xilinx Vivado. This provides evidence of an existing FPGA configuration, although the exact source-code revision and correspondence between the bitstream and the current repository have not yet been verified.
+
+The filename \code{ariane\_\allowbreak{}xilinx.\allowbreak{}bit} should therefore be treated as an experimental artifact identifier, rather than sufficient proof of the exact hardware source revision or top-level RTL module.
+
+The earlier published-source investigation identified the customised QUASAR repository quasar-NRF/cva6-mldsa and its FPGA top-level module ariane\_xilinx, located at corev\_apu/fpga/src/ariane\_xilinx.sv. This module combines the processor, interconnect, memory subsystem and board-level interfaces into the FPGA system. It is distinct from the CVA6 processor core itself \cite{ref5}, \cite{ref6}.
+
+This identification establishes a candidate hardware source baseline. The exact commit, build configuration and correspondence to the programmed bitstream remain unverified; the original source findings must be rechecked before they are used for implementation.
+
+\subsection{Main Hardware Components}
+\label{sec:2.6.2}
+
+The following components are important when investigating the FPGA implementation:
+
+\textbf{CVA6 processor}
+
+CVA6 is the central processing unit of the SoC. It executes RISC-V instructions and interacts with memory and peripherals through the surrounding hardware system.
+
+\textbf{DDR3 memory subsystem}
+
+The Genesys II APU reference design includes a DDR3 memory controller. External DDR3 provides the main system memory required for firmware, the Linux kernel, filesystem images and runtime data.
+
+The FPGA implementation uses Xilinx Memory Interface Generator (MIG) IP for the DDR3 memory interface. MIG provides the controller and physical interface logic required to communicate with the external DDR3 memory.
+
+\textbf{Boot ROM}
+
+The Boot ROM provides the initial instructions executed after processor reset. In the documented CVA6 Genesys II reference design, the Boot ROM contains a zero-stage bootloader and device-tree information.
+
+Its exact contents, reset address, memory mapping and firmware-loading behavior must be confirmed from the source revision used by the project.
+
+\textbf{SPI and SD-card interface}
+
+The reference FPGA design provides an SPI controller connected to the SD-card interface. This is relevant to the documented reference Linux boot procedure, which uses SD-card storage for firmware and operating-system images.
+
+The actual controller configuration and its software support must be checked against the selected hardware and firmware sources.
+
+\textbf{UART}
+
+UART provides a serial communication interface between the FPGA system and an external host computer. It is commonly used to display firmware, bootloader and Linux kernel messages, and to provide a command-line console.
+
+\textbf{JTAG}
+
+JTAG provides a hardware debugging interface. In the existing experiments, OpenOCD and GDB were used to communicate with the target and execute compiled C applications.
+
+JTAG-based application execution is distinct from the normal firmware boot process. It does not, by itself, demonstrate autonomous loading of OpenSBI, U-Boot or Linux.
+
+\textbf{GPIO}
+
+The reference Genesys II design includes GPIO connected to board LEDs. GPIO can be used for basic hardware interaction and debugging, subject to the available software support.
+
+\subsection{DDR3 Initialization and Calibration}
+\label{sec:2.6.3}
+
+The DDR3 subsystem is a critical dependency because firmware and operating-system images must be placed in usable memory before they can execute.
+
+In a Xilinx 7-series MIG implementation, the memory interface performs the required DDR memory initialization and PHY calibration after system reset is deasserted. The calibration process includes timing alignment operations required for reliable communication with the external memory \cite{ref7}.
+
+The MIG interface provides an \code{init\_\allowbreak{}calib\_\allowbreak{}complete} signal indicating that initialization and calibration have completed successfully.
+
+This signal is useful when investigating whether the DDR3 interface has reached its calibrated state. However, the exact use of the signal in the project must be checked in the RTL: its presence alone does not prove that processor reset or firmware execution is explicitly gated by it.
+
+It is therefore important to distinguish between:
+
+\begin{itemize}[leftmargin=1.65em]
+\item DDR3 initialization and calibration performed by the FPGA memory interface.
+\item Software loading data into DDR3 after the memory interface is usable.
+\item Firmware and operating-system components using DDR3 during boot.
+\end{itemize}
+
+The exact reset connections, calibration signal handling and first memory-access timing must be verified against the project's actual FPGA source files.
+
+MIG generates a hardware memory controller and physical interface (PHY). The controller manages memory requests and refresh; the PHY implements electrical signalling and timing alignment. Power-on memory initialization is followed by calibration, including write and read timing alignment. See AMD UG586 v4.2, Memory Initialization and Calibration Sequence \cite{ref8}.
+
+Calibration completion, request acceptance and transaction completion are distinct events. AMD documents that the application need not explicitly wait for \code{init\_\allowbreak{}calib\_\allowbreak{}complete} before submitting commands to the controller; the interface handshake controls acceptance. A completed calibration does not by itself establish reliable operation across the entire mapped memory range.
+
+Two possible platform arrangements must be distinguished: the CPU may be held in reset until the memory subsystem is ready, or the CPU may execute initial instructions from Boot ROM while memory calibration proceeds. The latter requires any DRAM-dependent stack, data or firmware loading to be coordinated with the memory interface. Neither arrangement has been established for the target bitstream.
+
+Verification should trace MIG system reset, user-interface clock and reset, \code{init\_\allowbreak{}calib\_\allowbreak{}complete}, CVA6 reset, interconnect reset and the first DRAM transaction. When access to the FPGA is available, observe the actual signals using appropriate Vivado debugging instrumentation and perform a bounded, non-destructive memory test in a confirmed unused region before loading firmware.
+
+\subsection{AXI Interconnect and Memory-Mapped I/O}
+\label{sec:2.6.4}
+
+The customised SoC uses an AXI interconnect to connect the processor to memory and peripheral controllers. The crossbar decodes transaction addresses and routes requests to the corresponding target. Memory-mapped I/O (MMIO) allows software to access peripheral registers through processor load and store instructions.
+
+The interconnect is implemented in hardware and does not depend on Linux or a bootloader for address decoding. Firmware and Linux must use the physical address ranges implemented by the SoC. The device tree must describe the available hardware accurately; it cannot change the hardware's address decoding. The complete target memory map is to be established in Section 2.4.4.
+
+\subsection{Custom ML-DSA Accelerator Integration}
+\label{sec:2.6.5}
+
+The earlier investigation of the QUASAR repository identified an ML-DSA-65 hardware accelerator integrated through \code{axi\_\allowbreak{}mldsa\_\allowbreak{}bridge.\allowbreak{}sv}. The bridge converts memory-mapped AXI accesses into the communication interface used by the accelerator. The reported accelerator base address in \code{ariane\_\allowbreak{}soc\_\allowbreak{}pkg.\allowbreak{}sv} is \code{0x50000000} [8, 10]. The specific bridge interfaces, register offsets and address range require direct RTL verification \cite{ref9}.
+
+\textbf{Algorithm and scope: }ML-DSA is a digital signature standard (NIST FIPS 204), with key generation, signing and verification operations. The accelerator's supported subset must be established from its implementation.
+
+\textbf{Hardware–software interface: }A typical memory-mapped accelerator exposes control, status and data interfaces; register addresses are the mapped base plus hardware-defined offsets. AXI transaction completion is distinct from completion of cryptographic computation.
+
+\textbf{Completion and data transfer: }Software must follow the documented command sequence, data packing and completion protocol. It may poll status with a timeout or use an interrupt if supported. DMA capability must not be inferred from AXI connectivity alone.
+
+\textbf{Verification required: }Reconcile the bridge register decode and access semantics with existing bare-metal C headers and tests. Verify the mapped span, widths, byte order, reset values, input/output transfer mechanism, busy/done/error behaviour, supported commands, clock/reset and any IRQ or DMA connections. Test against suitable known-answer vectors and record end-to-end latency including data movement. No accelerator-specific test outcome has yet been established.
+
+The accelerator is not required for basic Linux bring-up, provided that its integration does not interfere with required platform resources. Linux driver integration and accelerator testing can be addressed after establishing a functioning Linux system.
+
+\subsection{Peripheral Configuration and Availability}
+\label{sec:2.6.6}
+
+An address defined in the SoC package does not establish that the corresponding peripheral is implemented or usable in the FPGA configuration. Peripheral inclusion parameters may be overridden by the top-level module or build configuration. The published peripheral RTL was previously reported to have configurable UART, SPI, Ethernet, GPIO and timer inclusion parameters \cite{ref10}.
+
+The effective settings must be traced through the top-level instantiation and build configuration. In particular, the SPI/SD-card interface must be confirmed before adopting the reference CVA6 SDK boot flow. The actual enabled peripherals, clocking, reset connections and device tree remain subject to verification.
+
+\textbf{Local and external interrupts: }The conventional CLINT provides local machine timer and software interrupt facilities, whereas the PLIC concentrates external peripheral interrupt sources. Their reported base addresses are \code{0x02000000} and \code{0x0C000000} respectively (Section 2.4.4); these remain provisional.
+
+\textbf{PLIC operation: }Notification depends on source pending state, source priority, target enable and threshold. A claim read returns a pending source ID (zero if none) and clears its PLIC pending bit. After servicing the device, software writes the ID back to complete the interrupt. For level-triggered sources, clear the peripheral cause as appropriate before completion.
+
+\textbf{Verification required: }Trace peripheral IRQ signals into the PLIC, its machine/supervisor outputs to CVA6, CLINT timer/software outputs, timebase clock and reset, source assignments and context mapping. Later FPGA tests should exercise timer delivery and a known peripheral interrupt separately; after Linux boots, inspect timer/interrupt initialisation messages and \code{/\allowbreak{}proc/\allowbreak{}interrupts}. No such tests have yet been recorded.
+
+\section{Hardware Initialization and Verification Status}
+\label{sec:2.7}
+
+\subsection{Hardware Baseline and Compatibility Record}
+\label{sec:2.7.1}
+
+The existing experiment records establish the following:
+
+\begin{itemize}[leftmargin=1.65em]
+\item The Genesys II FPGA board was programmed using Xilinx Vivado.
+\item The bitstream used in the experiment was named \code{ariane\_\allowbreak{}xilinx.\allowbreak{}bit}.
+\item OpenOCD was used to establish a JTAG debugging connection.
+\item GDB was used to load and execute compiled C applications on the target processor.
+\end{itemize}
+
+These observations demonstrate FPGA programming and JTAG-based software execution.
+
+They do not establish that the system has successfully completed an autonomous firmware boot sequence or that Linux has been booted.
+
+File-based audit (9 December 2026): Repository commit 6b745583\allowbreak{}1b469fc9\allowbreak{}cfc857f3\allowbreak{}43d2d993\allowbreak{}4d3a940b contains hardware/ariane\_xilinx.bit (11,443,738 bytes; SHA-256 cc6cb2ea\allowbreak{}8ee118ab\allowbreak{}946f59c6\allowbreak{}22069d04\allowbreak{}0102f046\allowbreak{}dff4c6ff\allowbreak{}553643e9\allowbreak{}aa042863). Header identifies part 7k325tffg900, Vivado version 2025.2 and timestamp 2026/11/10 05:57:16 (timezone unspecified). These are header and file-byte observations reported by the local audit, not proof of the RTL revision or runtime hardware configuration.
+
+The transferred firmware/baremetal/linker.ld defines a 64 KiB software allocation at 0x80000000 with stack top 0x80010000; it does not establish physical DRAM capacity. start.S sets the stack pointer, calls main and loops; no explicit BSS clearing or privilege setup is present. The transferred hash\_bench.elf is x86-64 and cannot execute on CVA6. The matching RISC-V ELF, effective OpenOCD configurations and hardware design sources remain to be recovered. No new board experiment was performed.
+
+Historical baseline clarification (9 December 2026): The user reports that the current FPGA design uses upstream OpenHW CVA6, not the customised QUASAR fork. An audit of the QUASAR fork at 94192db3\allowbreak{}c8a5b408\allowbreak{}38070402\allowbreak{}c19b2605\allowbreak{}35789153 identified candidate reference settings (RV64/Sv39, hart 0, 50 MHz clock, 25 MHz nominal timebase and 1 GiB DDR at 0x80000000), but none establishes the configuration of the recovered bitstream. The accelerator, fork-specific address map and ROM handoff findings must not be attributed to the active board without matching upstream build evidence. This earlier report is superseded for BOOT-001 by the approved SHA3 v3 compatibility baseline; see the subsequent implementation audit and \hyperref[sec:9.3]{§9.3}.
+
+Upstream reference audit (9 December 2026): Newly cloned CVA6 commit 58429edc\allowbreak{}a5a3aefe\allowbreak{}9496ee81\allowbreak{}4cdf8d62\allowbreak{}34dff618 describes fpga\_linux\_cv64a6, one RV64 hart (ID 0), M/S/U, Sv39, 50 MHz fabric, nominal 25 MHz CLINT timebase, 1 GiB DDR at 0x80000000, ROM reset at 0x10000 and SD-over-SPI. UART is at 0x10000000, CLINT at 0x02000000 and PLIC at 0x0C000000; no ML-DSA region exists in this inspected upstream map \cite{ref43}. The commit is dated 7 December 2026, subsequent to the bitstream header date of 10 November 2026. These are source-audit findings, not proof of the bitstream build or runtime configuration. The older SDK target name and compiler extension requirements must be reconciled with the actual hardware. At the time of this audit, the original build revision and generated ROM/FDT were missing.
+
+Recovered implementation audit (10 December 2026): Codex matched the SHA3 v3 bitstream to Vivado 2025.2 implementation records and reconstructed 11,088 executable ROM bytes matching two saved netlists. The SD success path loads partition 1 at 0x80000000 with a0=0, a1=0x11a00. Selected implementation evidence supports RV64/Sv39, hart 0, nominal 50 MHz CPU, 25 MHz timer, 1 GiB DDR3 and SHA3 MMIO at 0x50000000 with PLIC IDs 8/9 (omitted from both FDTs). Full immutable RTL provenance and physical validation remain open. Evidence: \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/0d57572022800f2c83488c44d25d7b0520c351fb/docs/hardware-audit.md}.
+
+\subsection{Hardware Verification Checklist}
+\label{sec:2.7.2}
+
+Verify the following before deploying firmware:
+
+\begin{itemize}[leftmargin=1.65em]
+\item Confirm the exact upstream OpenHW CVA6 branch, commit and build parameters used to generate the active FPGA bitstream; retain the QUASAR fork as a separate future comparison.
+\item Confirm the reported ariane\_xilinx top-level RTL and its correspondence to ariane\_xilinx.bit.
+\item Confirm the reported reset address of \code{0x00010000} and investigate the reset-release sequence.
+\item Boot ROM contents, address range and initial boot instructions.
+\item DDR3 MIG configuration and \code{init\_\allowbreak{}calib\_\allowbreak{}complete} signal handling.
+\item Confirm the implemented memory map, address ranges and peripheral base addresses against the preliminary published RTL findings.
+\item Actual UART, SPI, GPIO and interrupt-controller enablement, including top-level parameter overrides and build configuration.
+\item Clock generation and reset distribution.
+\item Compatibility between the FPGA design, firmware configuration and Linux device tree.
+\end{itemize}
+
+These details should be confirmed using the RTL source files, FPGA project configuration, generated IP configuration and firmware source code.
+\par

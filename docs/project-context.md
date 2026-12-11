@@ -12,15 +12,15 @@ The pinned Genesys II RV64 SDK and deployment image passed offline verification.
 
 | Source | Responsibility |
 | --- | --- |
-| [Living Project Progress](https://docs.google.com/document/d/1CjZ7DD1mNPoJZTq-MaRuKRwnAv2qnLeZMOq4MrcPh7Y/edit) | Shared checkpoints. The Lessons conversation maintains learning progress. The Reports conversation maintains the engineering checkpoint and links it to repository evidence. |
-| [Internship technical manual](https://docs.google.com/document/d/1y7LvaQA4BS5AKQLrLw89NFCVX6iHubbwGxih574OSLc/edit?tab=t.7ly03tz81kdi) | Current internship research and implementation narrative, including its own chapters and structure. |
+| [Living Project Progress](https://docs.google.com/document/d/1CjZ7DD1mNPoJZTq-MaRuKRwnAv2qnLeZMOq4MrcPh7Y/edit) | Shared learning, engineering and documentation checkpoints. Lessons maintains learning progress. Reports maintains engineering and documentation checkpoints and links them to repository evidence. |
+| [LaTeX technical manual](../manual/README.md) | Approved internship research and implementation narrative, including chapter structure. |
 | [Engineering repository](https://github.com/LooiLe/Linux-booting-on-CVA6) | Codex maintains the authoritative engineering Markdown here. Both ChatGPT conversations retrieve the current committed records directly from GitHub. |
 
 ## Documentation categories
 
 | Category | Role |
 | --- | --- |
-| Internship technical research and implementation manual | The project owner's live internship deliverable. Its own table of contents governs internship chapter mapping. Use the live source linked above. |
+| Internship technical research and implementation manual | The project owner's live internship deliverable. Its own table of contents governs internship chapter mapping. Use the LaTeX source in `manual/`. |
 | Official OpenHW CVA6 documentation | Upstream technical reference material. Cite its own revision, chapter or section when using it. Its chapter structure belongs to the OpenHW documentation. |
 | Internal repository Markdown | Authoritative engineering evidence, decisions and validation, plus historical handoffs and learning references. Use Living Project Progress for current learning and engineering checkpoints. |
 
@@ -33,7 +33,7 @@ The pinned Genesys II RV64 SDK and deployment image passed offline verification.
 | What do upstream documents and the inspected source say? | [Upstream CVA6 and SDK audit](upstream-cva6-audit.md) |
 | Which SDK revision, command, outputs and checks define the software baseline? | [SDK build report](sdk-build-report.md) |
 | Why did the project choose this baseline and test sequence? | [Engineering decisions](engineering-decisions.md) |
-| What was learned, and which manual sections are relevant? | [Live learning checkpoint](https://docs.google.com/document/d/1CjZ7DD1mNPoJZTq-MaRuKRwnAv2qnLeZMOq4MrcPh7Y/edit) · [Repository learning history and reference reading](learning-progress.md) · [Internship technical manual](https://docs.google.com/document/d/1y7LvaQA4BS5AKQLrLw89NFCVX6iHubbwGxih574OSLc/edit?tab=t.7ly03tz81kdi) |
+| What was learned, and which manual sections are relevant? | [Live learning checkpoint](https://docs.google.com/document/d/1CjZ7DD1mNPoJZTq-MaRuKRwnAv2qnLeZMOq4MrcPh7Y/edit) · [Repository learning history and reference reading](learning-progress.md) · [LaTeX technical manual](../manual/README.md) |
 | What happened in a board or offline validation run? | [Boot validation record](boot-validation.md) |
 | What has the separate ML-DSA design implemented? | [Comparative QUASAR fork audit](rtl-audit.md) |
 
@@ -59,8 +59,10 @@ A reference source finding applies to the active FPGA only once build provenance
 5. **After an engineering checkpoint changes**, the Reports conversation updates its checkpoint in [Living Project Progress](https://docs.google.com/document/d/1CjZ7DD1mNPoJZTq-MaRuKRwnAv2qnLeZMOq4MrcPh7Y/edit) and cites the committed evidence. Label any Codex handoff findings that are still local.
 6. **When either conversation resumes**, read Living Project Progress and retrieve the relevant current committed Markdown from GitHub. Routine manual Markdown uploads are no longer required. Use the [chat handoff](chat-handoff.md) as a snapshot and resolve stale statements against the detailed records.
 
+7. **When engineering work affects the manual**, update the relevant sections in `manual/` and Appendix D when new experimental evidence is available. Codex builds and reviews the PDF. Reports records the documentation checkpoint in Living Project Progress and cites the published revision when available.
+
 ## Chat handoffs
 
-- **Lessons:** Use repository evidence for explanations, quizzes and presentation preparation. Record lesson outcomes in the live learning checkpoint.
-- **Reports and Codex communication:** Review committed engineering evidence, maintain the live engineering checkpoint, and relay approved decisions or new observations to Codex for evidence tracking.
-- **Codex:** Investigate, implement, test and maintain repository records. Report the status of local changes in each handoff. Read [AGENTS.md](../AGENTS.md) for repository working practices.
+- **Lessons:** Prepare technical content and documentation tasks using repository evidence and the relevant manual sections. Record lesson outcomes in the live learning checkpoint.
+- **Reports and Codex communication:** Review committed engineering evidence and manual updates, maintain the live engineering and documentation checkpoints, and relay approved decisions or new observations to Codex for evidence tracking.
+- **Codex:** Investigate, implement, test and maintain repository records. Report the relevant commit, local paths, changed manual sections, PDF path, compilation, visual checks and synchronization status. Read [AGENTS.md](../AGENTS.md) for repository working practices.

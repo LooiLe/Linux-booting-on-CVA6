@@ -1,0 +1,33 @@
+\chapter{Limitations, Design Decisions and Future Work}
+\label{sec:13}
+
+\section{Hardware Limitations}
+\label{sec:13.1}
+
+The recovered SHA3 v3 design is a single-hart RV64/Sv39 FPGA implementation with nominal 50 MHz CPU, 25 MHz timer and 1 GiB DDR3. These are static implementation findings, not measured runtime results. Full immutable RTL provenance is unresolved. SD-over-SPI and available FPGA peripherals constrain the baseline; SHA3 MMIO is omitted from both FDTs.
+
+\section{Software Limitations}
+\label{sec:13.2}
+
+The pinned SDK and revised deployment passed offline checks, but 11 December UART screenshot demonstrates Linux execution through Buildroot login and reports SSH host-key generation; subsequent screenshot verifies interactive root shell; the operator confirmed the original verified deployment bitstream was used. Complete early boot log, full ISA and driver functionality remain to be verified. Preserve the isolated serial-only experiment because the inherited root password is empty. Debugger configuration requires review before attachment.
+
+\section{Design Decisions}
+\label{sec:13.3}
+
+Use the approved SHA3 v3 compatibility bitstream and the pinned upstream SDK for BOOT-001. Select generic OpenSBI FW\_PAYLOAD, U-Boot, Linux and Buildroot initramfs as the integrated boot chain. Preserve original artifacts and the revised deployment separately; defer pristine upstream and QUASAR ML-DSA integration as independent milestones. See \hyperref[sec:7]{Chapter 7} for tool rationale.
+
+\section{Alternative Approaches}
+\label{sec:13.4}
+
+Direct firmware-to-Linux boot, alternate OpenSBI firmware types, persistent root partitions and alternative build systems are possible designs, but each changes the loading, storage or maintenance contract. Evaluate only after establishing the baseline and document the reason, compatibility prerequisites and acceptance tests.
+
+\section{Future Improvements}
+\label{sec:13.5}
+
+After a repeatable baseline, evaluate boot-time measurement, driver completeness, persistent storage, boot automation and controlled software benchmarks. Separately validate accelerator access and QUASAR ML-DSA integration. Secure boot is a distinct future task requiring an authenticated chain of trust, not merely matching hashes.
+
+\section{Release Readiness Checklist}
+\label{sec:13.6}
+
+Before declaring a releasable baseline, require documented artifact identity, successful autonomous boot, a functional serial shell, repeatability across authorized runs, preserved evidence and an actionable recovery procedure. Record unresolved issues, approvals and source provenance. BOOT-001 reached an interactive Linux root shell; release readiness remains pending full log review, procedure evidence and repeatability; original package bitstream selection is operator-confirmed.
+\par
