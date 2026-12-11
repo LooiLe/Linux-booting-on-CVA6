@@ -1,0 +1,13 @@
+\begin{tikzpicture}
+\node[block,text width=44mm] (fpga) at (-5.2,0) {\textbf{1. FPGA configuration}\\ Load SHA3 v3 design};
+\node[observed,text width=44mm] (rom) at (0,0) {\textbf{2. Boot ROM / ZSBL}\\ M-mode; read raw GPT P1};
+\node[observed,text width=44mm] (sbi) at (5.2,0) {\textbf{3. OpenSBI FW\_PAYLOAD}\\ M-mode; SBI services};
+\node[observed,text width=44mm] (uboot) at (5.2,-2.05) {\textbf{4. Embedded U-Boot}\\ S-mode; read FIT on FAT P2};
+\node[observed,text width=44mm] (kernel) at (0,-2.05) {\textbf{5. Linux kernel}\\ S-mode; unpack initramfs};
+\node[observed,text width=44mm] (shell) at (-5.2,-2.05) {\textbf{6. PID 1 and userspace}\\ Run \texttt{/init}; offer U-mode login and shell};
+\draw[flow] (fpga) -- (rom);
+\draw[flow] (rom) -- (sbi);
+\draw[flow] (sbi) -- (uboot);
+\draw[flow] (uboot) -- (kernel);
+\draw[flow] (kernel) -- (shell);
+\end{tikzpicture}

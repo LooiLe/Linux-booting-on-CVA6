@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\node[block,text width=64mm,align=left] (u) at (0,0) {\textbf{U-mode}\\ BusyBox and other userspace programs};
+\node[block,text width=64mm,align=left] (s) at (0,-1.85) {\textbf{S-mode}\\ U-Boot during boot; Linux kernel at runtime};
+\node[block,text width=64mm,align=left] (m) at (0,-3.7) {\textbf{M-mode}\\ Boot ROM at reset; OpenSBI at runtime};
+\draw[signal] ([xshift=-11mm]u.south) -- node[right,edgelabel] {Linux system call / return} ([xshift=-11mm]s.north);
+\draw[signal] ([xshift=-11mm]s.south) -- node[right,edgelabel] {SBI request / return} ([xshift=-11mm]m.north);
+\node[boundary,text width=50mm,align=left] (traps) at (6.6,-1.85) {Linux handles ordinary userspace system calls and appropriate delegated traps. OpenSBI handles machine-level services.};
+\draw[densely dashed,ManualMuted] (s) -- (traps);
+\end{tikzpicture}

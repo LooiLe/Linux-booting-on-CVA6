@@ -16,6 +16,8 @@ A typical RISC-V Linux system uses three privilege modes:
 
 In the CVA6 Linux boot architecture, OpenSBI executes in M-mode and provides firmware services to supervisor-mode software. U-Boot and Linux operate in S-mode in the studied reference boot flow, while userspace applications execute in U-mode.
 
+\ManualFigure[htbp]{privilege}{Privilege levels and runtime call paths in the CVA6 reference flow. The Linux application call and the SBI request use different privilege boundaries.}{fig:privilege}[RISC-V privilege levels and software call paths]
+
 \section{Control and Status Registers}
 \label{sec:3.2}
 
@@ -41,9 +43,9 @@ In the studied boot architecture, OpenSBI uses machine-level initialization and 
 \section{Supervisor Binary Interface}
 \label{sec:3.4}
 
-The Supervisor Binary Interface (SBI) defines an interface through which supervisor-mode software can request services from its execution environment \cite{ref12}.
+The Supervisor Binary Interface (SBI) lets supervisor-mode software request services from its execution environment \cite{ref17}, \cite{ref18}.
 
-OpenSBI is an open-source implementation of this interface \cite{ref5}, \cite{ref13}.
+OpenSBI implements this interface \cite{ref13}.
 
 Linux can issue an SBI call using the \code{ecall} instruction. In the studied M-mode OpenSBI environment, the call causes a trap into machine-mode firmware, which handles the requested operation and returns control to Linux.
 
@@ -60,11 +62,11 @@ Machine-mode firmware may configure trap delegation using \code{medeleg} and \co
 
 This enables Linux to manage appropriate events directly while still relying on machine-mode firmware for services that require it.
 
-\textbf{Machine timer: }In a conventional CLINT/PLIC platform, a machine timer interrupt becomes pending when the unsigned 64-bit \code{mtime} counter reaches or exceeds the hart's \code{mtimecmp} deadline. This is distinct from external peripheral interrupts.
+\RunIn{Machine timer}In a conventional CLINT/PLIC platform, a machine timer interrupt becomes pending when the unsigned 64-bit \code{mtime} counter reaches or exceeds the hart's \code{mtimecmp} deadline. This is distinct from external peripheral interrupts.
 
-\textbf{Supervisor timer delivery: }In the selected M-mode OpenSBI and S-mode Linux flow, Linux can request a future timer event through the SBI TIME extension; firmware arranges supervisor timer delivery. Direct supervisor timer programming through \code{stimecmp} is an alternative only where Sstc is implemented and enabled.
+\RunIn{Supervisor timer delivery}In the selected M-mode OpenSBI and S-mode Linux flow, Linux can request a future timer event through the SBI TIME extension; firmware arranges supervisor timer delivery. Direct supervisor timer programming through \code{stimecmp} is an alternative only where Sstc is implemented and enabled.
 
-\textbf{Linux timer uses: }Timer facilities support scheduling, timekeeping, wake-ups and timeouts; periodic ticks are not mandatory.
+\RunIn{Linux timer uses}Timer facilities support scheduling, timekeeping, wake-ups and timeouts; periodic ticks are not mandatory.
 
-\textbf{External interrupt delivery: }Linux requires a suitable supervisor interrupt context, CPU interrupt enables and appropriate delegation. The handler services the peripheral and completes the PLIC interrupt. A pending interrupt alone does not establish that a trap will be taken.
+\RunIn{External interrupt delivery}Linux requires a suitable supervisor interrupt context, CPU interrupt enables and appropriate delegation. The handler services the peripheral and completes the PLIC interrupt. A pending interrupt alone does not establish that a trap will be taken.
 \par

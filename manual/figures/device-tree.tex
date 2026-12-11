@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\node[block,text width=30mm] (rtl) at (-6,0) {RTL and FPGA\\ implementation};
+\node[block,text width=32mm] (dt) at (-2,0) {DTS / DTB\\ \texttt{compatible}, \texttt{reg}, interrupts};
+\node[block,text width=32mm] (probe) at (2,0) {Kernel matches\\ and probes driver};
+\node[block,text width=30mm] (use) at (6,0) {Linux exposes\\ usable device};
+\node[block,text width=51mm] (kconfig) at (2,-1.65) {Kernel configuration enables driver; hardware resources must be usable};
+\draw[flow] (rtl) -- (dt);
+\draw[flow] (dt) -- (probe);
+\draw[flow] (probe) -- (use);
+\draw[flow] (kconfig) -- (probe);
+\end{tikzpicture}

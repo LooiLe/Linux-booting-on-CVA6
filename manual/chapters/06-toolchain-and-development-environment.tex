@@ -4,7 +4,7 @@
 \section{Development Host Requirements}
 \label{sec:6.1}
 
-Use a supported Linux build host (native Linux or compatible WSL) on the personal computer. The verified reference build used Ubuntu 24.04.3 LTS WSL2 on ext4. Install dependencies specified by the pinned SDK and Buildroot configuration, resolve missing packages and check free disk space/RAM before building. Keep independent SDK, FPGA source and documentation workspaces.
+\RunIn{Personal computer} Use a supported Linux build host, either native Linux or WSL2. The verified reference build used Ubuntu 24.04.3 LTS under Windows Subsystem for Linux 2 (WSL2) on ext4. Use the pinned SDK and Buildroot dependency lists, check available disk space and RAM, and keep separate SDK, FPGA and documentation workspaces.
 
 Use the work computer for FPGA programming, UART capture and approved storage preparation. See \hyperref[sec:9.1]{§§9.1}–9.3 for host-specific steps.
 
@@ -36,7 +36,7 @@ Use the integrated Buildroot configuration to assemble BusyBox, libraries, init 
 \section{Debugging and Verification Tools}
 \label{sec:6.7}
 
-Capture UART with PuTTY on the work computer before FPGA programming. Use Vivado for configuration checks and OpenOCD/GDB for approved state inspection. QEMU or RTL simulation may supplement offline investigation but cannot establish physical board compatibility. Follow \hyperref[sec:12]{Chapter 12} for fault isolation and evidence retention.
+\RunIn{Work computer} Connect PuTTY to the UART and start capture before FPGA programming. Use Vivado for configuration checks and OpenOCD/GDB for approved state inspection. QEMU or RTL simulation can support offline diagnosis. Use the physical-board checks in \hyperref[sec:12]{Chapter 12} to establish board compatibility.
 
 \section{Development Environment Setup}
 \label{sec:6.8}

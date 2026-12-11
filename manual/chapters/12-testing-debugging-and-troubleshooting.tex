@@ -4,40 +4,46 @@
 \section{Boot Validation Strategy}
 \label{sec:12.1}
 
-\textbf{Prerequisites:} Establish the exact bitstream, deployment image, UART settings and authorized experimental scope. Use milestones M0–M7 in \hyperref[sec:9.10]{§9.10} to classify the last verified stage.
+\RunIn{Prerequisites} Establish the exact bitstream, deployment image, UART settings and authorized experimental scope. Use milestones M0–M7 in \hyperref[sec:9.10]{§9.10} to classify the last verified stage.
 
-\textbf{Procedure:} Capture the full UART log before FPGA programming. A banner establishes stage entry, not completion. Record the first failing transition, preserve preceding context and separate observed facts from hypotheses. Change one variable per authorized retry.
+\RunIn{Procedure} Capture the full UART log before FPGA programming. A banner establishes stage entry, not completion. Record the first failing transition, preserve preceding context and separate observed facts from hypotheses. Change one variable per authorized retry.
 
-\textbf{Acceptance:} Retain the setup, artifact checksums, tool versions, logs and result in \hyperref[sec:D]{Appendix D}. Do not mark a physical milestone passed from offline evidence.
+\RunIn{Acceptance} Retain the setup, artifact checksums, tool versions, logs and result in \hyperref[sec:D]{Appendix D}. Do not mark a physical milestone passed from offline evidence.
+
+\ManualFigure[htbp]{triage}{Boot triage from the last reliable UART evidence. Table~\ref{tab:triage} lists stage-specific checks.}{fig:triage}[UART-based boot triage]
 
 \section{Hardware-Level Debugging}
 \label{sec:12.2}
 
-\textbf{Initial diagnosis:} If UART is silent, confirm target identification, FPGA configuration, reset release, clock, DDR readiness and J15 UART settings before attributing failure to firmware. Use only approved memory tests in verified safe ranges.
+\RunIn{Initial diagnosis} If UART is silent, confirm target identification, FPGA configuration, reset release, clock, DDR readiness and J15 UART settings before attributing failure to firmware. Use only approved memory tests in verified safe ranges.
 
-\textbf{Debugger escalation:} Review the effective OpenOCD configuration and obtain authorization before attachment; candidate scripts can halt the hart. For an approved GDB snapshot, use:
+\RunIn{Debugger escalation} Review the effective OpenOCD configuration and obtain authorization before attachment; candidate scripts can halt the hart. For an approved GDB snapshot, use:
 
-\VerbatimInput{listings/12-testing-debugging-and-troubleshooting-01.txt}
+\ManualListing{WORK COMPUTER · authorized GDB/OpenOCD session}{listings/12-testing-debugging-and-troubleshooting-01.txt}
 
 Record privilege and trap CSRs if exposed. Never issue load, reset, resume or memory writes without separate authorization. Avoid arbitrary MMIO reads with possible side effects \cite{ref28}.
+
+\begin{manualnote}{Caution — debugger halt}
+An effective OpenOCD configuration can halt the hart on attach. Review the configuration and obtain operation-specific approval before attaching, resetting, or resuming the target.
+\end{manualnote}
 
 \section{Firmware and Bootloader Debugging}
 \label{sec:12.3}
 
-\textbf{Boot ROM:} Check reset PC, SD/SPI access and GPT partition 1 if firmware initialization fails. The recovered SHA3 v3 successful SD path loads firmware at 0x80000000 with a0=0 and a1=0x11a00; validate this physically.
+\RunIn{Boot ROM} Check reset PC, SD/SPI access and GPT partition 1 if firmware initialization fails. The recovered SHA3 v3 successful SD path loads firmware at 0x80000000 with a0=0 and a1=0x11a00; validate this physically.
 
-\textbf{OpenSBI:} If the banner appears but U-Boot does not start, investigate entry state, FDT, payload placement, privilege transition and trap context. U-Boot initially enters at 0x80200000, which is also Linux's later physical entry. Distinguish stages by log history, instruction bytes and matching symbols; account for relocation \cite{ref12}, \cite{ref14}, \cite{ref46}.
+\RunIn{OpenSBI} If the banner appears but U-Boot does not start, investigate entry state, FDT, payload placement, privilege transition and trap context. U-Boot initially enters at 0x80200000, which is also Linux's later physical entry. Distinguish stages by log history, instruction bytes and matching symbols; account for relocation \cite{ref12}, \cite{ref14}, \cite{ref46}.
 
-\textbf{U-Boot:} At an authorized prompt, inspect storage discovery, FAT partition 2, FIT integrity and memory ranges using \hyperref[sec:9.5]{§9.5}. Avoid saving environment changes or writing storage. Verify the existing image before rebuilding.
+\RunIn{U-Boot} At an authorized prompt, inspect storage discovery, FAT partition 2, FIT integrity and memory ranges using \hyperref[sec:9.5]{§9.5}. Avoid saving environment changes or writing storage. Verify the existing image before rebuilding.
 
 \section{Linux Kernel Debugging}
 \label{sec:12.4}
 
-\textbf{Early handoff:} If output stops after Starting kernel, check Linux physical entry, hart ID, FDT pointer, satp state, console settings and live-memory overlap \cite{ref12}. Compare CPU ISA, MMU, interrupt controllers and DTB against the identified hardware.
+\RunIn{Early handoff} If output stops after Starting kernel, check Linux physical entry, hart ID, FDT pointer, satp state, console settings and live-memory overlap \cite{ref12}. Compare CPU ISA, MMU, interrupt controllers and DTB against the identified hardware.
 
-\textbf{Trap diagnosis:} Capture mcause/mepc/mtval or scause/sepc/stval when available. Decode the interrupt bit and exception code, then inspect the faulting instruction/address with matching symbols and account for virtual addresses. Illegal instruction (exception 2) does not by itself establish a missing ISA extension.
+\RunIn{Trap diagnosis} Capture mcause/mepc/mtval or scause/sepc/stval when available. Decode the interrupt bit and exception code, then inspect the faulting instruction/address with matching symbols and account for virtual addresses. Illegal instruction (exception 2) does not by itself establish a missing ISA extension.
 
-\textbf{Driver failure:} Preserve the first error and preceding kernel messages. Identify the affected driver and resource before changing a configuration. Follow \hyperref[sec:10]{Chapter 10} for device-tree diagnosis.
+\RunIn{Driver failure} Preserve the first error and preceding kernel messages. Identify the affected driver and resource before changing a configuration. Follow \hyperref[sec:10]{Chapter 10} for device-tree diagnosis.
 
 \section{Filesystem and Userspace Debugging}
 \label{sec:12.5}
@@ -53,22 +59,35 @@ Capture the complete timestamped UART log before FPGA programming through the la
 
 Record experiment identifier, last verified stage, first discrepancy, hypothesis, controlled change and retest result. Retain original logs and protect restricted workplace evidence; link to the detailed GitHub record rather than copying raw logs into the manual. See docs/boot-validation.md and \hyperref[sec:D]{Appendix D}.
 
+\Needspace{12\baselineskip}
 \section{Troubleshooting Matrix}
 \label{sec:12.7}
 
 Use the following diagnostic cases to identify the next investigation. These are expected fault-isolation paths, not observed BOOT-001 failures.
 
-\textbf{No UART output —} Verify FPGA configuration, reset/clock, J15/COM assignment, serial settings and ROM execution (\hyperref[sec:12.2]{§12.2}).
+\begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{0.32\linewidth} >{\RaggedRight\arraybackslash}p{0.59\linewidth}@{}}
+\caption{Troubleshooting by last visible boot stage}\label{tab:triage}\\
+\toprule
+\textbf{Last reliable evidence} & \textbf{Check next} \\
+\midrule
+\endfirsthead
+\caption[]{Troubleshooting by last visible boot stage (continued)}\\
+\toprule
+\textbf{Last reliable evidence} & \textbf{Check next} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+No UART output & Confirm FPGA configuration, reset/clock, J15/COM assignment, UART settings and ROM execution (\hyperref[sec:12.2]{\hyperref[sec:12.2]{Section 12.2}}). \\
+ROM starts; OpenSBI absent & Check ROM SD/SPI access, GPT partition 1, the raw image and ROM load/entry state (\hyperref[sec:12.3]{\hyperref[sec:12.3]{Section 12.3}}). \\
+OpenSBI banner only & Inspect embedded payload, ROM FDT, entry address, privilege mode and trap state (\hyperref[sec:12.3]{\hyperref[sec:12.3]{Section 12.3}}). \\
+U-Boot prompt; no FIT & Check MMC discovery, GPT partition 2, FAT contents and FIT identity (\hyperref[sec:9.5]{\hyperref[sec:9.5]{Section 9.5}}). \\
+Kernel handoff; no Linux banner & Check entry state, DTB, ISA, console settings and live-memory ranges (\hyperref[sec:12.4]{\hyperref[sec:12.4]{Section 12.4}}). \\
+Linux panic or missing init & Inspect FIT ramdisk, init permissions and links, ELF ABI/interpreter and dependencies (\hyperref[sec:12.5]{\hyperref[sec:12.5]{Section 12.5}}). \\
+PID 1 starts; no usable shell & Check getty, device nodes and initialization logs (\hyperref[sec:12.5]{\hyperref[sec:12.5]{Section 12.5}}). \\
+Shell reached & Record kernel version, CPU, memory, boot arguments and mounts. Verify acceptance using \hyperref[sec:9.7.2]{\hyperref[sec:9.7.2]{Section 9.7.2}}. \\
+\end{longtable}
 
-\textbf{OpenSBI banner only —} Inspect embedded payload, FDT, entry address, privilege and trap state (\hyperref[sec:12.3]{§12.3}).
-
-\textbf{U-Boot prompt but no FIT —} Check MMC detection, GPT partition 2, FAT contents and FIT identity (\hyperref[sec:9.5]{§9.5}).
-
-\textbf{Kernel handoff without Linux banner —} Check entry state, DTB, ISA, console and live-memory ranges (\hyperref[sec:12.4]{§12.4}).
-
-\textbf{Kernel panic or missing init —} Inspect FIT ramdisk, init permissions, ELF ABI/interpreter and dependencies (\hyperref[sec:12.5]{§12.5}).
-
-\textbf{Shell reached —} Record uname, CPU/memory information, boot arguments and mounts; confirm the applicable acceptance criteria (\hyperref[sec:9.7.2]{§9.7.2}).
-
-After any fix, repeat the affected milestone, retain the new log and compare against the original evidence. Do not rebuild firmware or RTL without a documented hypothesis.
 \par

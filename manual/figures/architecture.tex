@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\node[block,text width=35mm] (core) at (0,0) {\textbf{CVA6}\\ RV64, hart 0};
+\node[block,text width=35mm] (dbg) at (-5.1,0) {JTAG debug\\ OpenOCD / GDB host};
+\node[bus,text width=145mm] (axi) at (0,-1.45) {AXI interconnect and memory-mapped I/O};
+\draw[signal] (dbg) -- (core);
+\draw[signal] (core) -- (axi);
+\node[block,text width=31mm] (rom) at (-5.75,-3) {Boot ROM\\ ZSBL and ROM FDT};
+\node[block,text width=31mm] (ddr) at (-1.92,-3) {MIG controller\\ External DDR3};
+\node[block,text width=31mm] (uart) at (1.92,-3) {UART console\\ J15 USB connection};
+\node[block,text width=31mm] (spi) at (5.75,-3) {SPI controller\\ microSD card};
+\foreach \endpoint in {rom,ddr,uart,spi}
+  \draw[flow] (\endpoint.north |- axi.south) -- (\endpoint.north);
+\node[block,text width=54mm] (irq) at (-3.1,-4.65) {CLINT timer / software interrupts\\ PLIC peripheral interrupts};
+\node[boundary,text width=54mm] (sha) at (3.1,-4.65) {SHA3 v3 MMIO\\ Omitted from both inspected FDTs};
+\draw[flow] (axi.west) -- ++(-.27,0) |- (irq.west);
+\draw[flow] (axi.east) -- ++(.27,0) |- (sha.east);
+\end{tikzpicture}

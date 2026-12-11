@@ -1,3 +1,4 @@
+% !TEX program = xelatex
 \documentclass[a4paper,11pt,oneside]{report}
 \input{preamble}
 
@@ -9,19 +10,37 @@
 \begin{titlepage}
 \thispagestyle{empty}
 \raggedright
-\vspace*{.18\textheight}
-{\color{ManualAccent}\rule{26mm}{1.1pt}\par}
+\vspace*{18mm}
+{\small\bfseries\color{ManualMuted} QUASAR \enspace / \enspace TUMCREATE\par}
+\vspace{12mm}
+{\color{ManualAccent}\rule{\linewidth}{1pt}\par}
 \vspace{8mm}
-{\fontsize{23}{28}\selectfont\bfseries LINUX BOOTING ON CVA6 RISC-V FPGA\par}
+{\fontsize{23}{28}\selectfont\bfseries\color{ManualNavy}
+  Linux Booting on CVA6 RISC-V FPGA\par}
 \vspace{4mm}
 {\fontsize{14}{19}\selectfont\bfseries FPGA Linux Bring-up and Troubleshooting Manual\par}
-\vspace{14mm}
-Project: Linux Booting on CVA6 RISC-V FPGA\par Duration: 4 Weeks\par Target Platform: CVA6 RV64 on FPGA\par Document Type: Hardware and Software Bring-up Manual\par
+\vspace{12mm}
+Configure the Digilent Genesys II, reproduce the pinned SDK build, verify
+the deployment image, and diagnose the boot chain from reset to the serial shell.
+\vspace{12mm}
+
+\begin{tabular}{@{}>{\bfseries}p{38mm}p{112mm}@{}}
+Project & Linux Booting on CVA6 RISC-V FPGA \\
+Target platform & Digilent Genesys II, CVA6 RV64 \\
+Experiment & BOOT-001 SHA3 v3 compatibility run \\
+Document type & Hardware and software bring-up manual \\
+Internship scope & Four weeks \\
+Revision & DOC-POLISH-001, local review draft \\
+Date & 11 December 2026 \\
+\end{tabular}
+\vfill
+{\small\color{ManualMuted} Use Chapter 9 for the operating procedure and Chapter 12 for fault isolation. Appendix D records the evidence and remaining validation.}
 \end{titlepage}
 
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
-\tableofcontents
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\ManualIllustrationIndex
 \clearpage
 \pagenumbering{arabic}
 % Preserve the original IEEE numbers irrespective of order of first citation.
@@ -43,9 +62,7 @@ Project: Linux Booting on CVA6 RISC-V FPGA\par Duration: 4 Weeks\par Target Plat
 \input{chapters/14-references-and-technical-q-a}
 
 \appendix
-\titleformat{\chapter}[block]
-  {\normalfont\bfseries\fontsize{17}{22}\selectfont}
-  {\appendixname~\thechapter}{.65em}{}
+\renewcommand{\ManualChapterLabel}{\appendixname~\thechapter}
 \addtocontents{toc}{\protect\contentsline{part}{Appendices}{}{appendix.A}}
 \input{appendices/a-complete-boot-sequence-diagrams}
 \input{appendices/b-build-commands-and-scripts}

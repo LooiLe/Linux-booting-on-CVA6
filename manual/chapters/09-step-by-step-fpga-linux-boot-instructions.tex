@@ -4,42 +4,62 @@
 \section{Prerequisites}
 \label{sec:9.1}
 
-Workflow: On the personal build computer, clone the CVA6 SDK (separate from the CVA6 RTL repository) and run its top-level Makefile with the Genesys II RV64 parameters in Section 9.2. Buildroot is an SDK submodule, not a separate manual build step. The SDK produces firmware, bootloader, kernel, initramfs, FIT and SD image together. Transfer the approved generated image, checksum and relevant records to the work computer connected to the FPGA. Before writing media, verify the target hardware and the destination device. Capture UART at the board; use JTAG as needed for diagnostics \cite{ref44}.
+\RunIn{Objective} Build and inspect the pinned Genesys II RV64 image, identify approved deployment media, then capture the boot chain through a serial shell. On the personal computer, use the CVA6 SDK top-level Makefile and its Buildroot submodule. Transfer only the approved image, checksum and supporting records to the host used for deployment. The work computer connects to the FPGA. Use JTAG for separately approved diagnosis \cite{ref44}.
 
-\textbf{Target: Digilent Genesys II, approved BOOT-001 SHA3 v3 compatibility experiment using the upstream CVA6 SDK. Preserve the recovered ariane\_xilinx.bit and the existing Vivado/OpenOCD/GDB benchmark workflow. A pristine upstream hardware baseline and QUASAR ML-DSA integration are separate milestones; full immutable RTL provenance remains unresolved.}
+\RunIn{Target} Digilent Genesys II, approved BOOT-001 SHA3 v3 compatibility experiment using the upstream CVA6 SDK. Preserve the recovered ariane\_xilinx.bit and the existing Vivado/OpenOCD/GDB benchmark workflow. A pristine upstream hardware baseline and QUASAR ML-DSA integration are separate milestones; full immutable RTL provenance remains unresolved.
 
-\textbf{Archive evidence:} \code{ml-\allowbreak{}dsa\_\allowbreak{}run\_\allowbreak{}cva6.\allowbreak{}zip} contains main.c, Makefile, \code{user\_\allowbreak{}settings.\allowbreak{}h}, \code{HOWTO\_\allowbreak{}RUN.\allowbreak{}md}, commands.txt, findings.txt and historical SHA-2/SHA-3 evaluation reports. Inspection of \code{build/\allowbreak{}hash\_\allowbreak{}bench.\allowbreak{}elf} identified an x86-64 executable, likely a host verification build; it must not be loaded onto CVA6.
+\Needspace{15\baselineskip}
+\begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{0.26\linewidth} >{\RaggedRight\arraybackslash}p{0.67\linewidth}@{}}
+\caption{Bring-up prerequisites by location}\label{tab:prerequisites}\\
+\toprule
+\textbf{Location} & \textbf{Confirm before proceeding} \\
+\midrule
+\endfirsthead
+\caption[]{Bring-up prerequisites by location (continued)}\\
+\toprule
+\textbf{Location} & \textbf{Confirm before proceeding} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Hardware & Approved Genesys II and SHA3 v3 artifact. Identify the board and its configuration and reset sources. \\
+Personal computer & Linux/WSL2, pinned SDK, integrated toolchain and build dependencies. An approved media writer and verified removable device if this host prepares the card. \\
+Work computer & Windows host connected to the FPGA, approved Vivado and UART terminal, J15 USB UART, power, and JTAG when authorized. \\
+Media and authorization & Compatible erasable microSD, Windows-connected reader, approved writer and operation-specific authorization. Complete the relevant steps in \hyperref[sec:9.3]{Sections 9.3}–\hyperref[sec:9.9]{9.9}. \\
+\end{longtable}
 
-\textbf{Compiler configuration:} The Makefile specifies riscv64-unknown-elf-gcc, rv64imac, lp64, a freestanding build and custom link.ld, excluding standard startup files and libraries. CPU\_FREQ\_MHZ defaults to 50 MHz, which is a software setting rather than a measurement of the hardware clock. The compiler ISA does not establish the processor's full ISA, privilege modes or MMU configuration. Linux userspace requires a compatible Linux-target toolchain and C library.
+\RunIn{Archive evidence} \code{ml-\allowbreak{}dsa\_\allowbreak{}run\_\allowbreak{}cva6.\allowbreak{}zip} contains main.c, Makefile, \code{user\_\allowbreak{}settings.\allowbreak{}h}, \code{HOWTO\_\allowbreak{}RUN.\allowbreak{}md}, commands.txt, findings.txt and historical SHA-2/SHA-3 evaluation reports. Inspection of \code{build/\allowbreak{}hash\_\allowbreak{}bench.\allowbreak{}elf} identified an x86-64 executable, likely a host verification build; it must not be loaded onto CVA6.
 
-\textbf{Compatibility gate: Confirm the recovered bitstream identity and compare its ISA, privilege support, MMU, DRAM, UART, timer, interrupts, SD interface and Boot ROM contract against the SDK and both FDTs. The static SHA3 v3 audit supports the nominal boot contract; runtime compatibility and actual programmed design still require physical verification \cite{ref4}.}
+\RunIn{Compiler configuration} The Makefile specifies riscv64-unknown-elf-gcc, rv64imac, lp64, a freestanding build and custom link.ld, excluding standard startup files and libraries. CPU\_FREQ\_MHZ defaults to 50 MHz, which is a software setting rather than a measurement of the hardware clock. The compiler ISA does not establish the processor's full ISA, privilege modes or MMU configuration. Linux userspace requires a compatible Linux-target toolchain and C library.
 
-\textbf{Implementation strategy: Preserve the working bitstream. Build the complete SDK once, then inspect OpenSBI, U-Boot, Linux and the root filesystem using Sections 9.4–9.7. After the hardware compatibility gate, use the verified SD layout for the first autonomous boot; use Vivado, OpenOCD and GDB for recovery or fault isolation as needed. Reserve non-overlapping live memory ranges and defer ML-DSA integration until baseline Linux boot is stable \cite{ref12}.}
+\RunIn{Compatibility gate} Confirm the recovered bitstream identity and compare its ISA, privilege support, MMU, DRAM, UART, timer, interrupts, SD interface and Boot ROM contract against the SDK and both FDTs. The static SHA3 v3 audit supports the nominal boot contract; runtime compatibility and actual programmed design still require physical verification \cite{ref4}.
 
-\textbf{Recovery inputs: Retain the original FPGA implementation records, actual target benchmark ELF and effective OpenOCD configuration where available. The transferred linker.ld and start.S establish bare-metal software conventions, not physical DRAM capacity. Resolve debug-specific gaps before debugger attachment; they do not require rebuilding the approved offline-verified deployment.}
+\RunIn{Implementation strategy} Preserve the working bitstream. Build the complete SDK once, then inspect OpenSBI, U-Boot, Linux and the root filesystem using Sections 9.4–9.7. After the hardware compatibility gate, use the verified SD layout for the first autonomous boot; use Vivado, OpenOCD and GDB for recovery or fault isolation as needed. Reserve non-overlapping live memory ranges and defer ML-DSA integration until baseline Linux boot is stable \cite{ref12}.
 
-\begin{itemize}[leftmargin=1.65em]
-\item Hardware: approved Genesys II FPGA and SHA3 v3 programming artifact; verify board identity and reset/configuration source.
-\item Hosts: personal Linux/WSL2 build environment and Windows work computer connected to the FPGA.
-\item Software: pinned SDK toolchain and build dependencies; approved Vivado, UART terminal and raw-image writer on the work computer.
-\item Connections: approved power, JTAG and J15 USB UART; compatible erasable microSD and a Windows-connected reader.
-\item Pre-boot gate: complete \hyperref[sec:9.3]{§§9.3}–9.9 and obtain operation-specific approvals before media writing or physical execution.
-\end{itemize}
+\RunIn{Recovery inputs} Retain the original FPGA implementation records, actual target benchmark ELF and effective OpenOCD configuration where available. The transferred linker.ld and start.S establish bare-metal software conventions, not physical DRAM capacity. Resolve debug-specific gaps before debugger attachment; they do not require rebuilding the approved offline-verified deployment.
+
+
+
+\ManualFigure[htbp]{build-deploy}{Reference build and BOOT-001 derivative. Offline checks apply to the identified artifacts. See \hyperref[sec:D]{Appendix D} for the observed board result.}{fig:build-workflow}[SDK build and BOOT-001 deployment]
 
 \section{Building the Complete CVA6 SDK Image}
 \label{sec:9.2}
 
-\textbf{Use the OpenHW CVA6 SDK Genesys II RV64 flow as the starting point for the toolchain, OpenSBI, U-Boot, Linux and initramfs. Verify compatibility with the programmed upstream CVA6 design. Do not substitute the separate CVA6 Platform/CV-MESH flow \cite{ref4}.}
+\RunIn{Build profile} Use the OpenHW CVA6 SDK Genesys II RV64 flow as the starting point for the toolchain, OpenSBI, U-Boot, Linux and initramfs. Verify compatibility with the approved recovered SHA3 v3 design. Do not substitute the separate CVA6 Platform/CV-MESH flow \cite{ref4}.
 
-\textbf{Procedure (reference build): Create a separate Linux software workspace, review the selected revision's README and dependencies, then run the following commands. Record source and submodule revisions.}
+\RunIn{Procedure (reference build)} Create a separate Linux software workspace, review the selected revision's README and dependencies, then run the following commands. Record source and submodule revisions.
 
-\VerbatimInput{listings/09-step-by-step-fpga-linux-boot-instructions-01.txt}
+\ManualListing{PERSONAL COMPUTER · WSL2/Linux SDK workspace}{listings/09-step-by-step-fpga-linux-boot-instructions-01.txt}
 
-\textbf{Expected output:} install64\_genesys2/sdcard.img (default reference configuration). Retain the clean reference build; inspect configs/, patches/, br2-ext-tree/, rootfs/, fitImage.its.template and post\_image.sh before adapting it.
+\ManualOutput{Expected artifact · WSL2/Linux SDK output}{install64\_genesys2/sdcard.img}
 
-\textbf{Firmware selection: Use the built and inspected generic OpenSBI FW\_PAYLOAD image embedding U-Boot for BOOT-001. FW\_JUMP instead transfers execution to a separately loaded executable at a configured address. The recovered ROM supports the raw firmware placement at 0x80000000 on its successful SD path; validate the handoff physically \cite{ref26}, \cite{ref27}.}
+Retain the clean reference build. Before adapting it, inspect configs/, patches/, br2-ext-tree/, rootfs/, fitImage.its.template and post\_image.sh.
 
-\textbf{Image composition and adaptation:} The reference FIT template packages Image.gz, u-boot.dtb and rootfs.cpio.gz. Verify the storage interface and layout, DRAM ranges, firmware placement, and customised device tree before adopting the image layout or flashing an SD card \cite{ref20}.
+\RunIn{Firmware selection} Use the built and inspected generic OpenSBI FW\_PAYLOAD image embedding U-Boot for BOOT-001. FW\_JUMP instead transfers execution to a separately loaded executable at a configured address. The recovered ROM supports the raw firmware placement at 0x80000000 on its successful SD path; validate the handoff physically \cite{ref26}, \cite{ref27}.
+
+\RunIn{Image composition and adaptation} The reference FIT template packages Image.gz, u-boot.dtb and rootfs.cpio.gz. Verify the storage interface and layout, DRAM ranges, firmware placement, and customised device tree before adopting the image layout or flashing an SD card \cite{ref20}.
 
 The SDK pins Buildroot and selects its component sources and versions. Do not clone OpenSBI, U-Boot or Linux separately for this reference build. Use separate source trees only when a deliberate configuration or patch change requires them.
 
@@ -64,18 +84,18 @@ Verified reference build (10 December 2026): Codex reports successful exit 0 fro
 \subsection{Prerequisites and reference configuration}
 \label{sec:9.4.1}
 
-Use the upstream Genesys II CVA6 APU and pinned SDK described in Section 9.2 \cite{ref2}, \cite{ref3}, \cite{ref4}. Confirm bitstream provenance, RV64 ISA extensions, M/S-mode support, hart IDs, executable DRAM, UART, timer/timebase, IPI and FDT compatibility before deployment. The OpenSBI generic platform derives hardware information from the FDT and requires compatible drivers \cite{ref42}. Defer ML-DSA integration.
+Use the upstream Genesys II CVA6 APU and pinned SDK described in \hyperref[sec:9.2]{Section 9.2} \cite{ref2}, \cite{ref3}, \cite{ref4}. Confirm bitstream provenance, RV64 ISA extensions, M/S-mode support, hart IDs, executable DRAM, UART, timer/timebase, IPI and FDT compatibility before deployment. The OpenSBI generic platform derives hardware information from the FDT and requires compatible drivers \cite{ref42}. Defer ML-DSA integration.
 
 The inspected SDK revision 267794df\allowbreak{}a2e21746\allowbreak{}17195112\allowbreak{}97f6a57a\allowbreak{}4e7eb939 selects generic OpenSBI 1.7 with FW\_PAYLOAD containing U-Boot 2026.04 \cite{ref43}, \cite{ref44}. Unlike FW\_JUMP (fixed separate entry) or FW\_DYNAMIC (loader-supplied next-stage information), FW\_PAYLOAD embeds the next executable \cite{ref14}. A standalone test payload can be considered for staged JTAG validation.
 
-Boot contract: The recovered SHA3 v3 executable ROM (11,088 bytes) matched two saved implementation netlists. Static inspection establishes that the successful SD path loads partition 1 at 0x80000000 and hands off a0=0 and a1=0x11a00 (embedded FDT). The earlier upstream C-source concern about a0 is superseded for this recovered ROM, not for every CVA6 design. The SDK embeds U-Boot at 0x80200000 for S-mode entry; Linux later receives a separate FIT DTB. Physical Linux execution through root shell has been observed; the exact ROM handoff requires full UART evidence.
+Boot contract: The recovered SHA3 v3 executable ROM (11,088 bytes) matched two saved implementation netlists. Static inspection establishes that the successful SD path loads partition 1 at 0x80000000 and hands off a0=0 and a1=0x11a00 (embedded FDT). The earlier upstream C-source concern about a0 is superseded for this recovered ROM, not for every CVA6 design. The SDK embeds U-Boot at 0x80200000 for S-mode entry; Linux later receives a separate FIT DTB. The UART transcript records ROM image-copy completion and OpenSBI startup. The incoming ROM register values remain offline disassembly findings.
 
 \subsection{Inspect the generated firmware}
 \label{sec:9.4.2}
 
 Build using Section 9.2. From the output directory containing the firmware artifacts, run:
 
-\VerbatimInput{listings/09-step-by-step-fpga-linux-boot-instructions-02.txt}
+\ManualListing{PERSONAL COMPUTER · WSL2/Linux firmware output}{listings/09-step-by-step-fpga-linux-boot-instructions-02.txt}
 
 Confirm ELF64, RISC-V, little-endian format, entry point, ISA attributes and payload location against the target and build configuration. The raw BIN lacks ELF loading metadata; confirm the ROM load and entry convention independently.
 
@@ -90,7 +110,7 @@ Establish the effective OpenOCD configuration and M-mode entry state before debu
 
 If the console is silent, investigate UART settings, reset/PC, firmware loading, M-mode entry and FDT. If OpenSBI prints but U-Boot does not start, inspect the payload, entry address, privilege transition, memory permissions and FDT. Record the first failure and change one variable at a time.
 
-Acceptance: compatible artifacts, verified entry state, recorded startup diagnostics and observed U-Boot handoff. Static inspection or an OpenSBI banner alone is insufficient. OpenSBI entry state and early handoff evidence remain pending full UART log review. The later Linux root shell is recorded in \hyperref[sec:D]{Appendix D}.
+Acceptance: compatible artifacts, verified entry state, recorded startup diagnostics and observed U-Boot handoff. Static inspection or an OpenSBI banner alone is insufficient. The captured OpenSBI 1.7 banner reports firmware at \code{0x80000000}, boot hart 0, a 25 MHz ACLINT timer and the S-mode next address \code{0x80200000}, with next \code{arg1=0x82200000}. No direct snapshot of the incoming ROM registers was taken. See \hyperref[sec:D]{Appendix D}.
 
 \section{Inspecting and Validating U-Boot}
 \label{sec:9.5}
@@ -98,7 +118,7 @@ Acceptance: compatible artifacts, verified entry state, recorded startup diagnos
 \subsection{Prerequisites and image layout}
 \label{sec:9.5.1}
 
-Use the Genesys II configuration and integrated SDK build in Section 9.2. Inspect the U-Boot binary and DTB; verify payload placement and OpenSBI handoff (Section 9.4). U-Boot runs in S-mode and loads the Linux FIT package.
+Use the Genesys II configuration and integrated SDK build in Section 9.2. Inspect the U-Boot binary and DTB; verify payload placement and OpenSBI handoff (\hyperref[sec:9.4]{Section 9.4}). U-Boot runs in S-mode and loads the Linux FIT package.
 
 Reference SD layout: raw GPT partition 1 contains fw\_payload.bin (OpenSBI with U-Boot); FAT partition 2 contains fitImage.itb, packaging the compressed kernel, Linux DTB and initramfs \cite{ref20}, \cite{ref44}, \cite{ref47}. The reference FIT buffer is 0x90000000; Linux enters at 0x80200000 after U-Boot relocation. Verify actual memory ranges and reservations before loading.
 
@@ -107,11 +127,11 @@ Reference SD layout: raw GPT partition 1 contains fw\_payload.bin (OpenSBI with 
 
 On the Linux build host, inspect the generated FIT metadata, component sizes, load/entry addresses and configuration:
 
-\VerbatimInput{listings/09-step-by-step-fpga-linux-boot-instructions-03.txt}
+\ManualListing{PERSONAL COMPUTER · WSL2/Linux FIT inspection}{listings/09-step-by-step-fpga-linux-boot-instructions-03.txt}
 
 After verified OpenSBI handoff, interrupt autoboot if supported. At the U-Boot prompt, run:
 
-\VerbatimInput{listings/09-step-by-step-fpga-linux-boot-instructions-04.txt}
+\ManualListing{WORK COMPUTER · U-Boot console}{listings/09-step-by-step-fpga-linux-boot-instructions-04.txt}
 
 Check the build version, available commands, DRAM banks, actual relocation address and boot environment \cite{ref48}, \cite{ref49}. Confirm that the FIT buffer and component placement do not overlap live memory.
 
@@ -120,38 +140,38 @@ Check the build version, available commands, DRAM banks, actual relocation addre
 
 Confirm the SD device index and partition table. The following commands illustrate the audited reference layout for MMC device 0 and FAT partition 2; adapt only after verifying the device, supported drivers and commands, image size and destination range:
 
-\VerbatimInput{listings/09-step-by-step-fpga-linux-boot-instructions-05.txt}
+\ManualListing{WORK COMPUTER · U-Boot console}{listings/09-step-by-step-fpga-linux-boot-instructions-05.txt}
 
 Check that the load succeeds and the transferred byte count matches the intended FIT file. Then launch its selected configuration \cite{ref50}, \cite{ref51}:
 
-\VerbatimInput{listings/09-step-by-step-fpga-linux-boot-instructions-06.txt}
+\ManualListing{WORK COMPUTER · U-Boot console}{listings/09-step-by-step-fpga-linux-boot-instructions-06.txt}
 
 \subsection{Acceptance and troubleshooting}
 \label{sec:9.5.4}
 
-Confirm the interactive prompt, DRAM/relocation information, SD/FAT access, successful FIT load and selected configuration. Retain serial output through Linux entry. If storage is absent, inspect SD/SPI and driver configuration; if FAT access fails, check partition layout and filesystem; if bootm fails, inspect FIT metadata, integrity and memory placement. If Linux is silent after handoff, investigate kernel entry, ISA, DTB and console (Section 12.4). Avoid saving modified environment variables or writing storage during initial diagnostics.
+Confirm the interactive prompt, DRAM/relocation information, SD/FAT access, successful FIT load and selected configuration. Retain serial output through Linux entry. If storage is absent, inspect SD/SPI and driver configuration; if FAT access fails, check partition layout and filesystem; if bootm fails, inspect FIT metadata, integrity and memory placement. If Linux is silent after handoff, investigate kernel entry, ISA, DTB and console (\hyperref[sec:12.4]{Section 12.4}). Avoid saving modified environment variables or writing storage during initial diagnostics.
 
-Acceptance: observed U-Boot handoff, successful image loading and Linux entry. The first observed run reached Linux. The U-Boot prompt, FIT loading details and exact handoff remain pending full UART log review. See \hyperref[sec:D]{Appendix D}.
+Acceptance: observed U-Boot handoff, successful image loading and Linux entry. On the first run, U-Boot 2026.04 autoboot loaded 13,476,736 bytes at \code{0x90000000}, verified all three FIT component hashes and decompressed Linux to \code{0x80200000}. The record captures autoboot without an interactive U-Boot prompt or echoed FAT command. See \hyperref[sec:D]{Appendix D}.
 
 Verified FIT result: the generated FIT default configuration is standard, with Linux load/entry 0x80200000; extracted kernel, DTB and initramfs match the standalone artifacts. The decoded FIT DTB describes RV64/Sv39, 25 MHz timebase and UART 0x10000000 at 115200 baud. These are software descriptions, not proof of target configuration. See \hyperref[sec:D]{Appendix D} for the SD layout verification.
 
 \section{Inspecting and Validating the Linux Kernel}
 \label{sec:9.6}
 
-Use the Linux kernel produced by Section 9.2; do not run a separate kernel build for the unchanged reference configuration. The verified SDK produced Linux 7.1.10 and Image.gz. The FIT default configuration is standard, with Linux load and entry at 0x80200000 \cite{ref44}. These are reference software settings, not verified physical RAM or a successful board boot.
+Use the Linux kernel produced by \hyperref[sec:9.2]{Section 9.2}; do not run a separate kernel build for the unchanged reference configuration. The verified SDK produced Linux 7.1.10 and Image.gz. The FIT default configuration is standard, with Linux load and entry at 0x80200000 \cite{ref44}. These are reference software settings, not verified physical RAM or a successful board boot.
 
 \subsection{Inspect the kernel and device tree (build computer)}
 \label{sec:9.6.1}
 
 Run from the SDK root, using the SDK-generated host tools or compatible installed tools:
 
-\VerbatimInput{listings/09-step-by-step-fpga-linux-boot-instructions-07.txt}
+\ManualListing{PERSONAL COMPUTER · WSL2/Linux SDK root}{listings/09-step-by-step-fpga-linux-boot-instructions-07.txt}
 
 The gzip integrity check must exit successfully. Confirm the FIT selects the expected kernel, DTB and initramfs; compare its load and entry addresses with the verified hardware memory map. Inspect CPU ISA, MMU, timebase, memory, UART, interrupt and storage nodes. The reference DTB reports RV64/Sv39, 25 MHz timebase and UART at 0x10000000, 115200 baud; compare against the programmed target.
 
 Return to the SDK root and locate the generated kernel build configuration and uncompressed vmlinux:
 
-\VerbatimInput{listings/09-step-by-step-fpga-linux-boot-instructions-08.txt}
+\ManualListing{PERSONAL COMPUTER · WSL2/Linux kernel inspection}{listings/09-step-by-step-fpga-linux-boot-instructions-08.txt}
 
 Record the actual configuration and check RISC-V RV64, MMU, SBI, serial console and interrupt support. Compare compiler flags, ELF attributes where available and actual hardware extensions; ELF attributes alone do not establish all ISA requirements. Also verify userspace ABI and ISA. Preserve the configuration and build log.
 
@@ -163,7 +183,7 @@ U-Boot loads/decompresses the kernel and supplies the final DTB and initramfs in
 \subsection{Acceptance and fault isolation (board computer)}
 \label{sec:9.6.3}
 
-Capture UART from reset. A U-Boot “Starting kernel ...” message indicates attempted handoff, not successful execution. Confirm actual Linux banner, memory and interrupt initialization, and initramfs extraction followed by init and shell. If console stops at handoff, check entry state, ISA compatibility, DTB, console settings and runtime ranges before rebuilding. If the kernel reports a panic involving init, inspect the initramfs and boot arguments. Record the exact first failure. No target boot has been attempted.
+Capture UART from reset. A U-Boot “Starting kernel ...” message indicates attempted handoff, not successful execution. Confirm actual Linux banner, memory and interrupt initialization, and initramfs extraction followed by init and shell. If console stops at handoff, check entry state, ISA compatibility, DTB, console settings and runtime ranges before rebuilding. If the kernel reports a panic involving init, inspect the initramfs and boot arguments. Record the exact first failure. The 11 December UART transcript records Linux 7.1.10, SBI timer initialization, console handoff and startup through a root shell. See \hyperref[sec:D]{Appendix D}.
 
 \section{Inspecting the Generated Root Filesystem}
 \label{sec:9.7}
@@ -183,20 +203,20 @@ Use the approved deployment artifact, not the original credential-bearing archiv
 
 From the directory containing the approved rootfs.cpio.gz and fitImage.itb, run the following read-only checks:
 
-\VerbatimInput{listings/09-step-by-step-fpga-linux-boot-instructions-09.txt}
+\ManualListing{PERSONAL COMPUTER · WSL2/Linux initramfs and FIT inspection}{listings/09-step-by-step-fpga-linux-boot-instructions-09.txt}
 
 Confirm successful gzip validation, a readable archive listing, the selected FIT ramdisk, and matching standalone/FIT contents. Inspect the listing for init, bin/busybox, bin/sh, etc/inittab, etc/init.d and required libraries. Resolve symbolic links and verify executable permissions; inspect a target executable with file and readelf -h -l -A after safe extraction into an isolated directory. Confirm RV64, the actual ABI, required ISA extensions and any ELF interpreter or shared-library dependencies. Do not execute target binaries on the build computer. The compressed size is not the runtime RAM footprint. \cite{ref30}, \cite{ref31}, \cite{ref44}, \cite{ref47}
 
 \subsection{Verify userspace initialization (board computer)}
 \label{sec:9.7.2}
 
-After authorized boot and kernel handoff, capture the unpack/init messages and confirm PID 1 starts. Observe the serial login or shell. The initial root filesystem may remain RAM-backed; no persistent root partition is required in this configuration. Use these read-only commands from the target shell:
+After authorized boot and kernel handoff, capture the unpack/init messages and confirm PID 1 starts. The first-run transcript shows execution of /init; a PID 1 process listing and mount inventory remain open. Observe the serial login or shell. The initial root filesystem may remain RAM-backed; no persistent root partition is required in this configuration. Use these read-only commands from the target shell:
 
-\VerbatimInput{listings/09-step-by-step-fpga-linux-boot-instructions-10.txt}
+\ManualListing{WORK COMPUTER · CVA6 Linux shell}{listings/09-step-by-step-fpga-linux-boot-instructions-10.txt}
 
 Record the actual kernel version, command line, root filesystem type, PID 1 and available memory. Confirm commands complete and preserve the serial log. A kernel banner alone is insufficient. If init is missing or cannot execute, check CPIO extraction, symlink targets, permissions, ELF architecture, interpreter and dependencies; if init starts but no login appears, inspect serial console/getty configuration and initialization logs. Changes to the RAM-backed root filesystem are normally lost after reset; persistent storage requires separate validation. \cite{ref30}, \cite{ref31}
 
-Deployment safety: the revised BOOT-001 package removes four pre-generated SSH host keypairs; the operator-supplied UART screenshot recorded SSH host-key generation at runtime. The inherited empty root password field remains. Keep Ethernet disconnected during initial validation. Never transfer the original credential-bearing images. Check host-key generation when validating a newly prepared image. Acceptance is observed userspace initialization and an interactive serial shell, not merely a successful host-side archive check. The first observed physical run reached an interactive root shell on 11 December 2026. See \hyperref[sec:D]{Appendix D}.
+Deployment safety: the revised BOOT-001 package removes four pre-generated SSH host keypairs; the UART transcript records runtime SSH host-key generation and \code{Starting sshd: OK}. SSH login and network functionality were not tested. The inherited empty root password field remains. Keep Ethernet disconnected during initial validation. Never transfer the original credential-bearing images. Check host-key generation when validating a newly prepared image. Acceptance is observed userspace initialization and an interactive serial shell, not merely a successful host-side archive check. The first observed physical run reached an interactive root shell on 11 December 2026. See \hyperref[sec:D]{Appendix D}.
 
 \subsection{Prepare a Linux userspace test application}
 \label{sec:9.7.3}
@@ -205,23 +225,35 @@ After the baseline serial shell is validated, use the SDK-generated Linux-target
 
 For repeatable deployment, use a version-controlled Buildroot root filesystem overlay for prebuilt test files or a Buildroot package for source-based applications. Do not modify the approved baseline image or the transient target directory as the permanent solution. Generate a separate derivative through the integrated SDK packaging workflow; record configuration, application source revision, hashes and image checks. Keep the approved BOOT-001 deployment unchanged until baseline validation is complete. \cite{ref31}
 
-On a separately approved application test image, execute the test from the serial shell and record its output and exit status. If execution reports a missing file despite the ELF being present, inspect its interpreter and dependencies; if an illegal instruction occurs, inspect the actual instruction and CPU ISA. Validate a pure software ML-DSA or SHA3 benchmark before introducing memory-mapped accelerator access through a suitable Linux interface. No application execution on the FPGA has been demonstrated yet.
+On a separately approved application test image, execute the test from the serial shell and record its output and exit status. If execution reports a missing file despite the ELF being present, inspect its interpreter and dependencies; if an illegal instruction occurs, inspect the actual instruction and CPU ISA. Validate a pure software ML-DSA or SHA3 benchmark before introducing memory-mapped accelerator access through a suitable Linux interface. Basic shell commands \code{cd} and \code{ls} ran. \code{cc --version} returned \code{cc: not found}, and \code{which cc} returned no path. Execution of a separately built Linux-target test application remains open. The earlier bare-metal C exercise used JTAG.
+
+\ManualFigure[htbp]{application}{Proposed Linux application workflow after the serial-shell milestone. Execution of a Linux-target test application is pending.}{fig:linux-app}[Proposed Linux application workflow]
 
 \section{Preparing Boot Media}
 \label{sec:9.8}
 
-\begin{itemize}[leftmargin=1.65em]
+\begin{manualnote}{Caution — whole-device SD write}
+A raw-image writer overwrites the selected disk. Confirm the card and destination-specific authorization, exclude the host boot and system disks, and stop if the destination identity is ambiguous.
+\end{manualnote}
+
+\begin{enumerate}[leftmargin=1.65em]
 \item Use an SD card only after confirming the ROM's supported storage protocol.
 \item Inspect the GPT layout of the generated image and identify the correct destination device before writing.
 \item Verify raw firmware partition 1 and FAT partition 2 against the reference layout.
 \item Confirm fw\_payload.bin and fitImage.itb match the expected build artifacts.
 \item Before writing, verify the revised BOOT-001 deployment image (36,175,872 bytes; SHA-256 44c5a933\allowbreak{}ccba3224\allowbreak{}695d29a1\allowbreak{}ea75c9ad\allowbreak{}26341c1c\allowbreak{}d4b13e13\allowbreak{}f9657d90\allowbreak{}52c51ea8). The GPT contains raw firmware at LBA 34–5085 and FAT at LBA 5086–70621; use a whole-device image writer, not file copying \cite{ref44}, \cite{ref47}. Obtain approval for the erasable card and writer; identify the newly enumerated removable disk by number, capacity and identity, excluding boot/system disks. Stop if ambiguous. Enable byte readback verification, record the source hash and write result, and safely eject. Do not initialize or format the resulting card.
-\end{itemize}
+\end{enumerate}
+
+
 
 \section{Booting Linux on the FPGA}
 \label{sec:9.9}
 
-\begin{itemize}[leftmargin=1.65em]
+\begin{manualnote}{Caution — configuration and network state}
+CPU RESET (BTN1) restarts the processor while retaining the loaded FPGA design. PROG (BTN2) clears FPGA configuration. Keep Ethernet disconnected on this image because the root password field is empty.
+\end{manualnote}
+
+\begin{enumerate}[leftmargin=1.65em]
 \item With the board off, insert the verified card using the approved board procedure. The latest operator/Codex Phase 3 handoff reports JP5 in QSPI mode; onboard flash content is unknown. Obtain operation-specific authorization for direct volatile SHA3 v3 programming rather than assuming the power-on design matches. Keep Ethernet disconnected because the revised rootfs retains an empty root password field.
 \item Reconfirm J15 UART enumeration (previously COM3); configure PuTTY 115200 baud, 8N1, no flow control, All session output to a fresh local log. Begin capture before deliberate FPGA programming and keep terminal TX idle during startup.
 \item Program the verified bitstream with Vivado.
@@ -229,45 +261,49 @@ On a separately approved application test image, execute the test from the seria
 \item Check for OpenSBI and U-Boot banners and inspect errors before continuing.
 \item Verify the ROM SD load, OpenSBI, U-Boot FAT/FIT loading, Linux entry and userspace in sequence. Record the last verified stage, complete log location, configuration and image hashes; isolate the first failing transition before changing artifacts. Offline verification is not hardware acceptance. Project-specific procedure and evidence: \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/boot-validation.md} (BOOT-001B.2 entry conditions).
 \item Confirm userspace shell access using Section 9.10.
-\end{itemize}
+\end{enumerate}
+
+
 
 \section{Verifying Successful Boot}
 \label{sec:9.10}
 
-\textbf{Pre-load verification: Inspect firmware ELF architecture, entry and PT\_LOAD segments with file and readelf -h -l -A -W. Resolve relative addresses against the verified ROM loading contract before checking physical ranges. Check all live regions against verified DRAM and firmware reservations. Record SHA-256 checksums and inspect FIT and DTB metadata.}
+\RunIn{Pre-load verification} Inspect firmware ELF architecture, entry and PT\_LOAD segments with file and readelf -h -l -A -W. Resolve relative addresses against the verified ROM loading contract before checking physical ranges. Check all live regions against verified DRAM and firmware reservations. Record SHA-256 checksums and inspect FIT and DTB metadata.
 
-\textbf{Debugger-assisted execution:} GDB load uses the executable's loading information. A raw binary requires an independently verified load address and entry point. Preserve the hart ID, device-tree pointer and processor state required by each boot stage. Static inspections establish image consistency, not successful hardware execution \cite{ref12}, \cite{ref28}.
+\RunIn{Debugger-assisted execution} GDB load uses the executable's loading information. A raw binary requires an independently verified load address and entry point. Preserve the hart ID, device-tree pointer and processor state required by each boot stage. Static inspections establish image consistency, not successful hardware execution \cite{ref12}, \cite{ref28}.
 
-\textbf{Acceptance criteria:} Validate the following milestones in sequence, retaining observed output and the corresponding configuration for each test.
+\RunIn{Acceptance criteria} Validate the following milestones in sequence, retaining observed output and the corresponding configuration for each test.
 
-\textbf{M0 — Bare-metal baseline:} Reproduce the historical hash benchmark and capture GDB results.
+\begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{0.12\linewidth} >{\RaggedRight\arraybackslash}p{0.53\linewidth} >{\RaggedRight\arraybackslash}p{0.27\linewidth}@{}}
+\caption{BOOT-001 acceptance milestones}\label{tab:milestones}\\
+\toprule
+\textbf{Stage} & \textbf{Required evidence} & \textbf{11 December checkpoint} \\
+\midrule
+\endfirsthead
+\caption[]{BOOT-001 acceptance milestones (continued)}\\
+\toprule
+\textbf{Stage} & \textbf{Required evidence} & \textbf{11 December checkpoint} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+M0 & Reproduce the historical bare-metal hash benchmark and capture GDB results. & Historically reported; reproduction pending. \\
+M1 & Match the bitstream to its RTL revision and verify DDR3 readiness, reset and Boot ROM operation. & ROM execution observed; independent FPGA load identity and DDR calibration remain open. \\
+M2 & Capture the OpenSBI banner during autonomous SD boot or an appropriately configured JTAG-assisted test. Verify the firmware entry state. & OpenSBI banner and next-stage values captured; incoming ROM registers remain static findings. \\
+M3 & Confirm U-Boot supervisor-mode handoff, interactive prompt and boot-image loading. & Autoboot, FIT checks and kernel handoff captured; interactive prompt untested. \\
+M4 & Capture early console output and successful Linux initialization. & Early kernel initialization and the serial console captured. \\
+M5 & Reach a functional shell. Record uname, /proc/cpuinfo and /proc/meminfo. & Interactive root shell and basic commands captured; full survey pending. \\
+M6 & Repeat boot from the verified SD layout after reset without GDB loading or changing the PC. & Repeat run pending. \\
+M7 & Validate Linux accelerator access after stabilizing the baseline. & Deferred. \\
+\end{longtable}
 
-\textbf{M1 — Hardware baseline:} Match the bitstream to its RTL revision; verify DDR3 readiness, reset and Boot ROM behaviour.
+\RunIn{Fault isolation} If JTAG-assisted boot succeeds but autonomous boot fails, prioritise reset, Boot ROM, SD/SPI communication, partition layout, firmware placement and handoff. Compare the bytes and entry state produced by both loading methods.
 
-\textbf{M2 — OpenSBI: Capture the startup banner during autonomous SD boot or a correctly configured JTAG-assisted test; verify the required firmware entry state.}
+\RunIn{Evidence and limitations} Table~\ref{tab:milestones} separates the 11 December observations from open criteria. The operator reported direct Vivado programming followed by automatic SD boot without CPU RESET. The transcript records ROM through the root shell. CPU RESET and power-cycle repeatability are separate checks. See \hyperref[sec:D]{Appendix D}.
 
-\textbf{M3 — U-Boot:} Confirm supervisor-mode handoff, interactive prompt and boot-image loading.
-
-\textbf{M4 — Linux kernel:} Capture early console output and successful kernel initialisation.
-
-\textbf{M5 — Userspace:} Reach a functional shell; record uname, /proc/cpuinfo and /proc/meminfo.
-
-\textbf{M6 — Autonomous boot:} Repeat boot from the verified SD-card layout after reset, without GDB loading software or changing the program counter.
-
-\textbf{M7 — ML-DSA integration:} Validate accelerator access under Linux separately, after the baseline boot is stable.
-
-\textbf{Fault isolation:} If JTAG-assisted boot succeeds but autonomous boot fails, prioritise reset, Boot ROM, SD/SPI communication, partition layout, firmware placement and handoff. Compare the bytes and entry state produced by both loading methods.
-
-\textbf{Validation status:} M0 is historically reported but awaits reproducibility confirmation. For the 11 December 2026 BOOT-001 run, the operator-supplied UART screenshots show kernel execution (M4) and a functional root shell (M5). The full early UART capture and exact run procedure remain open. M1–M3 still require evidence against their individual criteria, M6 requires a repeat run and M7 remains deferred. See \hyperref[sec:D]{Appendix D}. JTAG-assisted Linux boot is an intermediate milestone, not proof of autonomous SD-card boot.
-
-\begin{itemize}[leftmargin=1.65em]
-\item Expected serial output.
-\item Kernel version verification.
-\item CPU architecture verification.
-\item Memory availability.
-\item Root filesystem verification.
-\item Basic device functionality.
-\end{itemize}
+\RunIn{Serial acceptance record} Capture the expected serial output, kernel version, CPU architecture, available memory, root filesystem and basic device functionality.
 
 \section{Reproducibility Checklist}
 \label{sec:9.11}

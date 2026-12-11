@@ -51,6 +51,8 @@ This arrangement separates initial firmware loading from Linux image loading.
 
 An alternative boot arrangement using U-Boot SPL has also been proposed for the CVA6 APU, demonstrating that the boot sequence can be changed while preserving the same overall objective.
 
+\ManualFigure[htbp]{sd-layout}{Verified GPT partition layout of the approved SD image, schematic and not to scale. Offsets and LBAs are on-card locations. Figure~\ref{fig:boot-memory} shows DDR addresses. Source: \ManualAccess{sdk-build-report.md}.}{fig:sd-layout}[Verified GPT and partition layout]
+
 \section{Hardware Dependencies}
 \label{sec:8.5}
 
@@ -74,16 +76,9 @@ Because the system architecture differs, its memory map, firmware platform confi
 
 Confirm the following before deploying the reference image:
 
-\begin{itemize}[leftmargin=1.65em]
-\item Exact FPGA bitstream and SoC implementation.
-\item CVA6 processor configuration.
-\item Repository branches and commit hashes.
-\item Boot ROM implementation and reset vector.
-\item DDR3 initialization and calibration mechanism.
-\item OpenSBI platform initialization and hardware drivers.
-\item U-Boot configuration and storage drivers.
-\item Linux device tree and enabled kernel drivers.
-\item Root filesystem layout.
-\item Successful boot logs and runtime validation.
-\end{itemize}
+\RunIn{Hardware} Identify the exact FPGA bitstream, SoC and CVA6 configuration. Verify the Boot ROM, reset vector, and DDR3 initialization and calibration.
+
+\RunIn{Software} Record repository branches and commit hashes. Check OpenSBI platform initialization and drivers, U-Boot configuration and storage drivers, and the Linux device tree and enabled kernel drivers.
+
+\RunIn{Validation} Confirm the root filesystem layout and retain successful boot logs and runtime validation.
 \par

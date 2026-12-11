@@ -9,7 +9,7 @@
 \section{Academic and Technical References}
 \label{sec:14.2}
 
-Use the consolidated numbered references in \hyperref[sec:14.1]{§14.1} for the RISC-V architecture, CVA6, SBI, Linux boot protocol, device tree and Buildroot. Cite the exact specification revision or source location supporting each implementation requirement. Do not duplicate the bibliography in this section.
+Use the consolidated numbered references in \hyperref[sec:14.1]{§14.1} for the RISC-V architecture, CVA6, SBI, Linux boot protocol, device tree and Buildroot. Cite the exact specification revision or source location supporting each implementation requirement. The later reference notes give source-specific context.
 
 \section{Community and Implementation References}
 \label{sec:14.3}
@@ -25,7 +25,7 @@ Use this section for implementation-specific reference notes. For each item reta
 \item Component or configuration parameter.
 \item Required behavior or compatibility constraint.
 \item Applicable implementation detail.
-\item Reference number (Section 14.1).
+\item Reference number (\hyperref[sec:14.1]{Section 14.1}).
 \item Relevant specification section or code location.
 \item Source version or commit.
 \item Verification status and outstanding checks.
@@ -43,25 +43,25 @@ ariane\_peripherals\_xilinx.sv \cite{ref10}: Check module defaults, top-level ov
 
 CVA6 ML-DSA integration documentation \cite{ref9}: Inspect axi\_mldsa\_bridge.sv for the memory-mapped AXI interface and verify the accelerator register map and signal semantics before driver implementation.
 
-Compatibility status: reference only; no target validation. See Section 14.1 for citations.
+Compatibility status: reference only; no target validation. See \hyperref[sec:14.1]{Section 14.1} for citations.
 
-\textbf{Memory-map and device-tree evidence (8 December 2026):} Devicetree Specification, §§2.3.5–2.3.8 and \hyperref[sec:3.4]{§3.4}. Question: How are memory and peripheral ranges represented? Finding: reg encodes address–length pairs in the parent bus address space; address and size cell counts are determined by the parent, and ranges describes bus translation \cite{ref33}.
+\RunIn{Memory-map and device-tree evidence (8 December 2026)} Devicetree Specification, §§2.3.5–2.3.8 and \hyperref[sec:3.4]{§3.4}. Question: How are memory and peripheral ranges represented? Finding: reg encodes address–length pairs in the parent bus address space; address and size cell counts are determined by the parent, and ranges describes bus translation \cite{ref33}.
 
 \textbf{Linux RISC-V Kernel Boot Requirements and Constraints, pre-kernel requirements. Question:} What must firmware provide at handoff? Finding: For conventional device-tree boot, a0 identifies the boot hart, a1 points to the DTB, address translation is disabled, and resident firmware memory must be properly reserved \cite{ref34}.
 
-\textbf{Validation:} These general requirements are supported by the referenced specifications; project-specific address ranges, firmware placements and the exact FPGA build remain unverified.
+\RunIn{Validation} These general requirements are supported by the referenced specifications; Chapter 9 and Appendix D record the audited addresses and observed run. Exact build provenance and the ROM's incoming register values remain outside the captured UART evidence.
 
-\textbf{DDR3 readiness evidence (8 December 2026):} AMD UG586 v4.2, Memory Initialization and Calibration Sequence and init\_calib\_complete. Question: Does calibration completion necessarily control processor reset or command submission? Finding: Calibration establishes PHY timing; the completion signal reports its status. The documented controller interface can accept commands without the application explicitly waiting for that status; actual acceptance and completion depend on interface handshakes \cite{ref35}.
+\RunIn{DDR3 readiness evidence (8 December 2026)} AMD UG586 v4.2, Memory Initialization and Calibration Sequence and init\_calib\_complete. Question: Does calibration completion necessarily control processor reset or command submission? Finding: Calibration establishes PHY timing; the completion signal reports its status. The documented controller interface can accept commands without the application explicitly waiting for that status; actual acceptance and completion depend on interface handshakes \cite{ref35}.
 
-\textbf{Validation:} General MIG behaviour documented by AMD; specific QUASAR reset gating, memory controller configuration and first DRAM transaction are not yet verified.
+\RunIn{Validation} General MIG behaviour documented by AMD; specific QUASAR reset gating, memory controller configuration and first DRAM transaction are not yet verified.
 
-\textbf{Interrupt and timer evidence (9 December 2026):} RISC-V Privileged Architecture, machine timer registers; RISC-V PLIC v1.0, claim and completion; SBI TIME extension. These specify the timer comparison, external interrupt arbitration and supervisor timer service respectively \cite{ref36}, \cite{ref37}, \cite{ref38}, \cite{ref39}.
+\RunIn{Interrupt and timer evidence (9 December 2026)} RISC-V Privileged Architecture, machine timer registers; RISC-V PLIC v1.0, claim and completion; SBI TIME extension. These specify the timer comparison, external interrupt arbitration and supervisor timer service respectively \cite{ref36}, \cite{ref37}, \cite{ref38}, \cite{ref39}.
 
-\textbf{Validation:} Architectural behaviour is documented; QUASAR interrupt wiring, source IDs, hart contexts, timebase frequency and firmware/kernel integration remain unverified.
+\RunIn{Validation} Architectural behaviour is documented; QUASAR interrupt wiring, source IDs, hart contexts, timebase frequency and firmware/kernel integration remain unverified.
 
-\textbf{Accelerator integration evidence (9 December 2026):} NIST FIPS 204 defines ML-DSA digital signature algorithms, including key generation, signing and verification. Linux device I/O documentation describes MMIO mappings and width-specific register accessors \cite{ref40}, \cite{ref41}.
+\RunIn{Accelerator integration evidence (9 December 2026)} NIST FIPS 204 defines ML-DSA digital signature algorithms, including key generation, signing and verification. Linux device I/O documentation describes MMIO mappings and width-specific register accessors \cite{ref40}, \cite{ref41}.
 
-\textbf{Validation:} General algorithm and Linux driver principles are documented; QUASAR register semantics, supported operations, data transfer mechanism, interrupt availability and performance remain unverified against RTL and the programmed FPGA.
+\RunIn{Validation} General algorithm and Linux driver principles are documented; QUASAR register semantics, supported operations, data transfer mechanism, interrupt availability and performance remain unverified against RTL and the programmed FPGA.
 
 \section{Technical Questions and Answers}
 \label{sec:14.5}

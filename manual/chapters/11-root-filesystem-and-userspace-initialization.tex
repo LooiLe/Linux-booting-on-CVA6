@@ -47,7 +47,7 @@ The conventional initial userspace program in an initramfs is \code{/\allowbreak
 
 This differs from the conventional root filesystem arrangement, where the kernel commonly executes \code{/\allowbreak{}sbin/\allowbreak{}init}.
 
-The terms initramfs and initrd are related but technically different. Initramfs uses a cpio archive extracted into the kernel's rootfs, whereas the older initrd mechanism uses a separate initial RAM disk image.
+The kernel extracts an initramfs CPIO archive into rootfs. The older initrd mechanism uses a separate initial RAM disk image.
 
 \section{Buildroot}
 \label{sec:11.3}
@@ -183,7 +183,7 @@ The following evidence can be used to inspect and verify the root filesystem:
 
 A compressed cpio archive can be inspected using:
 
-\VerbatimInput{listings/11-root-filesystem-and-userspace-initialization-01.txt}
+\ManualListing{PERSONAL COMPUTER · WSL2/Linux archive inspection}{listings/11-root-filesystem-and-userspace-initialization-01.txt}
 
 This lists the archive contents without extracting them.
 

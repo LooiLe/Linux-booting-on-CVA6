@@ -1,4 +1,4 @@
-\chapter{Boot Components: Boot ROM, OpenSBI, U-Boot and Linux}
+\chapter[Boot Components: Boot ROM, OpenSBI, U-Boot and Linux]{Boot Components: \\Boot ROM, OpenSBI, U-Boot and Linux}
 \label{sec:5}
 
 \section{Boot ROM}
@@ -11,7 +11,7 @@ The Boot ROM is the memory region or hardware implementation that stores the ini
 
 In the CVA6 Genesys II FPGA reference design, the Boot ROM contains a Zero-Stage Bootloader (ZSBL) and a device tree. The ZSBL is the earliest bootloader software executed by the processor. Its responsibility is to perform the initial platform-specific boot operations and transfer control to the next software stage \cite{ref3}, \cite{ref4}.
 
-The terms Boot ROM and ZSBL should not be treated as interchangeable. Boot ROM refers to the storage or hardware implementation, whereas ZSBL refers to the initial bootloader code stored or represented within it.
+Boot ROM names the storage or hardware implementation. ZSBL names the initial bootloader code stored or represented in that ROM.
 
 \subsection{Zero-Stage Bootloader (ZSBL)}
 \label{sec:5.1.2}
@@ -233,6 +233,8 @@ The FIT description also specifies image properties such as architecture, compre
 
 This packaging approach allows U-Boot to load the kernel and its supporting boot components from a single image.
 
+\ManualFigure[htbp]{fit}{The verified reference FIT configuration selects a compressed kernel, a Linux DTB, and an initramfs. Source: \ManualAccess{sdk-build-report.md}.}{fig:fit}[FIT configuration and selected components]
+
 \subsection{Kernel Boot Arguments}
 \label{sec:5.3.4}
 
@@ -445,15 +447,15 @@ These details must be verified from the project's source code, build artifacts a
 \section{Device Tree}
 \label{sec:5.5}
 
-\textbf{Purpose: }The device tree is a hierarchical hardware description, not executable firmware or FPGA configuration.
+\RunIn{Purpose}The device tree is a hierarchical hardware description, not executable firmware or FPGA configuration.
 
-\textbf{Source and binary formats: }Device Tree Source (DTS) and included source files (DTSI) are compiled into a flattened Device Tree Blob (DTB) using the Device Tree Compiler (DTC).
+\RunIn{Source and binary formats}Device Tree Source (DTS) and included source files (DTSI) are compiled into a flattened Device Tree Blob (DTB) using the Device Tree Compiler (DTC).
 
-\textbf{Compilation and inspection: }For a standalone source, use \code{dtc -\allowbreak{}I dts -\allowbreak{}O dtb -\allowbreak{}o board.\allowbreak{}dtb board.\allowbreak{}dts}. To inspect an existing binary, use \code{dtc -\allowbreak{}I dtb -\allowbreak{}O dts -\allowbreak{}o decoded.\allowbreak{}dts board.\allowbreak{}dtb}. Kernel sources using preprocessor directives should be compiled through the kernel build system.
+\RunIn{Compilation and inspection}For a standalone source, use \code{dtc -\allowbreak{}I dts -\allowbreak{}O dtb -\allowbreak{}o board.\allowbreak{}dtb board.\allowbreak{}dts}. To inspect an existing binary, use \code{dtc -\allowbreak{}I dtb -\allowbreak{}O dts -\allowbreak{}o decoded.\allowbreak{}dts board.\allowbreak{}dtb}. Kernel sources using preprocessor directives should be compiled through the kernel build system.
 
-\textbf{Boot-stage handoff: }In the conventional RISC-V boot protocol, a0 carries the boot hart ID and a1 the physical DTB address at kernel entry; \code{satp} must be zero. Boot ROM, OpenSBI, U-Boot and Linux may consume different DTBs or modify the tree during handoff.
+\RunIn{Boot-stage handoff}In the conventional RISC-V boot protocol, a0 carries the boot hart ID and a1 the physical DTB address at kernel entry; \code{satp} must be zero. Boot ROM, OpenSBI, U-Boot and Linux may consume different DTBs or modify the tree during handoff.
 
-\textbf{CVA6 reference flow: }Distinguish the Boot ROM device tree from the DTB packaged in the Linux FIT image. The final DTB supplied to Linux must match the implemented SoC. See \hyperref[sec:10]{Chapter 10} for register ranges, interrupts, driver matching and source references.
+\RunIn{CVA6 reference flow}Distinguish the Boot ROM device tree from the DTB packaged in the Linux FIT image. The final DTB supplied to Linux must match the implemented SoC. See \hyperref[sec:10]{Chapter 10} for register ranges, interrupts, driver matching and source references.
 
 \section{Relationship Between Boot Components}
 \label{sec:5.6}

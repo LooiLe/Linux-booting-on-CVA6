@@ -1,21 +1,42 @@
 \chapter{Boot Logs and Testing Results}
 \label{sec:D}
 
-\begin{itemize}[leftmargin=1.65em]
-\item Successful boot logs.
-\item Failed boot logs.
-\item Debugging records.
-\item Validation outputs.
-\end{itemize}
+Use this appendix to identify the reference build, the approved derivative and the recorded board observations. Retain complete successful and failed boot logs, debugging records, and validation outputs in their approved evidence locations.
 
 \section{Reference SDK build and artifact verification — 10 December 2026}
 \label{sec:D.1}
 
-Status: successful software build and offline inspection, reported by local Codex; no board test, FPGA programming or SD-card write performed.
+\RunIn{Evidence type} Successful software build and offline inspection, reported by local Codex. This 10 December record predates the board run.
 
 Build: Ubuntu 24.04.3 LTS WSL2 x86-64, ext4; 14 logical CPUs, 15 GiB RAM, 4 GiB swap, 938 GiB free at preflight. Working directory \code{/\allowbreak{}home/\allowbreak{}looile/\allowbreak{}quasar-\allowbreak{}cva6-\allowbreak{}sdk-\allowbreak{}267794d}; output install64\_genesys2/. SDK 267794df\allowbreak{}a2e21746\allowbreak{}17195112\allowbreak{}97f6a57a\allowbreak{}4e7eb939; Buildroot 72d9d4fa\allowbreak{}636a371e\allowbreak{}f9eb99c9\allowbreak{}2a735ce9\allowbreak{}f6d829d5. GCC 14.4.0, OpenSBI 1.7, U-Boot 2026.04, Linux 7.1.10. Command: make XLEN=64 BOARD=genesys2; exit 0 after resuming interrupted build; clean SDK worktree.
 
-Artifact sizes (bytes): fw\_payload.elf 2,189,776; fw\_payload.bin 2,586,376; u-boot.bin 489,205; u-boot.dtb 7,461; Image.gz 3,268,271; rootfs.cpio.gz 10,205,788; fitImage.itb 13,482,804; boot.vfat 33,554,432; sdcard.img 36,175,872.
+\begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{0.56\linewidth} >{\RaggedRight\arraybackslash}p{0.31\linewidth}@{}}
+\caption{Verified reference SDK artifact sizes}\label{tab:artifact-sizes}\\
+\toprule
+\textbf{Artifact} & \textbf{Size (bytes)} \\
+\midrule
+\endfirsthead
+\caption[]{Verified reference SDK artifact sizes (continued)}\\
+\toprule
+\textbf{Artifact} & \textbf{Size (bytes)} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+\code{fw\_payload.elf} & 2,189,776 \\
+\code{fw\_payload.bin} & 2,586,376 \\
+\code{u-boot.bin} & 489,205 \\
+\code{u-boot.dtb} & 7,461 \\
+\code{Image.gz} & 3,268,271 \\
+\code{rootfs.cpio.gz} & 10,205,788 \\
+\code{fitImage.itb} & 13,482,804 \\
+\code{boot.vfat} & 33,554,432 \\
+\code{sdcard.img} & 36,175,872 \\
+\end{longtable}
+
+
 
 Original reference SD image SHA-256 (historical, not for deployment): c13d09bd\allowbreak{}cb8a5509\allowbreak{}b76c4714\allowbreak{}be171387\allowbreak{}0dbd6bba\allowbreak{}65e19250\allowbreak{}39e294dc\allowbreak{}c238795b.
 
@@ -26,7 +47,54 @@ FIT: gzip checks passed for kernel/initramfs; extracted kernel, DTB and ramdisk 
 \section{BOOT-001 deployment derivative and readiness — 10 December 2026}
 \label{sec:D.2}
 
-Approved derivative: removed four pregenerated SSH host keypairs; preserved original SDK artifacts, raw firmware, kernel, DTB and GPT partition ranges. Revised rootfs.cpio.gz: 10,199,717 bytes; fitImage.itb: 13,476,736 bytes; sdcard.img: 36,175,872 bytes, SHA-256 44c5a933\allowbreak{}ccba3224\allowbreak{}695d29a1\allowbreak{}ea75c9ad\allowbreak{}26341c1c\allowbreak{}d4b13e13\allowbreak{}f9657d90\allowbreak{}52c51ea8. FIT component checks, FAT readback and GPT CRC checks passed offline. Existing S50sshd runtime host-key generation is reported in the 11 December UART screenshot; empty root password remains, so isolate Ethernet. Source: \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/0d57572022800f2c83488c44d25d7b0520c351fb/docs/sdk-build-report.md}.
+Approved derivative: removed four pregenerated SSH host keypairs; preserved original SDK artifacts, raw firmware, kernel, DTB and GPT partition ranges. Revised rootfs.cpio.gz: 10,199,717 bytes; fitImage.itb: 13,476,736 bytes; sdcard.img: 36,175,872 bytes, SHA-256 44c5a933\allowbreak{}ccba3224\allowbreak{}695d29a1\allowbreak{}ea75c9ad\allowbreak{}26341c1c\allowbreak{}d4b13e13\allowbreak{}f9657d90\allowbreak{}52c51ea8. FIT component checks, FAT readback and GPT CRC checks passed offline. The preserved 11 December UART transcript records runtime SSH host-key generation; empty root password remains, so isolate Ethernet. Source: \href{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/0d57572022800f2c83488c44d25d7b0520c351fb/docs/sdk-build-report.md}{\nolinkurl{docs/sdk-build-report.md}}.
 
-Work-computer readiness: BOOT-001A.2 transfer verified all 40 manifest checks and 41 files. Subsequent operator/Codex handoff reports B.2 Phases 1–2 passed, JP5 in QSPI mode with flash contents unknown, a new erasable Kingston 4 GB microSDHC and adapter available; On 11 December 2026 the operator reported acquiring an SD reader, connecting the card to a laptop and receiving a supervisor recommendation to use balenaEtcher. Operator subsequently confirmed the personal laptop and reported Windows Disk 1, Generic STORAGE DEVICE (USB), 3,904,897,024 bytes, non-boot/non-system. Personal-computer PowerShell output confirms the approved sdcard.img size and SHA-256 match D.2. 11 December 2026 operator screenshots show balenaEtcher selected sdcard.img (36.2 MB) and the generic 3.9 GB USB device, then reported Flash Completed, one successful target and 5.1 MB/s effective speed on the personal computer. Post-flash Windows Get-Disk confirms Disk 1 online at unchanged capacity. Get-Partition reports both expected GPT type GUIDs and exact offsets/sizes: partition 1 at 17,408 bytes, length 2,586,624; partition 2 at 2,604,032 bytes, length 33,554,432; neither has an assigned drive letter. The physical layout matches the committed SDK build report. Do not format or assign a letter merely to display the card in Explorer. Layout verification is not a full byte comparison. This establishes writer-reported physical SD write success; settings screenshot identifies Etcher v2.1.12, with no validation toggle. The developer removed that toggle in v1.5.111; validation normally runs unless skipped. Confirm that verification was not skipped, then safely eject. Independent readback has not been performed. Prior permission and destination-specific authorization were not separately captured in chat. Work-computer COM3 enumeration was reconfirmed; a second PuTTY session returned Error 5 (access denied), then the operator showed the existing COM3 terminal open. Reusing a correctly configured existing session avoids opening the exclusive serial port twice. Confirm fresh logging and leave TX idle. Physical FPGA validation remains on the work computer. 11 December operator supplied matching approved bitstream hash and confirmed microSD insertion. Subsequent COM3 screenshot shows Linux initialization, /init at approximately 24.29 s kernel time, BusyBox service startup, SSH host-key generation and Buildroot login prompt. A subsequent operator screenshot verifies an interactive root shell: whoami=root; Linux buildroot 7.1.10 \#1 PREEMPT, riscv64; /proc/cpuinfo identifies processor 0, hart 0, eth,cva6 and Sv39; free -m reports 994 MiB total and 959 MiB available, no swap; cmdline earlycon console=ttyS0,115200n8. First Linux-to-shell acceptance milestone passed on observed hardware. Operator explicitly confirmed programming the original package ariane\_xilinx.bit (SHA-256 cc6cb2ea\allowbreak{}8ee118ab\allowbreak{}946f59c6\allowbreak{}22069d04\allowbreak{}0102f046\allowbreak{}dff4c6ff\allowbreak{}553643e9\allowbreak{}aa042863, checked on work computer), not the newly generated bitstream. Complete ROM/OpenSBI/U-Boot log, exact run procedure and repeatability remain pending. Evidence is operator-supplied, not yet committed engineering evidence. See Living Project Progress for current run status and committed docs/boot-validation.md for the approved procedure.
+\RunIn{Transfer and readiness} BOOT-001A.2 transfer verified all 40 manifest checks and 41 files. Subsequent operator/Codex handoff reports B.2 Phases 1–2 passed, JP5 in QSPI mode with flash contents unknown, a new erasable Kingston 4 GB microSDHC and adapter available.
+
+\RunIn{Media and writer} On 11 December 2026 the operator reported acquiring an SD reader, connecting the card to a laptop and receiving a supervisor recommendation to use balenaEtcher. Operator subsequently confirmed the personal laptop and reported Windows Disk 1, Generic STORAGE DEVICE (USB), 3,904,897,024 bytes, non-boot/non-system. Personal-computer PowerShell output confirms the approved sdcard.img size and SHA-256 match D.2.
+
+\RunIn{Writer result} 11 December 2026 operator screenshots show balenaEtcher selected sdcard.img (36.2 MB) and the generic 3.9 GB USB device, then reported Flash Completed, one successful target and 5.1 MB/s effective speed on the personal computer.
+
+\RunIn{Physical layout readback} Post-flash Windows Get-Disk confirms Disk 1 online at unchanged capacity. Get-Partition reports both expected GPT type GUIDs and exact offsets/sizes: partition 1 at 17,408 bytes, length 2,586,624; partition 2 at 2,604,032 bytes, length 33,554,432; neither has an assigned drive letter. The partition ranges match the committed SDK build report. The transcript discussion below records the separate GPT header discrepancy. Do not format or assign a letter merely to display the card in Explorer. Layout verification is not a full byte comparison. The writer reported success. The settings screenshot identifies Etcher v2.1.12 and shows no validation toggle. The developer removed that toggle in v1.5.111; validation normally runs unless skipped. The first-run closure record does not establish the exact writer settings or a displayed verification result tied to the actual write. Independent readback remains open. Prior permission and destination-specific authorization were not separately captured in chat.
+
+\RunIn{Work-computer UART} COM3 enumeration was reconfirmed; a second PuTTY session returned Error 5 (access denied), then the operator showed the existing COM3 terminal open. Reusing a correctly configured existing session avoids opening the exclusive serial port twice. Confirm fresh logging and leave TX idle. Board validation took place on the work computer.
+
+\RunIn{Operator-confirmed setup} On 11 December the operator supplied the matching approved bitstream hash and confirmed microSD insertion.
+
+\RunIn{Observed UART evidence} The subsequent COM3 screenshot shows Linux initialization, /init at approximately 24.29 s kernel time, BusyBox service startup, SSH host-key generation and Buildroot login prompt.
+
+\RunIn{Root-shell observation} A subsequent operator screenshot verifies an interactive root shell: whoami=root; Linux buildroot 7.1.10 \#1 PREEMPT, riscv64; /proc/cpuinfo identifies processor 0, hart 0, eth,cva6 and Sv39; free -m reports 994 MiB total and 959 MiB available, no swap; cmdline earlycon console=ttyS0,115200n8. First Linux-to-shell acceptance milestone passed on observed hardware. Operator explicitly confirmed programming the original package ariane\_xilinx.bit (SHA-256 cc6cb2ea\allowbreak{}8ee118ab\allowbreak{}946f59c6\allowbreak{}22069d04\allowbreak{}0102f046\allowbreak{}dff4c6ff\allowbreak{}553643e9\allowbreak{}aa042863, checked on work computer), not the newly generated bitstream.
+
+\subsection*{Preserved first-boot UART transcript}
+\label{sec:boot-001-uart}
+
+\RunIn{Setup confirmed by the operator} Vivado Program Device loaded the original approved SHA3 v3 bitstream. The board booted automatically without CPU RESET. PuTTY used COM3 at 115200 8N1 with flow control disabled; Ethernet was unplugged. The capture starts at the ROM banner. Initial QSPI behavior, the exact programming time and independent FPGA configuration identity remain outside the capture.
+
+\RunIn{Source} The committed \href{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/512ae849063a3993ed5c090de061a7c11ba53ec5/docs/boot-validation.md\#2026-12-11--boot-001b2-first-linux-to-shell}{first-boot validation record} identifies the stopped 15,373-byte UART log and supplies its SHA-256 and line ranges. The raw log is retained on the work computer. The following observations refer to that preserved transcript.
+
+\begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{.24\linewidth} >{\RaggedRight\arraybackslash}p{.69\linewidth}@{}}
+\caption{BOOT-001 first-run UART evidence}\label{tab:first-boot-uart}\\
+\toprule
+\textbf{Stage and lines} & \textbf{Observed result and scope} \\
+\midrule
+\endfirsthead
+\caption[]{BOOT-001 first-run UART evidence (continued)}\\
+\toprule
+\textbf{Stage and lines} & \textbf{Observed result and scope} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+ROM and SD, 2--54 & SPI initialized, SD initialization completed, GPT ranges matched the deployment image and the ROM reported boot-image copy completion. The reset vector and DDR calibration signals were not directly captured. \\
+OpenSBI, 56--116 & OpenSBI 1.7 reported base \code{0x80000000}, boot hart 0, a 25 MHz ACLINT timer, S-mode next address \code{0x80200000} and next \code{arg1=0x82200000}. Incoming ROM \code{a0}/\code{a1} values come from offline disassembly. \\
+U-Boot and FIT, 119--197 & U-Boot 2026.04 loaded 13,476,736 bytes at \code{0x90000000}. All three FIT SHA-256 checks returned \code{OK} and matched the deployment components. SDK configuration and GPT corroborate FAT partition selection; the command was not echoed. \\
+Linux, 194--285 & U-Boot decompressed the kernel to \code{0x80200000}; Linux 7.1.10 started, reported SBI 3.0 services, initialized timer and interrupt controllers and switched to \code{ttyS0}. \\
+Initramfs and shell, 243, 268, 290--322 & Linux unpacked initramfs and ran \code{/init} at 24.265624 s. Buildroot reached interactive root login. \code{cd} and \code{ls} ran; \code{cc} was unavailable. A full PID 1, mount and userspace survey was not captured. \\
+\end{longtable}
+
+\RunIn{Card provenance discrepancy} The booted card's GPT backup LBA and primary-header CRC were \code{0x745fff} and \code{0x2c4b42c0}; the verified source image records \code{0x113ff} and \code{0x642dc6f4}. The partition ranges, unique GUIDs and all three FIT component hashes match. The difference establishes that GPT header bytes differ. The writer's reported normal completion does not establish byte-for-byte verification or explain when the header changed.
+
+\RunIn{Open validation} Reconcile the writer and byte readback record, including which settings applied to the actual write. A settings screenshot and a reported write completion do not establish a verified readback. Repeatability across CPU RESET or power cycles, independent FPGA configuration identity, full ISA coverage, a separately built Linux test application, accelerator functionality and network access remain open. Runtime SSH host-key generation and sshd startup were logged; no SSH login was tested.
 \par

@@ -4,7 +4,7 @@
 \section{Tool Selection Criteria}
 \label{sec:7.1}
 
-Select tools according to target ISA and board compatibility, support for the required boot stages, documented interfaces, maintainability and reproducibility. Prefer the integrated SDK baseline over independent component builds until physical boot is demonstrated. Evaluate alternatives against implementation effort and evidence rather than popularity.
+Select tools according to target ISA and board compatibility, support for the required boot stages, documented interfaces, maintainability and reproducibility. Prefer the integrated SDK baseline over independent component builds for repeatable BOOT-001 bring-up. Evaluate alternatives against implementation effort and evidence rather than popularity.
 
 \section{Firmware Selection}
 \label{sec:7.2}
@@ -31,10 +31,32 @@ Selected: pinned Buildroot through the CVA6 SDK. It integrates firmware, kernel,
 
 Use UART for minimally invasive boot observation; use Vivado for FPGA configuration and hardware instrumentation; use OpenOCD/GDB for authorized CPU state inspection. RTL simulation can isolate logic issues before hardware deployment but does not substitute for a physical run. See \hyperref[sec:12]{Chapter 12}.
 
+\Needspace{12\baselineskip}
 \section{Final Tool Selection Matrix}
 \label{sec:7.7}
 
-Reference build: GCC 14.4.0 (cross-compilation); Buildroot at the pinned revision (integrated build); OpenSBI 1.7 (SBI firmware); U-Boot 2026.04 (SD/FIT boot); Linux 7.1.10 (kernel); BusyBox (minimal userspace).
+\begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{0.19\linewidth} >{\RaggedRight\arraybackslash}p{0.35\linewidth} >{\RaggedRight\arraybackslash}p{0.36\linewidth}@{}}
+\caption{Selected build and board tools}\label{tab:tools}\\
+\toprule
+\textbf{Environment} & \textbf{Selection} & \textbf{Use} \\
+\midrule
+\endfirsthead
+\caption[]{Selected build and board tools (continued)}\\
+\toprule
+\textbf{Environment} & \textbf{Selection} & \textbf{Use} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+WSL2/Linux & GCC 14.4.0 & Cross-compilation \\
+WSL2/Linux & Pinned Buildroot via CVA6 SDK & Integrated build and image packaging \\
+Target image & OpenSBI 1.7; U-Boot 2026.04 & SBI services; SD/FIT boot \\
+Target image & Linux 7.1.10; BusyBox & Kernel and minimal userspace \\
+Work computer & Vivado 2025.2; PuTTY & FPGA programming and serial capture \\
+Authorized host & OpenOCD/GDB; approved raw-image writer & Separate diagnostics; SD writing and readback \\
+\end{longtable}
 
-Board-side tools: Vivado 2025.2 (FPGA programming); PuTTY (UART capture); OpenOCD/\allowbreak{}GDB (separately approved diagnostics); an approved raw-image writer (SD preparation and readback). The build and image passed offline verification; a physical Linux-to-root-shell run has been observed. Exact loaded design provenance and repeatability remain pending. See \hyperref[sec:9.2]{§§9.2}–9.9 and \hyperref[sec:D]{Appendix D}.
+The reference build and image verification passed offline. The first physical Linux-to-root-shell run is recorded in \hyperref[sec:D]{Appendix D}. Immutable RTL provenance and repeatability remain open. See \hyperref[sec:9.2]{Sections 9.2}–\hyperref[sec:9.9]{9.9} for the operating workflow.
 \par

@@ -1,0 +1,13 @@
+\begin{tikzpicture}
+\node[block,text width=41mm] (sdk) at (-5.2,0) {Pinned CVA6 SDK\\ Buildroot submodule};
+\node[block,text width=42mm] (tool) at (0,0) {Linux cross-toolchain\\ OpenSBI / U-Boot, kernel and rootfs builds};
+\node[block,text width=42mm] (pack) at (5.2,0) {FIT and GPT packaging\\ Original SDK output};
+\node[boundary,text width=42mm] (derive) at (5.2,-1.95) {Repackage rootfs, FIT, FAT and SD; remove generated SSH host keys};
+\node[block,text width=42mm] (verify) at (0,-1.95) {Verify derivative\\ hashes, FIT, FAT and GPT};
+\node[block,text width=42mm] (deploy) at (-5.2,-1.95) {Approved transfer / card\\ Genesys II serial boot};
+\draw[flow] (sdk) -- (tool);
+\draw[flow] (tool) -- (pack);
+\draw[flow] (pack) -- (derive);
+\draw[flow] (derive) -- (verify);
+\draw[flow] (verify) -- (deploy);
+\end{tikzpicture}

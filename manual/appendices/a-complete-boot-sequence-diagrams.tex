@@ -1,7 +1,13 @@
 \chapter{Complete Boot Sequence Diagrams}
 \label{sec:A}
 
-Boot sequence (approved reference flow): FPGA configuration → Boot ROM (M-mode) → SD GPT partition 1 → OpenSBI FW\_PAYLOAD (M-mode) → embedded U-Boot (S-mode) → FAT partition 2/FIT → Linux kernel (S-mode) → initramfs/PID 1 → userspace (U-mode).
+Use Figure~\ref{fig:boot-chain} to follow the reference flow. Double outlines mark stages recorded in the 11 December UART transcript. The operator confirmed direct Vivado programming. Initial QSPI behavior and exact programming time were outside the capture.
 
-Handoff landmarks: Boot ROM at 0x00010000; firmware at 0x80000000, a0=0 and a1=0x11a00 on the recovered ROM SD success path; U-Boot initial entry and later Linux physical entry at 0x80200000. FIT buffer reference 0x90000000. The ROM FDT and Linux FIT DTB are distinct. See \hyperref[sec:4]{Chapters 4}, 5 and 9 for the full requirements; target Linux root-shell execution is observed, while individual handoff details await full boot-log review.
+\ManualFigure[!htbp]{boot-chain}{Complete Genesys II reference boot sequence. P1 and P2 are SD-card partitions. Double outlines indicate UART-observed stages.}{fig:boot-chain}[Reference boot chain and observed stages]
+
+Figure~\ref{fig:boot-memory} separates the recovered ROM handoff from the later reuse of DDR addresses. The ROM FDT and Linux FIT DTB are distinct. See \hyperref[sec:4]{Chapters 4}, \hyperref[sec:5]{5} and \hyperref[sec:9]{9} for the full requirements.
+
+\ManualFigure[!htbp]{boot-memory}{Physical addresses by boot phase, from the recovered ROM and inspected SDK. The linked virtual kernel entry is \code{0xffffffff80000000}. UART corroborates both entry addresses and the FIT load buffer. Live U-Boot relocation and the incoming ROM register values were not directly captured. Source: \ManualAccess{hardware-audit.md}.}{fig:boot-memory}[Physical address reuse by boot phase]
+
+
 \par

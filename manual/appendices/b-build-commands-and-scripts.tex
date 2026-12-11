@@ -1,7 +1,32 @@
 \chapter{Build Commands and Scripts}
 \label{sec:B}
 
-Use the integrated SDK commands in \hyperref[sec:9.2]{§9.2} for the unchanged reference build. Use firmware inspection commands in \hyperref[sec:9.4]{§9.4}, U-Boot commands in \hyperref[sec:9.5]{§9.5}, kernel and DTB checks in \hyperref[sec:9.6]{§9.6}, and rootfs checks in \hyperref[sec:9.7]{§9.7}. Media writing is a separately authorized work-computer procedure (\hyperref[sec:9.8]{§9.8}). Do not substitute independent component builds unless a deliberate change is documented.
+Use the existing SDK commands for the unchanged reference build. The linked procedures identify the execution environment and preserve the original command blocks.
+
+\begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{0.28\linewidth} >{\RaggedRight\arraybackslash}p{0.25\linewidth} >{\RaggedRight\arraybackslash}p{0.38\linewidth}@{}}
+\caption{Command index}\label{tab:command-index}\\
+\toprule
+\textbf{Task} & \textbf{Procedure} & \textbf{Output or evidence} \\
+\midrule
+\endfirsthead
+\caption[]{Command index (continued)}\\
+\toprule
+\textbf{Task} & \textbf{Procedure} & \textbf{Output or evidence} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Build the SDK & \hyperref[sec:9.2]{Section 9.2} & Integrated firmware, kernel, rootfs, FIT and SD image \\
+Inspect firmware & \hyperref[sec:9.4]{Section 9.4} & ELF attributes, load ranges and embedded U-Boot \\
+Inspect U-Boot and FIT & \hyperref[sec:9.5]{Section 9.5} & FIT metadata, runtime placement and loading output \\
+Check kernel and DTB & \hyperref[sec:9.6]{Section 9.6} & Kernel integrity, configuration, and decoded hardware description \\
+Check initramfs and shell & \hyperref[sec:9.7]{Section 9.7} & Archive contents, PID 1 and serial shell evidence \\
+Prepare media & \hyperref[sec:9.8]{Section 9.8} & Authorized writer, destination and readback record \\
+\end{longtable}
+
+Use a separately authorized host for media writing. Use independent component builds only for a documented change.
 
 Preserve exact build logs, configuration, scripts and artifact manifest alongside the appropriate engineering record. The approved deployment must not be modified in place.
 \par

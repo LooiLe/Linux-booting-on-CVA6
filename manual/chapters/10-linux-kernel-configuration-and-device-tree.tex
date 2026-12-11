@@ -60,11 +60,13 @@ When an appropriate driver is available, its initialization or probe routine obt
 
 A successful device-tree match does not guarantee successful initialization. Incorrect addresses, missing clocks, incompatible drivers or other hardware configuration problems can prevent the device from functioning.
 
-\textbf{Driver matching and mapping: }A future ML-DSA platform driver could match a project-specific device-tree compatible string, obtain its MMIO resource and map it using managed kernel resource mapping.
+\RunIn{Driver matching and mapping}A future ML-DSA platform driver could match a project-specific device-tree compatible string, obtain its MMIO resource and map it using managed kernel resource mapping.
 
-\textbf{Register access: }Use appropriate Linux I/O accessors, such as \code{readl} and \code{writel} for suitable 32-bit registers, with hardware-defined ordering, access widths and byte order.
+\RunIn{Register access}Use appropriate Linux I/O accessors, such as \code{readl} and \code{writel} for suitable 32-bit registers, with hardware-defined ordering, access widths and byte order.
 
-\textbf{Completion and concurrency: }Implement bounded completion waits, error handling and concurrent-access protection. Interrupt handling is an option only if the RTL provides and routes an interrupt. A device-tree node alone does not implement a driver or register the accelerator with the kernel cryptographic subsystem.
+\RunIn{Completion and concurrency}Implement bounded completion waits, error handling and concurrent-access protection. Interrupt handling is an option only if the RTL provides and routes an interrupt. A device-tree node alone does not implement a driver or register the accelerator with the kernel cryptographic subsystem.
+
+\ManualFigure[htbp]{device-tree}{Device availability requires the implemented resource, a matching device-tree description, and successful probing by an enabled driver.}{fig:device-tree}[RTL, device tree, kernel drivers and probing]
 
 \section{CVA6 Genesys II Hardware Compatibility}
 \label{sec:10.6}
@@ -75,13 +77,13 @@ The CVA6 APU reference design includes hardware such as UART, SPI, interrupt con
 
 The final manual must verify the hardware descriptions against the selected reference implementation and source-code revisions.
 
-\textbf{Pre-deployment checks: }Compare the effective DTB with the RTL address decode, peripheral inclusion parameters, CPU ISA and MMU configuration, DDR capacity, interrupt routing, clock frequencies and firmware reservations.
+\RunIn{Pre-deployment checks}Compare the effective DTB with the RTL address decode, peripheral inclusion parameters, CPU ISA and MMU configuration, DDR capacity, interrupt routing, clock frequencies and firmware reservations.
 
-\textbf{Static validation: }Successful DTC compilation verifies syntax and some structural rules, not hardware correctness. Where bindings are available, use the selected kernel's \code{dtbs\_\allowbreak{}check} target.
+\RunIn{Static validation}Successful DTC compilation verifies syntax and some structural rules, not hardware correctness. Where bindings are available, use the selected kernel's \code{dtbs\_\allowbreak{}check} target.
 
-\textbf{Runtime verification: }After boot, inspect \code{/\allowbreak{}sys/\allowbreak{}firmware/\allowbreak{}devicetree/\allowbreak{}base}, \code{/\allowbreak{}proc/\allowbreak{}iomem}, \code{/\allowbreak{}proc/\allowbreak{}interrupts} and \code{dmesg} to compare the running system with the intended description.
+\RunIn{Runtime verification}After boot, inspect \code{/\allowbreak{}sys/\allowbreak{}firmware/\allowbreak{}devicetree/\allowbreak{}base}, \code{/\allowbreak{}proc/\allowbreak{}iomem}, \code{/\allowbreak{}proc/\allowbreak{}interrupts} and \code{dmesg} to compare the running system with the intended description.
 
-\textbf{Initial bring-up scope: }Keep the optional ML-DSA device disabled or omitted if it is not needed and no verified driver or binding exists.
+\RunIn{Initial bring-up scope}Keep the optional ML-DSA device disabled or omitted if it is not needed and no verified driver or binding exists.
 
 \section{Console and Driver Troubleshooting}
 \label{sec:10.7}

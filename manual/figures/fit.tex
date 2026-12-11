@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\node[bus,text width=140mm] (cfg) at (0,0) {\texttt{fitImage.itb} --- default configuration \texttt{standard}};
+\node[block,text width=41mm] (ker) at (-5.15,-1.65) {\texttt{Image.gz}\\ Linux kernel\\ load/entry \texttt{0x80200000}};
+\node[block,text width=41mm] (dt) at (0,-1.65) {\texttt{u-boot.dtb}\\ Linux device tree\\ supplied at handoff};
+\node[block,text width=41mm] (init) at (5.15,-1.65) {\texttt{rootfs.cpio.gz}\\ Initramfs archive\\ unpacked by the kernel};
+\foreach \c in {ker,dt,init}
+  \draw[flow] (\c.north |- cfg.south) -- (\c.north);
+\node[boundary,text width=140mm] at (0,-3.2) {Component hashes support integrity checks. Authentication requires signature verification and a configured trust anchor.};
+\end{tikzpicture}

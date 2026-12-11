@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\node[block,text width=33mm] (src) at (-5.85,0) {Host C source};
+\node[block,text width=33mm] (cc) at (-1.95,0) {SDK Linux-target\\ cross-compiler};
+\node[block,text width=33mm] (elf) at (1.95,0) {RV64 Linux ELF\\ ABI and ISA checks};
+\node[block,text width=33mm] (run) at (5.85,0) {Approved test image\\ serial shell and exit status};
+\draw[flow] (src) -- (cc);
+\draw[flow] (cc) -- (elf);
+\draw[flow] (elf) -- (run);
+\node[boundary,text width=146mm] at (0,-1.4) {Separate historical workflow: freestanding ELF, custom startup and linker script, loaded via OpenOCD/GDB over JTAG.};
+\end{tikzpicture}

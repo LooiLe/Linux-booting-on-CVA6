@@ -10,17 +10,14 @@ Unlike a complete SoC, CVA6 is primarily a CPU implementation. Supporting compon
 
 For this project, CVA6 is implemented on a field-programmable gate array (FPGA), allowing the processor and its supporting hardware to be configured without fabricating a dedicated integrated circuit.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.9\linewidth,height=.62\textheight,keepaspectratio]{figures/cva6-source-figure.png}
-\caption{CVA6 architecture figure from the source manual}
-\label{fig:cva6-architecture}
-\end{figure}
+\ManualFigure[htbp]{architecture}{Functional view of the recovered SHA3 v3 configuration. The static implementation and interface audit is summarized in \hyperref[sec:2.7.1]{\hyperref[sec:2.7.1]{Section 2.7.1}}. Connector paths are schematic.}{fig:sha3-platform}
+
+Figure \ref{fig:sha3-platform} describes the recovered SHA3 v3 design. The inspected pristine-upstream source has no ML-DSA region. The separate QUASAR ML-DSA fork is discussed in \hyperref[sec:2.6.5]{\hyperref[sec:2.6.5]{Section 2.6.5}}. See \ManualAccess{hardware-audit.md} for the evidence boundary.
 
 \section{Requirements for Running Linux}
 \label{sec:2.2}
 
-Running standard MMU-based Linux on a RISC-V system requires appropriate processor and platform capabilities, including supervisor-mode execution, virtual memory support, usable system memory, and suitable timer and interrupt facilities.
+Running standard memory management unit (MMU)-based Linux on a RISC-V system requires appropriate processor and platform capabilities, including supervisor-mode execution, virtual memory support, usable system memory, and suitable timer and interrupt facilities.
 
 The processor must also be provided with a compatible firmware and boot environment capable of preparing the hardware, loading the kernel, and transferring execution according to the RISC-V Linux boot protocol.
 
@@ -49,14 +46,14 @@ The reset vector defines the initial instruction address used by the processor w
 
 The reset vector is an important part of the platform integration because it determines where the processor initially fetches instructions. In a system using a Boot ROM, the initial execution address must correspond to the appropriate ROM entry point or another platform-defined startup location.
 
-The earlier inspection of the published QUASAR RTL reported that ariane\_xilinx.sv connects boot\_addr\_i to ariane\_soc::ROMBase, defined as 64'h0001\_0000 in ariane\_soc\_pkg.sv [7, 8]. This indicates a configured initial instruction-fetch address of 0x00010000 in the reported source. The exact source revision, Boot ROM contents and correspondence to the programmed FPGA bitstream remain to be verified.
+The earlier inspection of the published QUASAR RTL reported that ariane\_xilinx.sv connects boot\_addr\_i to ariane\_soc::ROMBase, defined as 64'h0001\_0000 in ariane\_soc\_pkg.sv \cite{ref1}, \cite{ref6}. This indicates a configured initial instruction-fetch address of 0x00010000 in the reported source. The exact source revision, Boot ROM contents and correspondence to the programmed FPGA bitstream remain to be verified.
 
 \subsection{Boot ROM}
 \label{sec:2.4.2}
 
 The Boot ROM provides the initial instructions required to begin the software boot process.
 
-In the documented CVA6 SDK Genesys II reference implementation, the Boot ROM contains a zero-stage bootloader and device-tree information. Its documented boot procedure loads the initial firmware image from the SD card into DRAM before transferring execution to the firmware.
+In the documented CVA6 SDK Genesys II reference implementation, the Boot ROM contains a zero-stage bootloader (ZSBL) and flattened device tree (FDT). Its documented boot procedure loads the initial firmware image from the SD card into DRAM before transferring execution to the firmware.
 
 The Boot ROM's location, address range, contents and loading procedure are implementation-specific and must be verified against the exact FPGA source-code revision.
 
@@ -90,7 +87,36 @@ The final memory map must be obtained from the actual hardware design, Boot ROM 
 
 A memory-mapped region is defined by its base address and size. Its last included byte is base + size − 1; its exclusive upper boundary is base + size. The address offset is the transaction address minus the region base. The AXI crossbar routes requests according to implemented decode rules. The address space between adjacent defined bases must not be assumed to belong entirely to one device.
 
-Preliminary reported QUASAR RTL base addresses: Boot ROM 0x00010000; CLINT 0x02000000; PLIC 0x0C000000; UART 0x10000000; timer 0x18000000; SPI 0x20000000; Ethernet 0x30000000; GPIO 0x40000000; ML-DSA 0x50000000; DRAM 0x80000000. These are historical source findings, not independently reverified or validated against the programmed bitstream. Region lengths, peripheral enablement and DDR3 capacity remain to be confirmed \cite{ref1}.
+The following base addresses come from the historical QUASAR ML-DSA RTL report. The table does not establish the region lengths, enabled peripherals, DDR3 capacity or the programmed SHA3 v3 configuration \cite{ref1}.
+
+\begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{0.4\linewidth} >{\RaggedRight\arraybackslash}p{0.35\linewidth}@{}}
+\caption{Historical QUASAR fork base addresses}\label{tab:historical-map}\\
+\toprule
+\textbf{Region} & \textbf{Physical base} \\
+\midrule
+\endfirsthead
+\caption[]{Historical QUASAR fork base addresses (continued)}\\
+\toprule
+\textbf{Region} & \textbf{Physical base} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Boot ROM & \code{0x00010000} \\
+CLINT & \code{0x02000000} \\
+PLIC & \code{0x0C000000} \\
+UART & \code{0x10000000} \\
+Timer & \code{0x18000000} \\
+SPI & \code{0x20000000} \\
+Ethernet & \code{0x30000000} \\
+GPIO & \code{0x40000000} \\
+ML-DSA & \code{0x50000000} \\
+DRAM & \code{0x80000000} \\
+\end{longtable}
+
+
 
 For example, a 1 GiB DRAM region beginning at 0x80000000 would end at 0xBFFFFFFF inclusive. This is an illustrative calculation using the reference capacity, not a verified target configuration.
 
@@ -116,13 +142,13 @@ Physical addresses identify hardware-visible locations; virtual addresses are tr
 
 The CVA6 processor requires additional hardware components to operate as a complete system on an FPGA. These components are integrated into a system-on-chip (SoC) design that connects the processor to external memory, peripheral controllers and board-level interfaces \cite{ref2}.
 
-The OpenHW CVA6 FPGA tutorial documents a Genesys II implementation based on the CVA6 Application Processing Unit (APU). Its listed hardware resources include a DDR3 memory controller, SPI controller connected to an SD card, JTAG interface, Boot ROM, UART and GPIO connected to LEDs \cite{ref3}, \cite{ref4}.
+The OpenHW CVA6 FPGA tutorial documents a Genesys II implementation based on the CVA6 Application Processing Unit (APU). Its listed hardware resources include a DDR3 memory controller, Serial Peripheral Interface (SPI) controller connected to an SD card, JTAG interface, Boot ROM, a universal asynchronous receiver/transmitter (UART) and general-purpose I/O (GPIO) connected to LEDs \cite{ref3}, \cite{ref4}.
 
 The existing project experiment records identify an FPGA bitstream named \code{ariane\_\allowbreak{}xilinx.\allowbreak{}bit}, which was programmed onto the Genesys II board using Xilinx Vivado. This provides evidence of an existing FPGA configuration, although the exact source-code revision and correspondence between the bitstream and the current repository have not yet been verified.
 
 The filename \code{ariane\_\allowbreak{}xilinx.\allowbreak{}bit} should therefore be treated as an experimental artifact identifier, rather than sufficient proof of the exact hardware source revision or top-level RTL module.
 
-The earlier published-source investigation identified the customised QUASAR repository quasar-NRF/cva6-mldsa and its FPGA top-level module ariane\_xilinx, located at corev\_apu/fpga/src/ariane\_xilinx.sv. This module combines the processor, interconnect, memory subsystem and board-level interfaces into the FPGA system. It is distinct from the CVA6 processor core itself \cite{ref5}, \cite{ref6}.
+The earlier published-source investigation identified the customised QUASAR repository quasar-NRF/cva6-mldsa and its FPGA top-level module ariane\_xilinx, located at \path{corev_apu/fpga/src/ariane_xilinx.sv}. This module combines the processor, interconnect, memory subsystem and board-level interfaces into the FPGA system. It is distinct from the CVA6 processor core itself \cite{ref5}, \cite{ref6}.
 
 This identification establishes a candidate hardware source baseline. The exact commit, build configuration and correspondence to the programmed bitstream remain unverified; the original source findings must be rechecked before they are used for implementation.
 
@@ -199,22 +225,22 @@ Verification should trace MIG system reset, user-interface clock and reset, \cod
 \subsection{AXI Interconnect and Memory-Mapped I/O}
 \label{sec:2.6.4}
 
-The customised SoC uses an AXI interconnect to connect the processor to memory and peripheral controllers. The crossbar decodes transaction addresses and routes requests to the corresponding target. Memory-mapped I/O (MMIO) allows software to access peripheral registers through processor load and store instructions.
+The customised SoC uses an Advanced eXtensible Interface (AXI) interconnect to connect the processor to memory and peripheral controllers. The crossbar decodes transaction addresses and routes requests to the corresponding target. Memory-mapped I/O (MMIO) allows software to access peripheral registers through processor load and store instructions.
 
 The interconnect is implemented in hardware and does not depend on Linux or a bootloader for address decoding. Firmware and Linux must use the physical address ranges implemented by the SoC. The device tree must describe the available hardware accurately; it cannot change the hardware's address decoding. The complete target memory map is to be established in Section 2.4.4.
 
 \subsection{Custom ML-DSA Accelerator Integration}
 \label{sec:2.6.5}
 
-The earlier investigation of the QUASAR repository identified an ML-DSA-65 hardware accelerator integrated through \code{axi\_\allowbreak{}mldsa\_\allowbreak{}bridge.\allowbreak{}sv}. The bridge converts memory-mapped AXI accesses into the communication interface used by the accelerator. The reported accelerator base address in \code{ariane\_\allowbreak{}soc\_\allowbreak{}pkg.\allowbreak{}sv} is \code{0x50000000} [8, 10]. The specific bridge interfaces, register offsets and address range require direct RTL verification \cite{ref9}.
+The earlier investigation of the QUASAR repository identified an ML-DSA-65 hardware accelerator integrated through \code{axi\_\allowbreak{}mldsa\_\allowbreak{}bridge.\allowbreak{}sv}. The bridge converts memory-mapped AXI accesses into the communication interface used by the accelerator. The reported accelerator base address in \code{ariane\_\allowbreak{}soc\_\allowbreak{}pkg.\allowbreak{}sv} is \code{0x50000000} \cite{ref1}, \cite{ref10}. The specific bridge interfaces, register offsets and address range require direct RTL verification \cite{ref9}.
 
-\textbf{Algorithm and scope: }ML-DSA is a digital signature standard (NIST FIPS 204), with key generation, signing and verification operations. The accelerator's supported subset must be established from its implementation.
+\RunIn{Algorithm and scope}ML-DSA is a digital signature standard (NIST FIPS 204), with key generation, signing and verification operations. The accelerator's supported subset must be established from its implementation.
 
-\textbf{Hardware–software interface: }A typical memory-mapped accelerator exposes control, status and data interfaces; register addresses are the mapped base plus hardware-defined offsets. AXI transaction completion is distinct from completion of cryptographic computation.
+\RunIn{Hardware–software interface}A typical memory-mapped accelerator exposes control, status and data interfaces; register addresses are the mapped base plus hardware-defined offsets. AXI transaction completion is distinct from completion of cryptographic computation.
 
-\textbf{Completion and data transfer: }Software must follow the documented command sequence, data packing and completion protocol. It may poll status with a timeout or use an interrupt if supported. DMA capability must not be inferred from AXI connectivity alone.
+\RunIn{Completion and data transfer}Software must follow the documented command sequence, data packing and completion protocol. It may poll status with a timeout or use an interrupt if supported. DMA capability must not be inferred from AXI connectivity alone.
 
-\textbf{Verification required: }Reconcile the bridge register decode and access semantics with existing bare-metal C headers and tests. Verify the mapped span, widths, byte order, reset values, input/output transfer mechanism, busy/done/error behaviour, supported commands, clock/reset and any IRQ or DMA connections. Test against suitable known-answer vectors and record end-to-end latency including data movement. No accelerator-specific test outcome has yet been established.
+\RunIn{Verification required}Reconcile the bridge register decode and access semantics with existing bare-metal C headers and tests. Verify the mapped span, widths, byte order, reset values, input/output transfer mechanism, busy/done/error behaviour, supported commands, clock/reset and any IRQ or DMA connections. Test against suitable known-answer vectors and record end-to-end latency including data movement. No accelerator-specific test outcome has yet been established.
 
 The accelerator is not required for basic Linux bring-up, provided that its integration does not interfere with required platform resources. Linux driver integration and accelerator testing can be addressed after establishing a functioning Linux system.
 
@@ -225,11 +251,11 @@ An address defined in the SoC package does not establish that the corresponding 
 
 The effective settings must be traced through the top-level instantiation and build configuration. In particular, the SPI/SD-card interface must be confirmed before adopting the reference CVA6 SDK boot flow. The actual enabled peripherals, clocking, reset connections and device tree remain subject to verification.
 
-\textbf{Local and external interrupts: }The conventional CLINT provides local machine timer and software interrupt facilities, whereas the PLIC concentrates external peripheral interrupt sources. Their reported base addresses are \code{0x02000000} and \code{0x0C000000} respectively (Section 2.4.4); these remain provisional.
+\RunIn{Local and external interrupts}The conventional CLINT provides local machine timer and software interrupt facilities, whereas the PLIC concentrates external peripheral interrupt sources. Their reported base addresses are \code{0x02000000} and \code{0x0C000000} respectively (\hyperref[sec:2.4.4]{Section 2.4.4}); these remain provisional.
 
-\textbf{PLIC operation: }Notification depends on source pending state, source priority, target enable and threshold. A claim read returns a pending source ID (zero if none) and clears its PLIC pending bit. After servicing the device, software writes the ID back to complete the interrupt. For level-triggered sources, clear the peripheral cause as appropriate before completion.
+\RunIn{PLIC operation}Notification depends on source pending state, source priority, target enable and threshold. A claim read returns a pending source ID (zero if none) and clears its PLIC pending bit. After servicing the device, software writes the ID back to complete the interrupt. For level-triggered sources, clear the peripheral cause as appropriate before completion.
 
-\textbf{Verification required: }Trace peripheral IRQ signals into the PLIC, its machine/supervisor outputs to CVA6, CLINT timer/software outputs, timebase clock and reset, source assignments and context mapping. Later FPGA tests should exercise timer delivery and a known peripheral interrupt separately; after Linux boots, inspect timer/interrupt initialisation messages and \code{/\allowbreak{}proc/\allowbreak{}interrupts}. No such tests have yet been recorded.
+\RunIn{Verification required}Trace peripheral IRQ signals into the PLIC, its machine/supervisor outputs to CVA6, CLINT timer/software outputs, timebase clock and reset, source assignments and context mapping. Later FPGA tests should exercise timer delivery and a known peripheral interrupt separately; after Linux boots, inspect timer/interrupt initialisation messages and \code{/\allowbreak{}proc/\allowbreak{}interrupts}. No such tests have yet been recorded.
 
 \section{Hardware Initialization and Verification Status}
 \label{sec:2.7}
@@ -246,9 +272,7 @@ The existing experiment records establish the following:
 \item GDB was used to load and execute compiled C applications on the target processor.
 \end{itemize}
 
-These observations demonstrate FPGA programming and JTAG-based software execution.
-
-They do not establish that the system has successfully completed an autonomous firmware boot sequence or that Linux has been booted.
+The historical JTAG results establish FPGA programming and bare-metal execution. The preserved BOOT-001 serial transcript records ROM SD loading through a Linux root shell. Repeatability and the original FPGA configuration history remain open (\hyperref[sec:D]{Appendix D}).
 
 File-based audit (9 December 2026): Repository commit 6b745583\allowbreak{}1b469fc9\allowbreak{}cfc857f3\allowbreak{}43d2d993\allowbreak{}4d3a940b contains hardware/ariane\_xilinx.bit (11,443,738 bytes; SHA-256 cc6cb2ea\allowbreak{}8ee118ab\allowbreak{}946f59c6\allowbreak{}22069d04\allowbreak{}0102f046\allowbreak{}dff4c6ff\allowbreak{}553643e9\allowbreak{}aa042863). Header identifies part 7k325tffg900, Vivado version 2025.2 and timestamp 2026/11/10 05:57:16 (timezone unspecified). These are header and file-byte observations reported by the local audit, not proof of the RTL revision or runtime hardware configuration.
 
@@ -259,6 +283,13 @@ Historical baseline clarification (9 December 2026): The user reports that the c
 Upstream reference audit (9 December 2026): Newly cloned CVA6 commit 58429edc\allowbreak{}a5a3aefe\allowbreak{}9496ee81\allowbreak{}4cdf8d62\allowbreak{}34dff618 describes fpga\_linux\_cv64a6, one RV64 hart (ID 0), M/S/U, Sv39, 50 MHz fabric, nominal 25 MHz CLINT timebase, 1 GiB DDR at 0x80000000, ROM reset at 0x10000 and SD-over-SPI. UART is at 0x10000000, CLINT at 0x02000000 and PLIC at 0x0C000000; no ML-DSA region exists in this inspected upstream map \cite{ref43}. The commit is dated 7 December 2026, subsequent to the bitstream header date of 10 November 2026. These are source-audit findings, not proof of the bitstream build or runtime configuration. The older SDK target name and compiler extension requirements must be reconciled with the actual hardware. At the time of this audit, the original build revision and generated ROM/FDT were missing.
 
 Recovered implementation audit (10 December 2026): Codex matched the SHA3 v3 bitstream to Vivado 2025.2 implementation records and reconstructed 11,088 executable ROM bytes matching two saved netlists. The SD success path loads partition 1 at 0x80000000 with a0=0, a1=0x11a00. Selected implementation evidence supports RV64/Sv39, hart 0, nominal 50 MHz CPU, 25 MHz timer, 1 GiB DDR3 and SHA3 MMIO at 0x50000000 with PLIC IDs 8/9 (omitted from both FDTs). Full immutable RTL provenance and physical validation remain open. Evidence: \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/0d57572022800f2c83488c44d25d7b0520c351fb/docs/hardware-audit.md}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.83\linewidth,height=.48\textheight,keepaspectratio]{figures/cva6-source-figure.png}
+\caption[Historical CVA6 architecture illustration]{Historical CVA6 architecture illustration retained from the migrated manual. Use Figure~\ref{fig:sha3-platform} for the recovered SHA3 v3 functional view.}
+\label{fig:cva6-architecture}
+\end{figure}
 
 \subsection{Hardware Verification Checklist}
 \label{sec:2.7.2}

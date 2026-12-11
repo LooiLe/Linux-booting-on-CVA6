@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\node[bus,text width=145mm] (disk) at (0,0) {Approved derivative SD image --- 512-byte logical sectors};
+\node[block,text width=27mm] (gpt) at (-6.05,-1.55) {Protective MBR\\ Primary GPT metadata};
+\node[block,text width=37mm] (p1) at (-2.12,-1.55) {\textbf{P1: raw firmware}\\ LBA 34--5085\\ Offset 17,408 B\\ Length 2,586,624 B};
+\node[block,text width=37mm] (p2) at (2.17,-1.55) {\textbf{P2: FAT}\\ LBA 5086--70621\\ Offset 2,604,032 B\\ Length 33,554,432 B};
+\node[boundary,text width=27mm] (backup) at (6.12,-1.55) {Backup GPT metadata\\ at end of image};
+\node[block,text width=37mm] (fw) at (-2.12,-3.65) {\texttt{fw\_payload.bin}\\ OpenSBI + embedded U-Boot};
+\node[block,text width=37mm] (fit) at (2.17,-3.65) {\texttt{fitImage.itb}\\ Kernel, DTB, initramfs};
+\draw[flow] (p1) -- (fw);
+\draw[flow] (p2) -- (fit);
+\end{tikzpicture}

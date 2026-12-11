@@ -6,7 +6,7 @@
 
 The Linux boot process on a CVA6 RISC-V FPGA platform consists of several stages, beginning with FPGA hardware configuration and ending with the execution of Linux userspace applications \cite{ref3}, \cite{ref5}.
 
-The boot process is responsible for preparing the hardware, initializing firmware services, loading the Linux kernel, supplying the kernel with a description of the underlying hardware, and starting the initial userspace environment.
+Each stage prepares the state needed by its successor. Follow the reference flow in Figure~\ref{fig:boot-chain} and use Figure~\ref{fig:boot-memory} to distinguish the ROM handoff, the initial U-Boot entry, and the later kernel entry. \hyperref[sec:D]{Appendix D} identifies which stages were observed.
 
 For the OpenHW CVA6 SDK's Genesys II reference implementation, the documented software boot sequence is:
 

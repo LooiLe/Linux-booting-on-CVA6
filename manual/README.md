@@ -36,3 +36,15 @@ Open `manual.code-workspace` as a **local Windows workspace** with LaTeX Worksho
 See [the proposed workflow changes](workflow-proposal.md) for the approved handover plan.
 
 See [migration verification](migration-review.md) for the dated source comparison and build results.
+
+## Extend the manual design
+
+- Maintain the 23/17/14/12 pt title and heading hierarchy, 11 pt body, and central palette in `preamble.tex`. The diagrams and callouts use TikZ and tcolorbox from the existing TeX Live installation. The polishing pass required no new packages.
+- Store each TikZ picture in its own file under `figures/`. Use the shared block, flow, boundary and observed-stage styles. Put evidence scope and source links in captions and use distinctions that remain visible in grayscale.
+- Use `\ManualFigure` with a stable `fig:` label. Give numbered tables a stable `tab:` label, units in headings, and repeated headers when using `longtable`. Keep long paths and commands outside narrow cells.
+- Use `\ManualListing{environment}{listings/file.txt}` for executable input. Label host, target or debugger. Distinguish expected output from physical observations and preserve the literal command file.
+- Use breakable `manualnote` callouts for setup gates, hazards and evidence distinctions. State the action and its consequence.
+- Preserve existing `sec:` labels and bibliography keys. Use `\ref` or `\hyperref` and check the associated PDF destinations.
+- For a review build, capture Git status and retain a separate PDF with `latexmk -xelatex -outdir=build/baseline main.tex`. Run `latexmk -gg -xelatex main.tex planning-notes.tex`, render both documents, and inspect all pages. Compare the final sources and confirm stable numeric labels, reference ordering and literal command files.
+
+See [DOC-POLISH-001](doc-polish-001.md) for the dated audit and local comparison.

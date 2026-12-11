@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\node[block,text width=47mm,align=left] (rom) at (0,0) {\textbf{ROM handoff}\\ Reset PC \texttt{0x00010000}\\ \texttt{a0=0}, \texttt{a1=0x11a00}};
+\node[block,text width=49mm,align=left] (fw) at (5.75,0) {\textbf{Firmware enters DDR}\\ OpenSBI at \texttt{0x80000000}\\ U-Boot initial \texttt{0x80200000}};
+\node[block,text width=49mm,align=left] (fit) at (5.75,-2.05) {\textbf{U-Boot relocates}\\ Reference FIT buffer \texttt{0x90000000}\\ Confirm actual relocation};
+\node[block,text width=47mm,align=left] (linux) at (0,-2.05) {\textbf{Linux enters later}\\ Physical \texttt{0x80200000}\\ Final FIT-derived DTB};
+\draw[flow] (rom) -- (fw);
+\draw[flow] (fw) -- (fit);
+\draw[flow] (fit) -- (linux);
+\node[boundary,text width=42mm,align=left] (scope) at (11.35,-1.02) {Sequence, not scale. Check resident OpenSBI and live ranges before reusing physical addresses.};
+\end{tikzpicture}

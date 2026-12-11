@@ -6,13 +6,13 @@
 
 Use this manual to configure the Genesys II FPGA, prepare compatible CVA6 Linux boot images, start Linux and diagnose failures at each boot stage.
 
-The existing experimental environment uses a Xilinx FPGA configuration bitstream named \code{ariane\_\allowbreak{}xilinx.\allowbreak{}bit}. The FPGA is programmed using Xilinx Vivado, while OpenOCD and GDB provide JTAG-based debugging and program execution.
+The experimental environment uses the \code{ariane\_xilinx.bit} FPGA bitstream and Xilinx Vivado for programming. The Joint Test Action Group (JTAG) interface gives OpenOCD and the GNU Debugger (GDB) access to the target.
 
 The existing JTAG workflow provides a hardware execution baseline: a C application has previously been compiled and executed on CVA6.
 
 JTAG-assisted application execution does not demonstrate autonomous boot. Follow \hyperref[sec:9]{Chapter 9} to establish the firmware-to-userspace boot chain and \hyperref[sec:12]{Chapter 12} to isolate failures.
 
-Target baseline: upstream OpenHW CVA6 \cite{ref2}. Establish Linux boot on this design before integrating the QUASAR ML-DSA accelerator. The exact bitstream build revision remains unverified; fork-specific details apply only to the later accelerator integration.
+\RunIn{Approved target} BOOT-001 uses the recovered SHA3 v3 compatibility design on Genesys II and the pinned upstream OpenHW CVA6 SDK \cite{ref2}. The pristine upstream hardware baseline and the separate QUASAR ML-DSA accelerator integration remain independent milestones. Full immutable RTL provenance is unresolved.
 
 \section{Bring-up Checklist}
 \label{sec:1.2}
@@ -41,5 +41,5 @@ Before deployment, identify the exact source revision, firmware configuration, b
 
 Previous experiments demonstrated FPGA programming through Vivado and C application execution through OpenOCD and GDB over JTAG.
 
-How to use this manual: Start with \hyperref[sec:9]{Chapter 9} for the operating procedure, \hyperref[sec:2]{Chapters 2}–5 for architectural background and \hyperref[sec:10]{Chapters 10}–12 for configuration and troubleshooting. Reference settings are not confirmed target settings. Retain actual test output in \hyperref[sec:D]{Appendix D}; do not mark a stage validated until its acceptance criteria pass.
+\RunIn{How to use this manual} Use \hyperref[sec:9]{Chapter 9} for the operating procedure, \hyperref[sec:2]{Chapters 2}–5 for the architecture, and \hyperref[sec:10]{Chapters 10}–12 for configuration and fault isolation. \hyperref[sec:D]{Appendix D} records the observed root shell and the checks still open. Verify any reference setting before applying it to the target and retain actual output against each acceptance criterion.
 \par
