@@ -1,6 +1,6 @@
 # Linux bring-up progress
 
-Last updated 2026-12-10.
+Last updated 2026-12-11.
 
 ## Current engineering status
 
@@ -10,17 +10,21 @@ The project owner approved **BOOT-001 — SHA3 v3 hardware compatibility boot us
 | --- | --- |
 | Reference software | Complete offline. The pinned RV64 SDK built generic OpenSBI, U-Boot, Linux and a final SD image. Firmware, FIT and GPT contents were verified. See the [SDK build report](sdk-build-report.md). |
 | Work-computer deployment | BOOT-001A.2 retrieved approved commit `40f04fe1573745d1a76b3587393e9cce9100ce7f`. The ZIP, all 40 manifest hashes and all 41 extracted files passed. See the [transfer record](boot-001a-git-transfer.md#2026-12-10--boot-001a2-work-computer-verification). |
-| Hardware compatibility | BOOT-001B.0 recovered the SHA3 v3 implementation records and verified its ROM bytes against two saved netlists. Static ROM/SDK comparison supports the nominal early boot contract. Active image identity and on-board behavior are pending. See the [hardware audit](hardware-audit.md#2026-12-10--boot-001b0-recovered-build-and-offline-preflight). |
-| Board boot | Pending. No physical observation of the baseline Linux boot has been recorded. See [boot validation](boot-validation.md). |
+| Hardware compatibility | BOOT-001B.0 verified ROM bytes against two saved netlists. BOOT-001B.2 demonstrated the early boot chain on the operator-confirmed SHA3 v3 load. The pristine upstream hardware milestone stays open. [Hardware audit](hardware-audit.md#2026-12-10--boot-001b0-recovered-build-and-offline-preflight) · [Physical evidence](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) |
+| Board boot | **First Linux-to-shell checkpoint passed.** Linux 7.1.10 reached an interactive Buildroot root shell on 2026-12-11. Repeatability and the full SD write/readback record remain open. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) |
 | Learning | Weeks 1–3 and Week 4 Lessons 1–2 are complete. Week 4 Lesson 3 is in progress. See [learning progress](learning-progress.md). |
 
 ## Blockers and next engineering action
 
-The board is off and its next power-on configuration is unverified. Confirm the configuration source, the supervisor-approved spare microSD, workplace approval for USBImager or an alternative, and permission for the physical run. Confirm the reader/card pairing, UART capture and Ethernet isolation at the run. Use the [BOOT-001B.2 entry conditions](boot-validation.md#2026-12-10--boot-001b2-entry-conditions). The seven-file documentation synchronization is approved. The curated raw evidence remains on the work computer pending workplace and destination approval.
+Reconcile the SD writer, verification and GPT metadata difference before asserting byte-for-byte card provenance. Obtain separate authorization for a controlled repeat with a fresh UART log and a read-only userspace survey. Confirm the loaded design and power state before choosing CPU RESET. Preserve the existing UART log and the curated hardware evidence on the work computer. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell)
 
 ## Dated history
 
 The following entries retain what was known and planned at the time.
+
+## 2026-12-11 — BOOT-001B.2 first physical Linux-to-shell
+
+The operator confirmed programming the approved SHA3 v3 bitstream, booting automatically without CPU RESET, and using balenaEtcher for the SD write. The UART capture directly records ROM SPI/SD and GPT loading, OpenSBI, U-Boot and all three FIT digest checks, Linux 7.1.10, `/init` and the Buildroot root shell. Runtime SSH host-key generation and startup were logged. DHCP supplied no lease and `cc` was unavailable. The GPT backup LBA and header CRC differ from the source image, while partition ranges/GUIDs and FIT component hashes agree. No Etcher verification result was retained. The stopped 15,373-byte capture matches its reported SHA-256. [Evidence and limitations](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell)
 
 ## 2026-12-10 — BOOT-001B.0 offline preflight
 

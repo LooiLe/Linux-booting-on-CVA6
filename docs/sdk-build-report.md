@@ -1,5 +1,7 @@
 # Genesys II RV64 reference SDK build — stopped for resumption
 
+**Physical validation update (2026-12-11).** The verified deployment's kernel, initramfs and DTB digests all matched the values reported by U-Boot on the SHA3 v3 Genesys II run. Linux 7.1.10 reached an interactive Buildroot root shell. Startup generated new SSH host keys and reported starting `sshd`. The card GPT header differed from the offline image, and full card readback and repeatability remain open. The build history below retains the observations made at each earlier checkpoint. [First-shell evidence](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell)
+
 ## Environment and inputs
 
 - Ubuntu 24.04.3 LTS on WSL2 x86-64, kernel `6.6.87.2-microsoft-standard-WSL2`, with 14 logical CPUs (Intel Core Ultra 7 165U), 15 GiB RAM, approximately 14 GiB initially available, and 4 GiB swap. The ext4 filesystem had 938 GiB free at preflight. Windows C: had 538 GiB free.

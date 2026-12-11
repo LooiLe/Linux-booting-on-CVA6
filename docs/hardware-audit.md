@@ -1,5 +1,9 @@
 # QUASAR CVA6 hardware audit
 
+## 2026-12-11 — SHA3 v3 first physical boot corroboration
+
+The operator confirms programming the approved SHA3 v3 deployment bitstream. The UART records one boot hart (hart 0), OpenSBI firmware executing at `0x80000000`, an S-mode handoff to `0x80200000`, a 25 MHz ACLINT timer, U-Boot reporting 1 GiB DDR, and Linux 7.1.10 reaching a Buildroot root shell. OpenSBI reports base ISA `rv64imafdcb`, extension `zihpm` and eight PMP entries. Linux reports base ISA `acdfim`. Treat these strings as runtime reports. They do not establish extension-wide instruction conformance. The ROM's `a0 = 0` and `a1 = 0x11a00` are offline disassembly results. The physical log reports OpenSBI's outgoing S-mode argument `0x82200000` at a different handoff. FPGA configuration indicators, DDR calibration status and the reset event itself were not captured. [First-shell evidence](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell)
+
 ## 2026-12-10 — BOOT-001B.1 programming history and reset
 
 The project owner approved the recovered bitstream for **BOOT-001 — SHA3 v3 hardware compatibility boot using the upstream CVA6 SDK**. This designation applies to the eventual physical run and its results. Physical authorization and evidence remain pending. [Engineering decision](engineering-decisions.md#2026-12-10--sha3-v3-approved-for-the-first-sdk-compatibility-run)

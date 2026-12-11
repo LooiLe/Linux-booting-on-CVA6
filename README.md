@@ -4,7 +4,7 @@ This QUASAR project at TUMCREATE is bringing up Linux on a Digilent Genesys II F
 
 ## Current status
 
-The pinned reference SDK and the deployment image passed offline verification. The recovered SHA3 v3 build is the approved experimental baseline. The next power-on configuration and physical boot remain unverified. Start with the [shared project context](docs/project-context.md).
+On 2026-12-11, the recovered SHA3 v3 build booted the upstream CVA6 SDK deployment to an interactive Buildroot root shell on Linux 7.1.10. A repeat run and the SD write/readback record remain open. [Boot validation](docs/boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) · [Shared project context](docs/project-context.md)
 
 ## Live documentation
 
