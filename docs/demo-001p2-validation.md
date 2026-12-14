@@ -42,4 +42,4 @@ At 115200 baud the captured ASCII tables align, the longest presentation line is
 | `logs/DEMO-001P2-present-20261214-124951-686.log` | 11,950 | `54e57c60b1a07e7154a6d91d0f85916b50f57467b9411048c2ffc57506a5ee5b` |
 | `logs/DEMO-001P2-step-20261214-125101-388.log` | 6,063 | `4684b804d3fe296a5a13ae1da67eea4cb51b324f2289a4384da836ebd51983a5` |
 
-Manual updates remain uncommitted. Compile and visually inspect them in the approved personal-computer LaTeX environment.
+The manual reconciliation and PDF verification are recorded separately. [DOC-002 QA](doc-002-manual-qa.md)

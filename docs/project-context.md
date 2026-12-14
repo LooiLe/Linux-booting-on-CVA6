@@ -8,7 +8,7 @@ The approved first experiment is **BOOT-001 — SHA3 v3 hardware compatibility b
 
 The pinned Genesys II RV64 SDK and deployment image passed offline verification. BOOT-001B.2 reached a Buildroot root shell on Linux 7.1.10 on 2026-12-11. The operator confirmed one CPU RESET repeat and APP-001B ran a native Linux application. Further reset and cold-boot testing are deferred. Full image-length SD readback remains open. Week 4 Lesson 3 is in progress based on the last recorded learning status. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) · [Application validation](app-001b-validation.md)
 
-DEMO-001B passed host validation. DEMO-001C passed physical validation on SHA3 v3 CVA6 on 2026-12-14. Presentation rehearsal is pending. Secure Linux boot follows the presentation. [Target validation](demo-001c-validation.md) Cryptographic benchmarking and accelerator integration are deferred. ML-DSA is anticipated for secure boot and awaits supervisor confirmation. [Demo design](demo-001-design.md) · [Engineering decisions](engineering-decisions.md)
+DEMO-001C passed the original controlled experiment, and DEMO-001P.2 passed the separate instrumented presentation on SHA3 v3 CVA6. The live PuTTY display check remains open. Secure Linux boot follows the presentation. The trust model and signature algorithm await supervisor clarification. Cryptographic benchmarking and accelerator integration are deferred. [Original target validation](demo-001c-validation.md) · [Presentation validation](demo-001p2-validation.md) · [Engineering decisions](engineering-decisions.md)
 
 ## Authoritative live sources
 

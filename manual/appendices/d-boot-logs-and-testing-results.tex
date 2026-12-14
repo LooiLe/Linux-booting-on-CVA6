@@ -166,23 +166,64 @@ mode. The default 20-second worker sample adds periodic progress publication
 and client status requests. The original controlled 400 ms experiment remains
 separate. The presentation's pipe timing table reports the current run's
 observations. The separately checksummed RV64 ELF and UART package were
-verified offline. Physical execution of the enhanced artifact remains pending.
-See \path{docs/demo-001p-host-validation.md}.
+verified offline. See \path{docs/demo-001p-host-validation.md} for the host
+results and the next section for the subsequent physical run.
 
+\clearpage
 \section{DEMO-001P.2 physical presentation validation}
 \label{sec:demo001p2}
 
-On 14 December 2026, physical CVA6 validation passed with the verified
-26,800-byte presentation executable. The automated regression, default
-presentation, and stepped run each exited with status zero and reaped the
-service. The default run took 66.225 seconds. TIDs 1248 and 1249 each
-completed 438 batches, with 8,889 and 8,878 reported CPU milliseconds and
-involuntary switch deltas of 941 and 933, respectively. The sampled counters
-describe progress and do not identify individual scheduler transitions.
-All five pipe timeouts returned zero. These were individual observations.
+On 14 December 2026, the verified 26,800-byte presentation executable
+passed on the SHA3 v3 CVA6 target with one online CPU. Regression
+\code{--demo}, default presentation and stepped presentation all returned
+exit status zero with no retained jobs and successful child reaping.
+The original DEMO-001C controlled 400 ms result remains in
+\hyperref[sec:demo001c-evidence]{§D.7}. The new default presentation took
+66.225 s overall and used a separate instrumented 20 s worker window.
+The stepped run took 7.287 s with a six-second sample and immediate Enter at
+each of the three prompts.
 
-The default output stayed within 75 columns in the serial capture. Check
-the live display in PuTTY before presenting. The original DEMO-001C
-package remains the fallback. Local UART captures, per-run timings and
-provenance are indexed at
-\url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/demo-001p2-validation.md}.
+\begin{table}[htbp]
+\centering
+\caption{DEMO-001P.2 default target worker observations}
+\label{tab:demo001p2-workers}
+\begin{tabular}{rrrrll}
+\toprule
+TID & Final row (ms) & Batches & CPU (ms) & Voluntary & Involuntary \\
+\midrule
+1248 & 20,182 & 438 & 8,889 & 12 to 12 (+0) & 11 to 952 (+941) \\
+1249 & 20,189 & 438 & 8,878 & 11 to 11 (+0) & 11 to 944 (+933) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The client received 60 rows per worker. Final-row times include the delay
+until the client received each response. The rows are sequential IPC snapshots
+and the CPU sample can lag the batch count. Counter baselines and finals include
+measurement-boundary overhead. The results support interleaved progress on one
+CPU. Individual scheduling order and slice lengths remain unmeasured.
+
+\begin{table}[htbp]
+\centering
+\caption{Elapsed open-writer empty-pipe waits on CVA6}
+\label{tab:demo001p2-poll}
+\begin{tabular}{rrrr}
+\toprule
+Requested (ms) & Regression ($\mu$s) & Default ($\mu$s) & Stepped ($\mu$s) \\
+\midrule
+5 & 13,382 & 14,445 & 14,275 \\
+10 & 18,133 & 18,519 & 18,229 \\
+25 & 28,339 & 28,367 & 28,506 \\
+100 & 108,542 & 108,088 & 108,343 \\
+500 & 510,004 & 509,958 & 508,688 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All \code{poll} return values, event flags and interruption counts were zero.
+These are individual elapsed observations. Worst-case latency and fixed timer
+rounding were outside the measurement. Cancellation and cooperative job
+deadline expiry passed separately. The serial capture stayed within 75 columns.
+The live display still needs an operator check. See
+\href{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/4f4c1bbd615a65ebb2362bbecd465a4212fb5d4f/docs/demo-001p2-validation.md}{\nolinkurl{docs/demo-001p2-validation.md}} for provenance and the work-computer
+capture index.

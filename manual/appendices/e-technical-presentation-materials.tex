@@ -1,14 +1,16 @@
 \chapter{Technical Presentation Materials}
 \label{sec:E}
 
-\RunIn{Demonstration plan} First root shell and APP-001B execution passed. One CPU RESET repeat was operator-confirmed. DEMO-001C passed physical validation. Rehearse the scripted run with a fresh UART capture, then show a bounded submission, status query, cancellation and collection. Use the observed CVA6 timings in \hyperref[sec:demo001c-evidence]{Appendix D}.
+\RunIn{Demonstration plan} DEMO-001P.2 passed on the target. Use the observed results in \hyperref[sec:demo001p2]{Appendix D}. Verify legibility on the actual PuTTY presentation display before the talk.
 
 \begin{enumerate}
 \item Identify the FPGA configuration and approved deployment artifacts.
 \item Walk through the autonomous boot stages using \hyperref[sec:A]{Appendix A}.
-\item For the validated DEMO-001P run, confirm the existing shell and presentation executable SHA-256. Start a fresh UART capture and run \code{./demo001 --present}. Show client and service IDs, both live worker rows, the observed pipe waits and the separate job deadline. Record \code{echo \$?} immediately after exit. The default target run took 66.225 seconds. The stepped profile with duration 15 and sample 6 passed with immediate Enter at each prompt. Use at least 80 columns and check readability on the actual display. \hyperref[sec:demo001p2]{Appendix D}.
+\item Confirm the existing serial shell and verify the ELF against the presentation manifest. Use 115200 8N1, no flow control, at least 80 columns and enough scrollback for the IPC stage. Start a fresh UART capture.
+\item Run \code{./demo001 --present} for the default sequence or \code{./demo001 --present --step --duration 15 --sample 6} for the tested stepped profile. Press Enter at prompts. The short profile auto-advances after three seconds at each prompt. Use \code{./demo001 --present --step} for longer narration.
+\item Show both worker rows, the observed pipe waits and the separate job deadline. After exit, immediately record \code{echo \$?} and check the reaping result.
 \item Separate static verification from measured results. Explain any unresolved failure using \hyperref[sec:12]{Chapter 12}.
 \end{enumerate}
 
-Use \hyperref[sec:C]{Appendix C} for configuration and \hyperref[sec:D]{Appendix D} for the existing operator-supplied observations. Keep the original DEMO-001C executable and its \code{--demo} run as the validated fallback. Preserve a verified excerpt and retain the raw UART captures locally.
+If the live view is unavailable or inconclusive, verify the original 18,608-byte DEMO-001C executable with its \code{transfer} manifest in a separate scratch directory and run \code{./demo001 --demo}. Use a verified capture excerpt if the target is unavailable. See \path{linux/apps/demo001/README.md} for paced UART transfer and keep the raw captures on the work computer.
 \par

@@ -225,7 +225,7 @@ On 11 December 2026, APP-001B verified the 6,248-byte RV64 Linux PIE after a pac
 
 DEMO-001B implements a client process, forked service and two POSIX worker threads. After authorized UART delivery and checksum verification, run \code{./demo001 --demo} from the target scratch directory. Record the transcript, exit status and child reap result. Run \code{./demo001} for interactive job submission, status, collection and cancellation. DEMO-001C passed on the physical SHA3 v3 board after target SHA-256 verification. See \hyperref[sec:demo001c-evidence]{Appendix D}. See \path{linux/apps/demo001/README.md} for the operating procedure.
 
-The separate DEMO-001P executable adds \code{./demo001 --present} for a live display of IPC and worker progress. Use the presentation manifest for its checksum and keep the physically validated DEMO-001C package available. Host and physical evidence are recorded in \hyperref[sec:demo001p2]{Appendix D}.
+The separate DEMO-001P executable passed target regression, default and stepped operation. Verify it against the presentation manifest before running \code{./demo001 --present}. Use \hyperref[sec:E]{Appendix E} for the rehearsal and fallback procedure and \hyperref[sec:demo001p2]{Appendix D} for the measured results.
 
 After the baseline serial shell is validated, use the SDK-generated Linux-target compiler in build64\_genesys2/host/bin. Confirm the exact executable with the host directory listing and query its target triple, ISA, ABI and sysroot. Do not reuse the bare-metal linker script, startup assembly or unknown-elf compiler. Build a minimal C program that returns normally from main before porting the cryptographic benchmark. Use file and readelf -h -l -A -d on the resulting ELF to inspect RV64 architecture, ISA attributes, ABI, program interpreter and shared-library dependencies. Compare these with the approved root filesystem and verified hardware; static linking does not eliminate ISA requirements. \cite{ref31}
 
@@ -304,7 +304,7 @@ M5 & Reach a functional shell. Record uname, /proc/cpuinfo and /proc/meminfo. & 
 M6 & Repeat boot from the SD layout after CPU RESET without a GDB load. & One repeat operator-confirmed. Formal repeat and cold-boot tests deferred. \\
 M7 & Validate Linux accelerator access after stabilizing the baseline. & Deferred. \\
 M8 & Verify Linux IPC, worker progress, timeouts and shutdown using DEMO-001. & Physical run passed. See \hyperref[sec:demo001c-evidence]{Appendix D}. \\
-M9 & Verify the extended DEMO-001P presentation and capture live measurements. & Physical runtime passed. PuTTY presentation check pending. \\
+M9 & Verify the extended DEMO-001P presentation and capture live measurements. & Runtime passed. Live display check pending. \\
 \end{longtable}
 
 \RunIn{Fault isolation} If JTAG-assisted boot succeeds but autonomous boot fails, prioritise reset, Boot ROM, SD/SPI communication, partition layout, firmware placement and handoff. Compare the bytes and entry state produced by both loading methods.
