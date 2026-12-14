@@ -121,8 +121,9 @@ The generated Linux configuration matched the deployment copy byte for byte.
 It enables futexes and procfs and disables POSIX message queues, System V IPC
 and high-resolution timers. The SDK cross-linked a small API probe with
 \code{-pthread} against the deployed glibc ABI. The probe was inspected on
-the host. Board execution and the integrated IPC and scheduling tests remain
-pending. See \path{docs/demo-001-design.md} for hashes and test criteria.
+the host as part of this offline checkpoint. The later
+\hyperref[sec:demo001c-evidence]{DEMO-001C run} exercised the integrated tests on
+the board. See \path{docs/demo-001-design.md} for hashes and test criteria.
 
 \section{DEMO-001B host implementation and validation}
 \label{sec:demo001b-host}
@@ -141,13 +142,18 @@ On 14 December 2026, all 65 UART chunks reconstructed the approved 18,608-byte
 Linux executable on the SHA3 v3 target and passed SHA-256 verification.
 The client and service PIDs were 159 and 160. Workers 161 and 162 each
 completed five batches in the shared 400 ms interval on one online CPU.
-Their CPU times were 134,955,280 and 133,198,120 ns, with involuntary
-context-switch deltas of 22 and 19 and voluntary deltas of zero. These aggregate observations support interleaved progress on one CPU. They do not establish a chronological scheduling trace or fixed time slices.
+Their CPU times were 134,955,280 and 133,198,120 ns. Voluntary counters
+stayed at 12 and 8. Involuntary counters rose from 5 to 27 and from 7 to 26.
+These aggregates support interleaved progress on one CPU. Individual
+scheduling order and slice duration were outside the measurement.
 
 Requests of 5, 10, 25, 100 and 500 ms returned zero from \texttt{poll},
-with measured times of 7,054, 18,333, 28,348, 108,956 and 509,979 microseconds. Each value is one observation. Worst-case latency was not measured.
-Prime counts, cooperative deadline expiry, cancellation and subsequent work
-all passed. The separate interactive-mode test exercised submission, status,
-cancellation and collection. Both runs reaped the service and returned exit
+with measured times of 7,054, 18,333, 28,348, 108,956 and 509,979 microseconds.
+All five returned zero event flags and zero interruptions. Each time reflects one
+observation under the ordinary scheduler. Worst-case latency remains unmeasured.
+Limits of 100 and 1,000 yielded 25 and 168 primes. A status query returned
+\texttt{running} in 10,662 microseconds. Cooperative deadline expiry,
+cancellation and subsequent work passed. The interactive command path was
+tested through scripted stdin. Both runs reaped the service and returned exit
 status zero. The raw UART captures stay on the work computer.
 See \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/demo-001c-validation.md}.

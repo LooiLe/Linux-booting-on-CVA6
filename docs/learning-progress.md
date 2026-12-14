@@ -6,7 +6,7 @@
 | --- | --- |
 | Weeks 1–3 | Complete, per the project handover. Individual lesson titles and outcomes are unavailable in this repository. |
 | Week 4 Lessons 1 and 2 | Complete, per the project handover. |
-| Week 4 Lesson 3 — OpenSBI implementation | In progress. Engineering has built and verified the reference software offline. The board handoff and Linux boot are still open. |
+| Week 4 Lesson 3 — OpenSBI implementation | In progress. The separate engineering effort reached a Linux root shell and passed the physical Linux functionality demo. [Boot validation](boot-validation.md) · [DEMO-001C validation](demo-001c-validation.md) |
 | Subsequent lessons | Schedule and completion criteria pending the lesson conversation or syllabus. |
 
 The current lesson can use the verified firmware ELF, GPT layout and FIT to explain the difference between ELF-relative and physical addresses, the ROM-to-OpenSBI calling convention, and the transition from M-mode firmware to S-mode U-Boot and Linux. For the latest build and engineering evidence, use the [SDK build report](sdk-build-report.md) and [first-boot audit](hardware-audit.md#2026-12-10--first-boot-compatibility-audit). The [earlier Lesson 3 handoff](lesson-3-handoff.md) preserves the initial transfer context.

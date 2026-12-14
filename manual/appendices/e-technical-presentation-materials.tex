@@ -6,9 +6,9 @@
 \begin{enumerate}
 \item Identify the FPGA configuration and approved deployment artifacts.
 \item Walk through the autonomous boot stages using \hyperref[sec:A]{Appendix A}.
-\item Capture UART through userspace. Show client and service IDs, worker progress, timed pipe waits and a job deadline in \code{demo001 --demo}.
+\item Confirm the existing shell and executable SHA-256. Start a fresh UART capture and run \code{./demo001 --demo}. Record \code{echo \$?} immediately. Show client and service IDs, both worker rows, the observed pipe waits and the separate job deadline.
 \item Separate static verification from measured results. Explain any unresolved failure using \hyperref[sec:12]{Chapter 12}.
 \end{enumerate}
 
-Use \hyperref[sec:C]{Appendix C} for configuration and \hyperref[sec:D]{Appendix D} for the existing operator-supplied observations. Use the engineering record for the measured results and preserve the original UART captures locally.
+Use \hyperref[sec:C]{Appendix C} for configuration and \hyperref[sec:D]{Appendix D} for the existing operator-supplied observations. Keep a verified excerpt of the prior run for the presentation if a live sample is unavailable. Preserve the original UART captures locally.
 \par

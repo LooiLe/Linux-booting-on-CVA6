@@ -45,7 +45,7 @@ This is the documented CVA6 SDK reference arrangement. The SD-card layout and fi
 \subsection{Implementation-Specific Verification}
 \label{sec:5.1.5}
 
-The following details remain to be verified for the project's actual \code{ariane\_\allowbreak{}xilinx.\allowbreak{}bit} configuration:
+Use this checklist with the recovered ROM and boot evidence in \hyperref[sec:9.4]{§9.4} and \hyperref[sec:D]{Appendix D}:
 
 \begin{itemize}[leftmargin=1.65em]
 \item The exact Boot ROM module instantiated by the FPGA top-level design.
@@ -155,7 +155,7 @@ This arrangement reduces the responsibility of the initial Boot ROM because the 
 \subsection{Implementation-Specific Verification}
 \label{sec:5.2.6}
 
-The following details must be verified for the project's actual Genesys II implementation:
+Use this checklist with the inspected OpenSBI firmware and UART results in \hyperref[sec:9.4]{§9.4}:
 
 \begin{itemize}[leftmargin=1.65em]
 \item Whether the firmware image uses \code{FW\_\allowbreak{}PAYLOAD}, \code{FW\_\allowbreak{}DYNAMIC} or another configuration.
@@ -286,7 +286,7 @@ The two arrangements must be treated separately because they have different firm
 \subsection{Implementation-Specific Verification}
 \label{sec:5.3.7}
 
-The following details must be verified for the project's actual Genesys II implementation:
+Use this checklist with the U-Boot artifact checks and recorded autoboot in \hyperref[sec:9.5]{§9.5}:
 
 \begin{itemize}[leftmargin=1.65em]
 \item Whether U-Boot is embedded in OpenSBI or loaded separately.
@@ -428,7 +428,7 @@ Reaching the Linux kernel entry point does not by itself establish that the enti
 \subsection{Implementation-Specific Verification}
 \label{sec:5.4.8}
 
-The following details remain to be established for the project's actual Genesys II implementation:
+Use this checklist with the kernel and userspace evidence in \hyperref[sec:9.6]{§§9.6}–\hyperref[sec:9.7]{9.7} and \hyperref[sec:D]{Appendix D}:
 
 \begin{itemize}[leftmargin=1.65em]
 \item Linux kernel version and source revision.

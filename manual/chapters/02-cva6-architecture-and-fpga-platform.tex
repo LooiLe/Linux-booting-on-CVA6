@@ -10,9 +10,9 @@ Unlike a complete SoC, CVA6 is primarily a CPU implementation. Supporting compon
 
 For this project, CVA6 is implemented on a field-programmable gate array (FPGA), allowing the processor and its supporting hardware to be configured without fabricating a dedicated integrated circuit.
 
-\ManualFigure[htbp]{architecture}{Functional view of the recovered SHA3 v3 configuration. The static implementation and interface audit is summarized in \hyperref[sec:2.7.1]{\hyperref[sec:2.7.1]{Section 2.7.1}}. Connector paths are schematic.}{fig:sha3-platform}
+\ManualFigure[htbp]{architecture}{Functional view of the recovered SHA3 v3 configuration. The static implementation and interface audit is summarized in \hyperref[sec:2.7.1]{Section 2.7.1}. Connector paths are schematic.}{fig:sha3-platform}
 
-Figure \ref{fig:sha3-platform} describes the recovered SHA3 v3 design. The inspected pristine-upstream source has no ML-DSA region. The separate QUASAR ML-DSA fork is discussed in \hyperref[sec:2.6.5]{\hyperref[sec:2.6.5]{Section 2.6.5}}. See \ManualAccess{hardware-audit.md} for the evidence boundary.
+Figure \ref{fig:sha3-platform} describes the recovered SHA3 v3 design. The inspected pristine-upstream source has no ML-DSA region. The separate QUASAR ML-DSA fork is discussed in \hyperref[sec:2.6.5]{Section 2.6.5}. See \ManualAccess{hardware-audit.md} for the evidence boundary.
 
 \section{Requirements for Running Linux}
 \label{sec:2.2}
@@ -272,7 +272,7 @@ The existing experiment records establish the following:
 \item GDB was used to load and execute compiled C applications on the target processor.
 \end{itemize}
 
-The historical JTAG results establish FPGA programming and bare-metal execution. The preserved BOOT-001 serial transcript records ROM SD loading through a Linux root shell. Repeatability and the original FPGA configuration history remain open (\hyperref[sec:D]{Appendix D}).
+The historical JTAG results establish FPGA programming and bare-metal execution. The preserved BOOT-001 serial transcript records ROM SD loading through a Linux root shell. One CPU RESET repeat is operator-confirmed. Formal repeat testing and independent identification of the loaded FPGA configuration remain open (\hyperref[sec:D]{Appendix D}).
 
 File-based audit (9 December 2026): Repository commit 6b745583\allowbreak{}1b469fc9\allowbreak{}cfc857f3\allowbreak{}43d2d993\allowbreak{}4d3a940b contains hardware/ariane\_xilinx.bit (11,443,738 bytes; SHA-256 cc6cb2ea\allowbreak{}8ee118ab\allowbreak{}946f59c6\allowbreak{}22069d04\allowbreak{}0102f046\allowbreak{}dff4c6ff\allowbreak{}553643e9\allowbreak{}aa042863). Header identifies part 7k325tffg900, Vivado version 2025.2 and timestamp 2026/11/10 05:57:16 (timezone unspecified). These are header and file-byte observations reported by the local audit, not proof of the RTL revision or runtime hardware configuration.
 
@@ -282,7 +282,7 @@ Historical baseline clarification (9 December 2026): The user reports that the c
 
 Upstream reference audit (9 December 2026): Newly cloned CVA6 commit 58429edc\allowbreak{}a5a3aefe\allowbreak{}9496ee81\allowbreak{}4cdf8d62\allowbreak{}34dff618 describes fpga\_linux\_cv64a6, one RV64 hart (ID 0), M/S/U, Sv39, 50 MHz fabric, nominal 25 MHz CLINT timebase, 1 GiB DDR at 0x80000000, ROM reset at 0x10000 and SD-over-SPI. UART is at 0x10000000, CLINT at 0x02000000 and PLIC at 0x0C000000; no ML-DSA region exists in this inspected upstream map \cite{ref43}. The commit is dated 7 December 2026, subsequent to the bitstream header date of 10 November 2026. These are source-audit findings, not proof of the bitstream build or runtime configuration. The older SDK target name and compiler extension requirements must be reconciled with the actual hardware. At the time of this audit, the original build revision and generated ROM/FDT were missing.
 
-Recovered implementation audit (10 December 2026): Codex matched the SHA3 v3 bitstream to Vivado 2025.2 implementation records and reconstructed 11,088 executable ROM bytes matching two saved netlists. The SD success path loads partition 1 at 0x80000000 with a0=0, a1=0x11a00. Selected implementation evidence supports RV64/Sv39, hart 0, nominal 50 MHz CPU, 25 MHz timer, 1 GiB DDR3 and SHA3 MMIO at 0x50000000 with PLIC IDs 8/9 (omitted from both FDTs). Full immutable RTL provenance and physical validation remain open. Evidence: \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/0d57572022800f2c83488c44d25d7b0520c351fb/docs/hardware-audit.md}.
+Recovered implementation audit (10 December 2026): Codex matched the SHA3 v3 bitstream to Vivado 2025.2 implementation records and reconstructed 11,088 executable ROM bytes matching two saved netlists. The SD success path loads partition 1 at 0x80000000 with a0=0, a1=0x11a00. Selected implementation evidence supports RV64/Sv39, hart 0, nominal 50 MHz CPU, 25 MHz timer, 1 GiB DDR3 and SHA3 MMIO at 0x50000000 with PLIC IDs 8/9 (omitted from both FDTs). Later UART runs reached Linux and exercised userspace. Full immutable RTL provenance and independent FPGA configuration identification remain open. See \ManualAccess{hardware-audit.md} and \hyperref[sec:D]{Appendix D}.
 
 \begin{figure}[htbp]
 \centering

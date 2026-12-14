@@ -15,6 +15,7 @@ The active experimental baseline is **BOOT-001 — SHA3 v3 hardware compatibilit
 | Hardware compatibility | BOOT-001B.0 verified ROM bytes against two saved netlists. BOOT-001B.2 demonstrated the early boot chain on the operator-confirmed SHA3 v3 load. The pristine upstream hardware milestone stays open. [Hardware audit](hardware-audit.md#2026-12-10--boot-001b0-recovered-build-and-offline-preflight) · [Physical evidence](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) |
 | Board boot | **First Linux-to-shell checkpoint passed.** Linux 7.1.10 reached an interactive Buildroot root shell on 2026-12-11. The operator confirmed one CPU RESET repeat boot. Further reset and cold-boot tests are deferred. The full SD write/readback record remains open. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) |
 | Linux functionality demo | **DEMO-001C passed on physical SHA3 v3 CVA6.** IPC, two-worker progress, timeouts, cancellation, and clean shutdown were observed in separate UART captures. [Target validation](demo-001c-validation.md) |
+| Presentation manual | DOC-001 reconciled DEMO-001C with the prior BOOT and APP evidence. The local 72-page A4 build passed full visual QA. Source changes await approval. [QA record](doc-001-manual-qa.md) |
 | Learning | Weeks 1–3 and Week 4 Lessons 1–2 are complete. Week 4 Lesson 3 is in progress. See [learning progress](learning-progress.md). |
 
 ## Blockers and next engineering action
