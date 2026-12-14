@@ -6,7 +6,9 @@ Start here when opening a Codex session or refreshing either ChatGPT conversatio
 
 The approved first experiment is **BOOT-001 — SHA3 v3 hardware compatibility boot using the upstream CVA6 SDK** on the Digilent Genesys II at TUMCREATE. The operator reports directly programming the recovered SHA3 v3 bitstream and subsequently powering off the board. A pristine upstream hardware baseline and customised QUASAR ML-DSA integration are separate milestones. [Programming history](hardware-audit.md#2026-12-10--boot-001b1-programming-history-and-reset) · [Engineering decision](engineering-decisions.md#2026-12-10--sha3-v3-approved-for-the-first-sdk-compatibility-run)
 
-The pinned Genesys II RV64 SDK and deployment image passed offline verification. BOOT-001B.2 reached an interactive Buildroot root shell on Linux 7.1.10 on 2026-12-11. The result applies to the SHA3 v3 compatibility configuration. Repeatability and full image-length SD readback remain open. Week 4 Lesson 3 is in progress based on the last recorded learning status. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) · [Engineering progress](progress.md)
+The pinned Genesys II RV64 SDK and deployment image passed offline verification. BOOT-001B.2 reached a Buildroot root shell on Linux 7.1.10 on 2026-12-11. The operator confirmed one CPU RESET repeat and APP-001B ran a native Linux application. Further reset and cold-boot testing are deferred. Full image-length SD readback remains open. Week 4 Lesson 3 is in progress based on the last recorded learning status. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) · [Application validation](app-001b-validation.md)
+
+The supervisor-directed order is Linux functionality demo, QUASAR team presentation, then secure Linux boot. Cryptographic benchmarking and accelerator integration are deferred. ML-DSA is anticipated for secure boot and awaits supervisor confirmation. [Demo design](demo-001-design.md) · [Engineering decisions](engineering-decisions.md)
 
 ## Authoritative live sources
 

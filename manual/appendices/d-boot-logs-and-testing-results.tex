@@ -96,8 +96,13 @@ Initramfs and shell, 243, 268, 290--322 & Linux unpacked initramfs and ran \code
 
 \RunIn{Card provenance discrepancy} The booted card's GPT backup LBA and primary-header CRC were \code{0x745fff} and \code{0x2c4b42c0}; the verified source image records \code{0x113ff} and \code{0x642dc6f4}. The partition ranges, unique GUIDs and all three FIT component hashes match. The difference establishes that GPT header bytes differ. The writer's reported normal completion does not establish byte-for-byte verification or explain when the header changed.
 
-\RunIn{Open validation} Reconcile the writer and byte readback record, including which settings applied to the actual write. A settings screenshot and a reported write completion do not establish a verified readback. Repeatability across CPU RESET or power cycles, independent FPGA configuration identity, full ISA coverage, a separately built Linux test application, accelerator functionality and network access remain open. Runtime SSH host-key generation and sshd startup were logged; no SSH login was tested.
+\RunIn{Open validation} Reconcile the writer and byte readback record, including which settings applied to the actual write. A settings screenshot and a reported write completion do not establish a verified readback. The operator confirmed one CPU RESET repeat boot. Further reset and cold-boot tests are deferred. Independent FPGA configuration identity, full ISA coverage, accelerator functionality and network access remain open. Runtime SSH host-key generation and sshd startup were logged; no SSH login was tested.
 \par
+
+\section{APP-001A host-side userspace artifact verification}
+\label{sec:app001a-host}
+
+Host checks passed for the 6,248-byte RV64 Linux PIE. The deployed loader and libc satisfy its dependencies. The 22 Base64 chunks reproduced the executable byte for byte. See \path{docs/app-001a-userspace.md} for the checksum, commands and ELF evidence.
 
 \section{APP-001B native userspace application}
 \label{sec:app001b-evidence}
@@ -108,3 +113,23 @@ on the SHA3 v3 Genesys II running Buildroot Linux 7.1.10. The operator reported
 the target SHA-256 check. The execution result comes from the operator's
 terminal transcript. See the engineering record at
 \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/app-001b-validation.md}.
+
+\section{DEMO-001A offline capability verification}
+\label{sec:demo001a-evidence}
+
+The generated Linux configuration matched the deployment copy byte for byte.
+It enables futexes and procfs and disables POSIX message queues, System V IPC
+and high-resolution timers. The SDK cross-linked a small API probe with
+\code{-pthread} against the deployed glibc ABI. The probe was inspected on
+the host. Board execution and the integrated IPC and scheduling tests remain
+pending. See \path{docs/demo-001-design.md} for hashes and test criteria.
+
+\section{DEMO-001B host implementation and validation}
+\label{sec:demo001b-host}
+
+Native WSL tests verified prime counts, framed IPC, bounded job accounting,
+two workers, explicit cancellation, deadline expiry and child reaping.
+The timed pipe waits returned zero for all five requested durations.
+The stripped RV64 LP64D executable and its numbered UART chunks were
+verified on the host. See \path{docs/demo-001b-host-validation.md} for
+measurements and checksums. CVA6 scheduling and execution await DEMO-001C.

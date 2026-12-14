@@ -223,13 +223,15 @@ Deployment safety: the revised BOOT-001 package removes four pre-generated SSH h
 
 On 11 December 2026, APP-001B verified the 6,248-byte RV64 Linux PIE after a paced UART transfer to the SHA3 v3 system. The operator ran the application from the volatile \texttt{/tmp} filesystem and recorded \texttt{Hello from CVA6 Linux!} followed by exit status zero. See \hyperref[sec:app001b-evidence]{Appendix D}.
 
+DEMO-001B implements a client process, forked service and two POSIX worker threads. After authorized UART delivery and checksum verification, run \code{./demo001 --demo} from the target scratch directory. Record the transcript, exit status and child reap result. Run \code{./demo001} for interactive job submission, status, collection and cancellation. The implementation passed host tests. Target execution is pending. See \path{linux/apps/demo001/README.md} for the operating procedure.
+
 After the baseline serial shell is validated, use the SDK-generated Linux-target compiler in build64\_genesys2/host/bin. Confirm the exact executable with the host directory listing and query its target triple, ISA, ABI and sysroot. Do not reuse the bare-metal linker script, startup assembly or unknown-elf compiler. Build a minimal C program that returns normally from main before porting the cryptographic benchmark. Use file and readelf -h -l -A -d on the resulting ELF to inspect RV64 architecture, ISA attributes, ABI, program interpreter and shared-library dependencies. Compare these with the approved root filesystem and verified hardware; static linking does not eliminate ISA requirements. \cite{ref31}
 
 For repeatable deployment, use a version-controlled Buildroot root filesystem overlay for prebuilt test files or a Buildroot package for source-based applications. Do not modify the approved baseline image or the transient target directory as the permanent solution. Generate a separate derivative through the integrated SDK packaging workflow; record configuration, application source revision, hashes and image checks. Keep the approved BOOT-001 deployment unchanged until baseline validation is complete. \cite{ref31}
 
-On a separately approved application test image, execute the test from the serial shell and record its output and exit status. If execution reports a missing file despite the ELF being present, inspect its interpreter and dependencies; if an illegal instruction occurs, inspect the actual instruction and CPU ISA. Validate a pure software ML-DSA or SHA3 benchmark before introducing memory-mapped accelerator access through a suitable Linux interface. Basic shell commands \code{cd} and \code{ls} ran. \code{cc --version} returned \code{cc: not found}, and \code{which cc} returned no path. Execution of a separately built Linux-target test application remains open. The earlier bare-metal C exercise used JTAG.
+For an authorized serial application test, probe \code{base64} and \code{sha256sum}, then assemble the numbered chunks in a fresh temporary directory. Check the byte count and SHA-256 before running the ELF and record its output and exit status. The deployed loader and \code{libc.so.6} passed APP-001A host verification. If a present ELF reports a missing file, inspect the interpreter and libraries. For an illegal instruction, inspect the reported PC and CPU ISA. See \path{docs/app-001a-userspace.md} for the host checks and \hyperref[sec:app001b-evidence]{Appendix D} for the executed test. The first boot showed no on-target C compiler. The earlier bare-metal exercise used JTAG.
 
-\ManualFigure[htbp]{application}{Proposed Linux application workflow after the serial-shell milestone. Execution of a Linux-target test application is pending.}{fig:linux-app}[Proposed Linux application workflow]
+\ManualFigure[htbp]{application}{Linux application workflow after the serial-shell milestone. APP-001B demonstrated native execution after UART transfer.}{fig:linux-app}[Linux application workflow]
 
 \section{Preparing Boot Media}
 \label{sec:9.8}
@@ -279,12 +281,12 @@ CPU RESET (BTN1) restarts the processor while retaining the loaded FPGA design. 
 \begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{0.12\linewidth} >{\RaggedRight\arraybackslash}p{0.53\linewidth} >{\RaggedRight\arraybackslash}p{0.27\linewidth}@{}}
 \caption{BOOT-001 acceptance milestones}\label{tab:milestones}\\
 \toprule
-\textbf{Stage} & \textbf{Required evidence} & \textbf{11 December checkpoint} \\
+\textbf{Stage} & \textbf{Required evidence} & \textbf{Current checkpoint} \\
 \midrule
 \endfirsthead
 \caption[]{BOOT-001 acceptance milestones (continued)}\\
 \toprule
-\textbf{Stage} & \textbf{Required evidence} & \textbf{11 December checkpoint} \\
+\textbf{Stage} & \textbf{Required evidence} & \textbf{Current checkpoint} \\
 \midrule
 \endhead
 \midrule
@@ -297,13 +299,14 @@ M2 & Capture the OpenSBI banner during autonomous SD boot or an appropriately co
 M3 & Confirm U-Boot supervisor-mode handoff, interactive prompt and boot-image loading. & Autoboot, FIT checks and kernel handoff captured; interactive prompt untested. \\
 M4 & Capture early console output and successful Linux initialization. & Early kernel initialization and the serial console captured. \\
 M5 & Reach a functional shell. Record uname, /proc/cpuinfo and /proc/meminfo. & Interactive root shell and basic commands captured; full survey pending. \\
-M6 & Repeat boot from the verified SD layout after reset without GDB loading or changing the PC. & Repeat run pending. \\
+M6 & Repeat boot from the SD layout after CPU RESET without a GDB load. & One repeat operator-confirmed. Formal repeat and cold-boot tests deferred. \\
 M7 & Validate Linux accelerator access after stabilizing the baseline. & Deferred. \\
+M8 & Verify Linux IPC, worker progress, timeouts and shutdown using DEMO-001. & Host validation passed. Board run pending. \\
 \end{longtable}
 
 \RunIn{Fault isolation} If JTAG-assisted boot succeeds but autonomous boot fails, prioritise reset, Boot ROM, SD/SPI communication, partition layout, firmware placement and handoff. Compare the bytes and entry state produced by both loading methods.
 
-\RunIn{Evidence and limitations} Table~\ref{tab:milestones} separates the 11 December observations from open criteria. The operator reported direct Vivado programming followed by automatic SD boot without CPU RESET. The transcript records ROM through the root shell. CPU RESET and power-cycle repeatability are separate checks. See \hyperref[sec:D]{Appendix D}.
+\RunIn{Evidence and limitations} Table~\ref{tab:milestones} separates the 11 December observations from open criteria. The operator reported direct Vivado programming followed by automatic SD boot. The transcript records ROM through the root shell. A later CPU RESET repeat was operator-confirmed. Formal repeat and cold-boot tests are deferred. See \hyperref[sec:D]{Appendix D}.
 
 \RunIn{Serial acceptance record} Capture the expected serial output, kernel version, CPU architecture, available memory, root filesystem and basic device functionality.
 

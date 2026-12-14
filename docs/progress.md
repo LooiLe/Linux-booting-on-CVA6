@@ -1,28 +1,43 @@
 # Linux bring-up progress
 
-Last updated 2026-12-11.
+Last updated 2026-12-14.
 
 ## Current engineering status
 
 **APP-001B passed on 2026-12-11.** The SHA3 v3 board ran the verified RV64 Linux `hello` application from `/tmp`, printed `Hello from CVA6 Linux!` and returned exit status zero. [Application validation](app-001b-validation.md)
 
-The project owner approved **BOOT-001 — SHA3 v3 hardware compatibility boot using the upstream CVA6 SDK**. The operator reports directly loading the verified SHA3 v3 artifact with Vivado on 2026-12-09 and subsequently powering off the board. A pristine upstream hardware baseline and the QUASAR ML-DSA integration remain separate milestones. [Engineering decision](engineering-decisions.md#2026-12-10--sha3-v3-approved-for-the-first-sdk-compatibility-run)
+The active experimental baseline is **BOOT-001 — SHA3 v3 hardware compatibility boot using the upstream CVA6 SDK**. A pristine upstream hardware baseline and the QUASAR ML-DSA integration remain separate milestones. [Engineering decision](engineering-decisions.md#2026-12-10--sha3-v3-approved-for-the-first-sdk-compatibility-run)
 
 | Area | Status and evidence |
 | --- | --- |
 | Reference software | Complete offline. The pinned RV64 SDK built generic OpenSBI, U-Boot, Linux and a final SD image. Firmware, FIT and GPT contents were verified. See the [SDK build report](sdk-build-report.md). |
 | Work-computer deployment | BOOT-001A.2 retrieved approved commit `40f04fe1573745d1a76b3587393e9cce9100ce7f`. The ZIP, all 40 manifest hashes and all 41 extracted files passed. See the [transfer record](boot-001a-git-transfer.md#2026-12-10--boot-001a2-work-computer-verification). |
 | Hardware compatibility | BOOT-001B.0 verified ROM bytes against two saved netlists. BOOT-001B.2 demonstrated the early boot chain on the operator-confirmed SHA3 v3 load. The pristine upstream hardware milestone stays open. [Hardware audit](hardware-audit.md#2026-12-10--boot-001b0-recovered-build-and-offline-preflight) · [Physical evidence](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) |
-| Board boot | **First Linux-to-shell checkpoint passed.** Linux 7.1.10 reached an interactive Buildroot root shell on 2026-12-11. Repeatability and the full SD write/readback record remain open. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) |
+| Board boot | **First Linux-to-shell checkpoint passed.** Linux 7.1.10 reached an interactive Buildroot root shell on 2026-12-11. The operator confirmed one CPU RESET repeat boot. Further reset and cold-boot tests are deferred. The full SD write/readback record remains open. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) |
+| Linux functionality demo | DEMO-001B implements the two-pipe, two-worker design. Host tests and offline RV64 checks passed. The UART package is prepared locally. Transfer approval and the board run are pending. [Host validation](demo-001b-host-validation.md) |
 | Learning | Weeks 1–3 and Week 4 Lessons 1–2 are complete. Week 4 Lesson 3 is in progress. See [learning progress](learning-progress.md). |
 
 ## Blockers and next engineering action
 
-Reconcile the SD writer, verification and GPT metadata difference before asserting byte-for-byte card provenance. Obtain separate authorization for a controlled repeat with a fresh UART log and a read-only userspace survey. Confirm the loaded design and power state before choosing CPU RESET. Preserve the existing UART log and the curated hardware evidence on the work computer. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell)
+Review and approve the proposed DEMO-001B transfer inventory. DEMO-001C is the separately authorized work-computer UART transfer, execution and timing capture. The Linux demo precedes the QUASAR presentation, followed by secure Linux boot. Cryptographic benchmarking and accelerator integration are deferred. The secure boot algorithm and architecture await supervisor confirmation. [Host validation](demo-001b-host-validation.md) · [Engineering decisions](engineering-decisions.md)
+
+Reconcile the SD writer, verification and GPT metadata difference before asserting byte-for-byte card provenance. Retain APP-001B logs and raw hardware evidence on the work computer. Further board testing requires separate authorization. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) · [Application validation](app-001b-validation.md)
 
 ## Dated history
 
 The following entries retain what was known and planned at the time.
+
+### DEMO-001B synchronization review
+
+Verified live private `main`, reproduced the demo ELF from the proposed source, and independently recovered it from the UART chunks with and without Linux build tools. The combined source and documentation inventory was prepared for approval. [DEMO-001B record](demo-001b-host-validation.md)
+
+### 2026-12-14 — DEMO-001B implementation and host validation
+
+Implemented the launcher, two-pipe protocol, two-worker service and interactive and scripted modes. Passed native Linux tests and verified the stripped RV64 ELF, versioned dependencies and byte-exact UART reconstruction. Board validation remains pending. [DEMO-001B record](demo-001b-host-validation.md)
+
+### 2026-12-12 — DEMO-001A capability audit and design
+
+Matched the generated Linux configuration and kernel image to the deployment copies and verified SDK linkage for the candidate Linux APIs. Recorded a two-pipe design and acceptance tests for worker progress, timed waits, deadlines and shutdown. The API probe was cross-linked and inspected offline. Implementation and target validation are pending. [DEMO-001A record](demo-001-design.md)
 
 ## 2026-12-11 — BOOT-001B.2 first physical Linux-to-shell
 

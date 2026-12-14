@@ -52,6 +52,8 @@ If the kernel starts but fails to reach userspace, inspect the selected FIT ramd
 
 If PID 1 starts without a usable console, inspect getty, init scripts, device nodes and startup logs. The revised BOOT-001 image retains an empty root password; keep Ethernet disconnected. Verify continued operation through the serial acceptance commands in \hyperref[sec:9.7.2]{§9.7.2}.
 
+\RunIn{Linux functionality test} Run \code{demo001 --demo} after transfer verification. Check distinct client and service PIDs and two worker TIDs. Record completed batches, per-worker CPU time and per-thread context-switch counters from the common sampling window. The five finite \code{poll} waits report the actual elapsed times on an empty pipe with its writer open. The application deadline is a separate job result. On CVA6, verify one online CPU and report an inconclusive scheduling sample if the runtime evidence is insufficient. See \path{linux/apps/demo001/README.md}.
+
 \section{Boot Logs and Evidence}
 \label{sec:12.6}
 

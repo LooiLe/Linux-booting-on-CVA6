@@ -2,6 +2,14 @@
 
 This record explains why the project chose its current direction. See [engineering progress](progress.md) for current actions and the [boot validation record](boot-validation.md) for results.
 
+## 2026-12-12 — Linux functionality demonstration and project order
+
+The supervisor requested a Linux IPC and threading demonstration for the QUASAR presentation. Propose two anonymous pipes for framed request and response traffic between a client and a service with two POSIX worker threads. The deployment configuration disables both POSIX message queues and System V IPC. Pipes and finite poll waits are available in the inspected kernel and SDK. Review the design before implementation and revisit the IPC choice if the approved deployment configuration or requirements change. [DEMO-001A evidence and acceptance matrix](demo-001-design.md)
+
+The agreed order is Linux functionality demo, QUASAR team presentation, secure Linux boot, then deferred cryptographic benchmarking and accelerator integration. ML-DSA secure boot is anticipated. The supervisor still needs to confirm its scope and algorithm before an architecture is selected.
+
+## Prior decisions
+
 | Decision | Reason and evidence | Revisit when |
 | --- | --- | --- |
 | Boot the upstream OpenHW CVA6 Genesys II baseline first, then evaluate ML-DSA integration separately. | The project owner confirmed upstream CVA6 is active. A baseline boot will make later accelerator-specific changes easier to isolate. The [upstream audit](upstream-cva6-audit.md) and [fork audit](rtl-audit.md) record both source lines of investigation. | Baseline Linux boot is demonstrated, or the project owner changes the target. |

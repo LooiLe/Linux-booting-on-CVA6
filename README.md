@@ -4,7 +4,9 @@ This QUASAR project at TUMCREATE is bringing up Linux on a Digilent Genesys II F
 
 ## Current status
 
-On 2026-12-11, the recovered SHA3 v3 build booted the upstream CVA6 SDK deployment to an interactive Buildroot root shell on Linux 7.1.10. A repeat run and the SD write/readback record remain open. [Boot validation](docs/boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) · [Shared project context](docs/project-context.md)
+On 2026-12-11, SHA3 v3 booted the upstream CVA6 SDK deployment to a Buildroot root shell on Linux 7.1.10 and ran the APP-001B native Linux executable. The operator confirmed one CPU RESET repeat. Formal repeat and cold-boot tests are deferred, and full SD readback remains open. [Boot validation](docs/boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) · [Application validation](docs/app-001b-validation.md)
+
+The next milestone is the Linux IPC and threading demo for the QUASAR team presentation. Secure Linux boot follows the presentation. Cryptographic benchmarking and accelerator integration are deferred. [Demo design](docs/demo-001-design.md) · [Shared project context](docs/project-context.md)
 
 ## Live documentation
 

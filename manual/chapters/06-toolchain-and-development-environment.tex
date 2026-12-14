@@ -13,6 +13,8 @@ Use the work computer for FPGA programming, UART capture and approved storage pr
 
 Use the SDK-generated Linux-target GCC toolchain for kernel and userspace builds. The verified reference build uses GCC 14.4.0; record the actual compiler executable, target triple, ISA, ABI and sysroot. Reserve the bare-metal unknown-elf compiler for standalone firmware/benchmarks; do not reuse its startup/linker configuration for Linux applications. LLVM/Clang is an alternative only after the chosen SDK configuration is validated. See \hyperref[sec:9.2]{§§9.2} and 9.7.3.
 
+\RunIn{APP-001A} The SDK exposes \code{riscv64-buildroot-linux-gnu-gcc} under \path{build64_genesys2/host/bin}. The GCC 14.4.0 Buildroot wrapper reports the matching Linux target triple, the \code{lp64d} ABI and the SDK sysroot. APP-001A uses \code{-march=rv64gc -mabi=lp64d -Os -s}. Linked startup objects retain the wider SDK ISA attributes. The full compiler path and command are in \path{docs/app-001a-userspace.md}.
+
 \section{FPGA Development Tools}
 \label{sec:6.3}
 

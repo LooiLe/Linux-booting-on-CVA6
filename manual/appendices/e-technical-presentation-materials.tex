@@ -1,12 +1,12 @@
 \chapter{Technical Presentation Materials}
 \label{sec:E}
 
-\RunIn{Demonstration plan} First root shell observed; repeatability pending.
+\RunIn{Demonstration plan} First root shell and APP-001B execution passed. One CPU RESET repeat was operator-confirmed. DEMO-001B passed host validation. Rehearse the scripted run and review actual target timings after authorized board execution.
 
 \begin{enumerate}
 \item Identify the FPGA configuration and approved deployment artifacts.
 \item Walk through the autonomous boot stages using \hyperref[sec:A]{Appendix A}.
-\item Capture UART through userspace and demonstrate basic Linux commands.
+\item Capture UART through userspace. Show client and service IDs, worker progress, timed pipe waits and a job deadline in \code{demo001 --demo}.
 \item Separate static verification from measured results. Explain any unresolved failure using \hyperref[sec:12]{Chapter 12}.
 \end{enumerate}
 
