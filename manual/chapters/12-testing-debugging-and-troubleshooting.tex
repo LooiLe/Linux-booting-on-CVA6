@@ -57,6 +57,8 @@ If PID 1 starts without a usable console, inspect getty, init scripts, device no
 \section{Boot Logs and Evidence}
 \label{sec:12.6}
 
+DEMO-001C preserved separate transfer, scripted run, and interactive-mode captures. Compare actual poll durations and both worker counter deltas with the host baseline. See \hyperref[sec:demo001c-evidence]{Appendix D}.
+
 Capture the complete timestamped UART log before FPGA programming through the last verified stage. Record bitstream/SD image hashes, configuration source, UART settings, command history and observed errors. Preserve firmware startup, U-Boot storage/FIT output, Linux initialization and userspace acceptance results.
 
 Record experiment identifier, last verified stage, first discrepancy, hypothesis, controlled change and retest result. Retain original logs and protect restricted workplace evidence; link to the detailed GitHub record rather than copying raw logs into the manual. See docs/boot-validation.md and \hyperref[sec:D]{Appendix D}.

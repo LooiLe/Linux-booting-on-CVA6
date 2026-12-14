@@ -26,10 +26,12 @@ Direct firmware-to-Linux boot, alternate OpenSBI firmware types, persistent root
 \section{Future Improvements}
 \label{sec:13.5}
 
-The Linux functionality demo passed host validation and awaits an authorized CVA6 run before the QUASAR team presentation. Calibrate the sampling window if the target records too few complete batches or unavailable counters. Secure Linux boot follows the presentation and requires an authenticated chain of trust. ML-DSA is anticipated and awaits supervisor confirmation. Cryptographic benchmarking and accelerator integration are deferred.
+The Linux functionality demo passed host validation and the subsequent physical CVA6 run before the QUASAR team presentation. Calibrate the sampling window if the target records too few complete batches or unavailable counters. Secure Linux boot follows the presentation and requires an authenticated chain of trust. ML-DSA is anticipated and awaits supervisor confirmation. Cryptographic benchmarking and accelerator integration are deferred.
 
 \section{Release Readiness Checklist}
 \label{sec:13.6}
 
 Release acceptance requires documented artifact identity, autonomous boot to a serial shell, repeatability, preserved evidence and a recovery procedure. BOOT-001 reached a root shell. Card provenance, independent configuration identity and formal repeat testing remain open.
 \par
+
+The DEMO-001C scheduler observations cover a single physical CVA6 run on one online CPU. The sampled timeout durations and context-switch deltas do not establish a hard real-time bound. See \hyperref[sec:demo001c-evidence]{Appendix D}.

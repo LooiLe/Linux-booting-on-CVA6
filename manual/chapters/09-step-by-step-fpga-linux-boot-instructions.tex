@@ -223,7 +223,7 @@ Deployment safety: the revised BOOT-001 package removes four pre-generated SSH h
 
 On 11 December 2026, APP-001B verified the 6,248-byte RV64 Linux PIE after a paced UART transfer to the SHA3 v3 system. The operator ran the application from the volatile \texttt{/tmp} filesystem and recorded \texttt{Hello from CVA6 Linux!} followed by exit status zero. See \hyperref[sec:app001b-evidence]{Appendix D}.
 
-DEMO-001B implements a client process, forked service and two POSIX worker threads. After authorized UART delivery and checksum verification, run \code{./demo001 --demo} from the target scratch directory. Record the transcript, exit status and child reap result. Run \code{./demo001} for interactive job submission, status, collection and cancellation. The implementation passed host tests. Target execution is pending. See \path{linux/apps/demo001/README.md} for the operating procedure.
+DEMO-001B implements a client process, forked service and two POSIX worker threads. After authorized UART delivery and checksum verification, run \code{./demo001 --demo} from the target scratch directory. Record the transcript, exit status and child reap result. Run \code{./demo001} for interactive job submission, status, collection and cancellation. DEMO-001C passed on the physical SHA3 v3 board after target SHA-256 verification. See \hyperref[sec:demo001c-evidence]{Appendix D}. See \path{linux/apps/demo001/README.md} for the operating procedure.
 
 After the baseline serial shell is validated, use the SDK-generated Linux-target compiler in build64\_genesys2/host/bin. Confirm the exact executable with the host directory listing and query its target triple, ISA, ABI and sysroot. Do not reuse the bare-metal linker script, startup assembly or unknown-elf compiler. Build a minimal C program that returns normally from main before porting the cryptographic benchmark. Use file and readelf -h -l -A -d on the resulting ELF to inspect RV64 architecture, ISA attributes, ABI, program interpreter and shared-library dependencies. Compare these with the approved root filesystem and verified hardware; static linking does not eliminate ISA requirements. \cite{ref31}
 
@@ -301,7 +301,7 @@ M4 & Capture early console output and successful Linux initialization. & Early k
 M5 & Reach a functional shell. Record uname, /proc/cpuinfo and /proc/meminfo. & Interactive root shell and basic commands captured; full survey pending. \\
 M6 & Repeat boot from the SD layout after CPU RESET without a GDB load. & One repeat operator-confirmed. Formal repeat and cold-boot tests deferred. \\
 M7 & Validate Linux accelerator access after stabilizing the baseline. & Deferred. \\
-M8 & Verify Linux IPC, worker progress, timeouts and shutdown using DEMO-001. & Host validation passed. Board run pending. \\
+M8 & Verify Linux IPC, worker progress, timeouts and shutdown using DEMO-001. & Physical run passed. See \hyperref[sec:demo001c-evidence]{Appendix D}. \\
 \end{longtable}
 
 \RunIn{Fault isolation} If JTAG-assisted boot succeeds but autonomous boot fails, prioritise reset, Boot ROM, SD/SPI communication, partition layout, firmware placement and handoff. Compare the bytes and entry state produced by both loading methods.

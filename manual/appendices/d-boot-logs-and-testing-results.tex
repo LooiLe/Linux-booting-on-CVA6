@@ -132,4 +132,22 @@ two workers, explicit cancellation, deadline expiry and child reaping.
 The timed pipe waits returned zero for all five requested durations.
 The stripped RV64 LP64D executable and its numbered UART chunks were
 verified on the host. See \path{docs/demo-001b-host-validation.md} for
-measurements and checksums. CVA6 scheduling and execution await DEMO-001C.
+measurements and checksums. Physical results are reported in the next section.
+
+\section{DEMO-001C physical functionality validation}
+\label{sec:demo001c-evidence}
+
+On 14 December 2026, all 65 UART chunks reconstructed the approved 18,608-byte
+Linux executable on the SHA3 v3 target and passed SHA-256 verification.
+The client and service PIDs were 159 and 160. Workers 161 and 162 each
+completed five batches in the shared 400 ms interval on one online CPU.
+Their CPU times were 134,955,280 and 133,198,120 ns, with involuntary
+context-switch deltas of 22 and 19 and voluntary deltas of zero. These aggregate observations support interleaved progress on one CPU. They do not establish a chronological scheduling trace or fixed time slices.
+
+Requests of 5, 10, 25, 100 and 500 ms returned zero from \texttt{poll},
+with measured times of 7,054, 18,333, 28,348, 108,956 and 509,979 microseconds. Each value is one observation. Worst-case latency was not measured.
+Prime counts, cooperative deadline expiry, cancellation and subsequent work
+all passed. The separate interactive-mode test exercised submission, status,
+cancellation and collection. Both runs reaped the service and returned exit
+status zero. The raw UART captures stay on the work computer.
+See \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/demo-001c-validation.md}.
