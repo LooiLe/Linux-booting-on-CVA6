@@ -1,5 +1,5 @@
 #define _GNU_SOURCE
-#include "ipc.h"
+#include "client.h"
 #include "prime.h"
 #include "service.h"
 
@@ -17,17 +17,15 @@
 #include <time.h>
 #include <unistd.h>
 
-struct connection { int requests; int replies; pid_t child; };
-
-static const char *state_name(uint64_t state)
+const char *state_name(uint64_t state)
 {
     static const char *const names[] = { "unknown", "queued", "running",
                                          "done", "expired", "cancelled" };
     return state < sizeof(names) / sizeof(*names) ? names[state] : names[0];
 }
 
-static int call(struct connection *c, uint64_t command, uint64_t a, uint64_t b,
-                struct frame *reply)
+int call(struct connection *c, uint64_t command, uint64_t a, uint64_t b,
+         struct frame *reply)
 {
     const struct frame request = { .value = {command, a, b} };
     if (send_frame(c->requests, &request, 2000) != 1 ||
@@ -38,14 +36,14 @@ static int call(struct connection *c, uint64_t command, uint64_t a, uint64_t b,
     return (int)reply->value[RESULT];
 }
 
-static void pause_ms(long ms)
+void pause_ms(long ms)
 {
     struct timespec remaining = { .tv_sec = ms / 1000, .tv_nsec = (ms % 1000) * 1000000 };
     while (nanosleep(&remaining, &remaining) < 0 && errno == EINTR)
         continue;
 }
 
-static int await_job(struct connection *c, uint64_t id, unsigned ms, struct frame *r)
+int await_job(struct connection *c, uint64_t id, unsigned ms, struct frame *r)
 {
     uint64_t end = now_ns() + (uint64_t)ms * 1000000;
     do {
@@ -68,12 +66,16 @@ static void print_counter(const char *label, uint64_t before, uint64_t after)
         printf(" %s=%" PRIu64 "->%" PRIu64 "(+%" PRIu64 ")", label, before, after, after - before);
 }
 
-static void print_job(const struct frame *r)
+void print_job(const struct frame *r)
 {
     const uint64_t *v = r->value;
-    printf("job=%" PRIu64 " state=%s count=%" PRIu64 " batches=%" PRIu64
-           " tid=%" PRIu64 " cpu_ns=%" PRIu64 " wall_ns=%" PRIu64,
-           v[ID], state_name(v[STATE]), v[COUNT], v[BATCHES], v[TID], v[CPU_NS], v[WALL_NS]);
+    printf("job=%" PRIu64 " state=%s count=%" PRIu64 " batches=%" PRIu64 " tid=%" PRIu64,
+           v[ID], state_name(v[STATE]), v[COUNT], v[BATCHES], v[TID]);
+    if (v[CPU_NS] == NO_COUNTER)
+        printf(" cpu_ns=unavailable");
+    else
+        printf(" cpu_ns=%" PRIu64, v[CPU_NS]);
+    printf(" wall_ns=%" PRIu64, v[WALL_NS]);
     if (v[STATE] >= DONE) {
         print_counter("vol", v[VOL_BEFORE], v[VOL_AFTER]);
         print_counter("invol", v[INV_BEFORE], v[INV_AFTER]);
@@ -81,13 +83,15 @@ static void print_job(const struct frame *r)
     putchar('\n');
 }
 
-static int kernel_timeouts(void)
+int kernel_timeouts(bool table)
 {
     const int requested[] = {5, 10, 25, 100, 500};
     int fd[2];
     if (pipe_pair(fd) < 0)
         return -1;
     int failed = 0;
+    if (table)
+        puts("Requested ms | Elapsed us | Overshoot us | poll rc | revents | EINTR");
     for (size_t i = 0; i < sizeof(requested) / sizeof(*requested); ++i) {
         struct pollfd p = { .fd = fd[0], .events = POLLIN };
         uint64_t start = now_ns();
@@ -101,9 +105,15 @@ static int kernel_timeouts(void)
             remaining = now >= end ? 0 : (int)((end - now + 999999) / 1000000);
         }
         uint64_t elapsed = now_ns() - start;
-        printf("kernel_wait requested_ms=%d elapsed_us=%" PRIu64
-               " poll_rc=%d revents=%d eintr=%u\n",
-               requested[i], elapsed / 1000, rc, p.revents, interruptions);
+        if (table)
+            printf("%12d | %10" PRIu64 " | %12" PRId64 " | %7d | %7d | %u\n",
+                   requested[i], elapsed / 1000,
+                   (int64_t)(elapsed / 1000) - requested[i] * INT64_C(1000),
+                   rc, p.revents, interruptions);
+        else
+            printf("kernel_wait requested_ms=%d elapsed_us=%" PRIu64
+                   " poll_rc=%d revents=%d eintr=%u\n",
+                   requested[i], elapsed / 1000, rc, p.revents, interruptions);
         if (rc != 0 || p.revents || elapsed < (uint64_t)requested[i] * 1000000)
             failed = 1;
     }
@@ -160,7 +170,7 @@ static int check_job(struct connection *c, unsigned limit, unsigned ms,
 static int demo(struct connection *c)
 {
     struct frame r;
-    if (kernel_timeouts() || check_job(c, 100, 3000, DONE, 25) ||
+    if (kernel_timeouts(false) || check_job(c, 100, 3000, DONE, 25) ||
         check_job(c, PRIME_LIMIT, 1, EXPIRED, 0))
         return -1;
     if (call(c, SUBMIT, PRIME_LIMIT, 3000, &r))
@@ -227,7 +237,7 @@ static int interactive(struct connection *c)
                     puts("sample unsuccessful");
                 continue;
             } else if (!strcmp(name, "timeouts")) {
-                if (kernel_timeouts())
+                if (kernel_timeouts(false))
                     puts("timeout check failed");
                 continue;
             }
@@ -271,11 +281,38 @@ static int reap(pid_t child)
     return -1;
 }
 
+static bool presentation_args(int argc, char **argv, struct presentation *options)
+{
+    *options = (struct presentation){ .duration = 65, .sample = 20 };
+    for (int i = 2; i < argc; ++i) {
+        if (!strcmp(argv[i], "--step")) {
+            options->step = true;
+            continue;
+        }
+        bool duration = !strcmp(argv[i], "--duration");
+        bool sample = !strcmp(argv[i], "--sample");
+        uint64_t value;
+        if ((!duration && !sample) || i + 1 == argc || !number(argv[++i], &value))
+            return false;
+        if (duration && value >= 8 && value <= 90)
+            options->duration = (unsigned)value;
+        else if (sample && value >= MIN_LIVE_SECONDS && value <= MAX_LIVE_SECONDS)
+            options->sample = (unsigned)value;
+        else
+            return false;
+    }
+    return options->duration >= options->sample + 4;
+}
+
 int main(int argc, char **argv)
 {
     bool automated = argc == 2 && !strcmp(argv[1], "--demo");
-    if (argc != 1 && !automated) {
-        fprintf(stderr, "usage: %s [--demo]\n", argv[0]);
+    bool present = argc >= 2 && !strcmp(argv[1], "--present");
+    struct presentation options;
+    if (argc != 1 && !automated && (!present || !presentation_args(argc, argv, &options))) {
+        fprintf(stderr, "usage: %s [--demo | --present [--duration 8..90] "
+                        "[--sample %d..%d] [--step]]\n", argv[0],
+                        MIN_LIVE_SECONDS, MAX_LIVE_SECONDS);
         return 2;
     }
     setvbuf(stdout, NULL, _IOLBF, 0);
@@ -316,7 +353,10 @@ int main(int argc, char **argv)
                " online_cpus=%ld policy=%d\n", (long)getpid(), (long)child,
                info.value[STATE], info.value[COUNT], sysconf(_SC_NPROCESSORS_ONLN),
                sched_getscheduler(0));
-        rc = automated ? demo(&c) : interactive(&c);
+        if (present)
+            rc = run_presentation(&c, &info, &options);
+        else
+            rc = automated ? demo(&c) : interactive(&c);
     } else {
         rc = -1;
     }

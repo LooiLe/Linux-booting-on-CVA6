@@ -6,9 +6,9 @@
 \begin{enumerate}
 \item Identify the FPGA configuration and approved deployment artifacts.
 \item Walk through the autonomous boot stages using \hyperref[sec:A]{Appendix A}.
-\item Confirm the existing shell and executable SHA-256. Start a fresh UART capture and run \code{./demo001 --demo}. Record \code{echo \$?} immediately. Show client and service IDs, both worker rows, the observed pipe waits and the separate job deadline.
+\item After separate DEMO-001P target validation, confirm the existing shell and presentation executable SHA-256. Start a fresh UART capture and run \code{./demo001 --present}. Show client and service IDs, both live worker rows, the observed pipe waits and the separate job deadline. Record \code{echo \$?} immediately after exit.
 \item Separate static verification from measured results. Explain any unresolved failure using \hyperref[sec:12]{Chapter 12}.
 \end{enumerate}
 
-Use \hyperref[sec:C]{Appendix C} for configuration and \hyperref[sec:D]{Appendix D} for the existing operator-supplied observations. Keep a verified excerpt of the prior run for the presentation if a live sample is unavailable. Preserve the original UART captures locally.
+Use \hyperref[sec:C]{Appendix C} for configuration and \hyperref[sec:D]{Appendix D} for the existing operator-supplied observations. Keep the original DEMO-001C executable and its \code{--demo} run as the validated fallback. Preserve a verified excerpt and retain the raw UART captures locally.
 \par

@@ -16,7 +16,10 @@ struct job {
     unsigned limit;
     uint64_t deadline;
     atomic_bool cancelled;
+    _Atomic uint64_t live_batches;
+    _Atomic uint64_t live_cpu;
     bool sample;
+    bool live;
 };
 
 struct service;
@@ -36,6 +39,7 @@ struct service {
     unsigned sample_ready;
     uint64_t window_start;
     uint64_t window_end;
+    uint64_t sample_ns;
     bool stopping;
 };
 
@@ -63,7 +67,7 @@ static void sample_window(struct service *s, struct frame *report)
 {
     if (++s->sample_ready == 2) {
         s->window_start = now_ns();
-        s->window_end = s->window_start + 400000000;
+        s->window_end = s->window_start + s->sample_ns;
         pthread_cond_broadcast(&s->changed);
     }
     while (s->sample_ready < 2 && !s->stopping)
@@ -97,6 +101,15 @@ static void compute(struct worker *worker, struct job *job, struct frame *report
         if (!job->sample || now_ns() <= deadline) {
             v[COUNT] += count;
             ++v[BATCHES];
+            if (job->live) {
+                if (v[BATCHES] % 8 == 1) {
+                    uint64_t current_cpu = thread_ns();
+                    atomic_store_explicit(&job->live_cpu,
+                                          cpu && current_cpu >= cpu ? current_cpu - cpu : NO_COUNTER,
+                                          memory_order_relaxed);
+                }
+                atomic_store_explicit(&job->live_batches, v[BATCHES], memory_order_release);
+            }
         }
         if (last == job->limit) {
             if (!job->sample) {
@@ -111,7 +124,8 @@ static void compute(struct worker *worker, struct job *job, struct frame *report
     }
     v[END_NS] = now_ns();
     v[WALL_NS] = v[END_NS] - v[START_NS];
-    v[CPU_NS] = thread_ns() - cpu;
+    uint64_t final_cpu = thread_ns();
+    v[CPU_NS] = job->live && (!cpu || final_cpu < cpu) ? NO_COUNTER : final_cpu - cpu;
     counters(worker->tid, &v[VOL_AFTER], &v[INV_AFTER]);
 }
 
@@ -157,7 +171,7 @@ static void *worker_main(void *arg)
     return NULL;
 }
 
-static uint64_t queue_job(struct service *s, unsigned limit, unsigned ms, bool sample)
+static uint64_t queue_job(struct service *s, unsigned limit, unsigned ms, bool sample, bool live)
 {
     for (unsigned i = 0; i < JOB_CAPACITY; ++i) {
         struct job *job = &s->jobs[i];
@@ -171,7 +185,10 @@ static uint64_t queue_job(struct service *s, unsigned limit, unsigned ms, bool s
         job->limit = limit;
         job->deadline = now_ns() + (uint64_t)ms * 1000000;
         job->sample = sample;
+        job->live = live;
         atomic_store_explicit(&job->cancelled, false, memory_order_relaxed);
+        atomic_store_explicit(&job->live_batches, 0, memory_order_relaxed);
+        atomic_store_explicit(&job->live_cpu, NO_COUNTER, memory_order_relaxed);
         pthread_cond_broadcast(&s->changed);
         return s->next_id;
     }
@@ -227,7 +244,7 @@ static struct frame dispatch(struct service *s, const struct frame *req)
     case SUBMIT:
         if (v[1] < 2 || v[1] > PRIME_LIMIT || !v[2] || v[2] > MAX_DEADLINE_MS)
             r[RESULT] = INVALID;
-        else if (!(r[ID] = queue_job(s, (unsigned)v[1], (unsigned)v[2], false)))
+        else if (!(r[ID] = queue_job(s, (unsigned)v[1], (unsigned)v[2], false, false)))
             r[RESULT] = FULL;
         break;
     case STATUS:
@@ -244,11 +261,23 @@ static struct frame dispatch(struct service *s, const struct frame *req)
                 atomic_store_explicit(&job->cancelled, true, memory_order_relaxed);
         }
         reply = job->report;
+        if (job->live && r[STATE] <= RUNNING) {
+            r[BATCHES] = atomic_load_explicit(&job->live_batches, memory_order_acquire);
+            r[CPU_NS] = atomic_load_explicit(&job->live_cpu, memory_order_relaxed);
+            r[WINDOW_START] = s->window_start;
+            r[WINDOW_END] = s->window_end;
+        }
         if (v[0] == STATUS && v[2] && r[STATE] >= DONE)
             job->report.value[ID] = 0;
         break;
     }
     case SAMPLE:
+    case LIVE_SAMPLE: {
+        bool live = v[0] == LIVE_SAMPLE;
+        if (live && (v[1] < MIN_LIVE_SECONDS || v[1] > MAX_LIVE_SECONDS || v[2])) {
+            r[RESULT] = INVALID;
+            break;
+        }
         for (unsigned i = 0; i < JOB_CAPACITY; ++i)
             if (s->jobs[i].report.value[ID]) {
                 r[RESULT] = BUSY;
@@ -256,9 +285,11 @@ static struct frame dispatch(struct service *s, const struct frame *req)
             }
         s->sample_ready = 0;
         s->window_start = s->window_end = 0;
-        r[ID] = queue_job(s, PRIME_LIMIT, 0, true);
-        r[STATE] = queue_job(s, PRIME_LIMIT, 0, true);
+        s->sample_ns = live ? v[1] * 1000000000 : 400000000;
+        r[ID] = queue_job(s, PRIME_LIMIT, 0, true, live);
+        r[STATE] = queue_job(s, PRIME_LIMIT, 0, true, live);
         break;
+    }
     case QUIT:
         break;
     default:
@@ -273,8 +304,11 @@ int run_service(int requests, int replies)
     struct service s = {
         .mutex = PTHREAD_MUTEX_INITIALIZER, .changed = PTHREAD_COND_INITIALIZER
     };
-    for (unsigned i = 0; i < JOB_CAPACITY; ++i)
+    for (unsigned i = 0; i < JOB_CAPACITY; ++i) {
         atomic_init(&s.jobs[i].cancelled, false);
+        atomic_init(&s.jobs[i].live_batches, 0);
+        atomic_init(&s.jobs[i].live_cpu, NO_COUNTER);
+    }
     unsigned started = 0;
     for (; started < 2; ++started) {
         s.workers[started].service = &s;

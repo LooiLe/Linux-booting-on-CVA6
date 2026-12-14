@@ -2,7 +2,7 @@
 #define DEMO_IPC_H
 #include <stdint.h>
 
-enum command { INFO = 1, SUBMIT, STATUS, CANCEL, SAMPLE, QUIT };
+enum command { INFO = 1, SUBMIT, STATUS, CANCEL, SAMPLE, QUIT, LIVE_SAMPLE };
 enum state { QUEUED = 1, RUNNING, DONE, EXPIRED, CANCELLED };
 enum result { OK, INVALID, FULL, MISSING, BUSY };
 enum field { RESULT, ID, STATE, COUNT, BATCHES, TID, CPU_NS, WALL_NS,

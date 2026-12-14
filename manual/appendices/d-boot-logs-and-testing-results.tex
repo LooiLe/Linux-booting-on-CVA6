@@ -157,3 +157,14 @@ cancellation and subsequent work passed. The interactive command path was
 tested through scripted stdin. Both runs reaped the service and returned exit
 status zero. The raw UART captures stay on the work computer.
 See \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/demo-001c-validation.md}.
+
+\section{DEMO-001P presentation-mode host validation}
+\label{sec:demo001p-host}
+
+Native WSL and single-CPU-affinity tests exercised the live presentation
+mode. The default 20-second worker sample adds periodic progress publication
+and client status requests. The original controlled 400 ms experiment remains
+separate. The presentation's pipe timing table reports the current run's
+observations. The separately checksummed RV64 ELF and UART package were
+verified offline. Physical execution of the enhanced artifact remains pending.
+See \path{docs/demo-001p-host-validation.md}.

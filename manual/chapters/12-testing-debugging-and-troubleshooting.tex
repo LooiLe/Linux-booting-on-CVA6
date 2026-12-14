@@ -4,7 +4,7 @@
 \section{Boot Validation Strategy}
 \label{sec:12.1}
 
-\RunIn{Prerequisites} Establish the exact bitstream, deployment image, UART settings and authorized experimental scope. Use milestones M0–M8 in \hyperref[sec:9.10]{§9.10} to classify the last verified stage.
+\RunIn{Prerequisites} Establish the exact bitstream, deployment image, UART settings and authorized experimental scope. Use milestones M0–M9 in \hyperref[sec:9.10]{§9.10} to classify the last verified stage.
 
 \RunIn{Procedure} Capture the full UART log before FPGA programming. A banner establishes stage entry, not completion. Record the first failing transition, preserve preceding context and separate observed facts from hypotheses. Change one variable per authorized retry.
 
@@ -58,6 +58,8 @@ If PID 1 starts without a usable console, inspect getty, init scripts, device no
 \label{sec:12.6}
 
 DEMO-001C preserved separate transfer, scripted-run and interactive-mode captures. Use the host values for comparison and the CVA6 values for the physical result. Keep the requested and observed poll times, the return flags, both worker counter pairs and the final status. See \hyperref[sec:demo001c-evidence]{Appendix D}.
+
+For DEMO-001P, retain the checksum, command options, individual IPC timings, live worker rows and final counters. The client retrieves two separate snapshots per refresh. The progress and counter data have sampling overhead and cannot reconstruct the kernel's scheduling transitions.
 
 Capture the complete timestamped UART log before FPGA programming through the last verified stage. Record bitstream/SD image hashes, configuration source, UART settings, command history and observed errors. Preserve firmware startup, U-Boot storage/FIT output, Linux initialization and userspace acceptance results.
 
