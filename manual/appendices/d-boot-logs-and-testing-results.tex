@@ -96,7 +96,9 @@ Initramfs and shell, 243, 268, 290--322 & Linux unpacked initramfs and ran \code
 
 \RunIn{Card provenance discrepancy} The booted card's GPT backup LBA and primary-header CRC were \code{0x745fff} and \code{0x2c4b42c0}; the verified source image records \code{0x113ff} and \code{0x642dc6f4}. The partition ranges, unique GUIDs and all three FIT component hashes match. The difference establishes that GPT header bytes differ. The writer's reported normal completion does not establish byte-for-byte verification or explain when the header changed.
 
-\RunIn{Open validation} Reconcile the writer and byte readback record, including which settings applied to the actual write. A settings screenshot and a reported write completion do not establish a verified readback. The operator confirmed one CPU RESET repeat boot. Further reset and cold-boot tests are deferred. Independent FPGA configuration identity, full ISA coverage, accelerator functionality and network access remain open. Runtime SSH host-key generation and sshd startup were logged; no SSH login was tested.
+\RunIn{Warm restart} The operator confirmed one boot after CPU RESET. The first-boot transcript above covers the original run only. The record contains no separate UART capture for the warm restart. Formal repeatability remains pending and cold-boot testing is deferred.
+
+\RunIn{Open validation} The GPT discrepancy and byte readback remain unresolved. A settings screenshot and reported write completion leave the actual write settings and full readback unverified. Independent FPGA configuration identity, full ISA coverage, accelerator functionality and network access remain open. Runtime SSH host-key generation and sshd startup were logged; no SSH login was tested.
 \par
 
 \section{APP-001A host-side userspace artifact verification}
@@ -107,12 +109,16 @@ Host checks passed for the 6,248-byte RV64 Linux PIE. The deployed loader and li
 \section{APP-001B native userspace application}
 \label{sec:app001b-evidence}
 
-The paced UART transfer verified all 22 chunks and the 6,248-byte application
-on the SHA3 v3 Genesys II running Buildroot Linux 7.1.10. The operator reported
-\texttt{Hello from CVA6 Linux!} and exit status zero. The transfer log records
-the target SHA-256 check. The execution result comes from the operator's
-terminal transcript. See the engineering record at
-\url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/app-001b-validation.md}.
+\RunIn{PASS on 11 December 2026} The paced UART transfer reconstructed the
+6,248-byte RV64 Linux PIE from 22 chunks in volatile \code{/tmp} on the
+SHA3 v3 Genesys II running Buildroot Linux 7.1.10. The host and target
+SHA-256 values matched. The operator's terminal output showed
+\texttt{Hello from CVA6 Linux!} and \code{0} from the immediate \code{echo \$?}.
+The retained transfer log covers reconstruction and checksum verification.
+The execution and exit status come from the operator's terminal output as
+recorded in the committed
+\href{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/dd8e3eccd16ea243957af2e63e9c3e1304306b8a/docs/app-001b-validation.md}{APP-001B validation record}.
+The pass applies to this executable and its dynamic runtime path.
 
 \section{DEMO-001A offline capability verification}
 \label{sec:demo001a-evidence}
@@ -169,7 +175,6 @@ observations. The separately checksummed RV64 ELF and UART package were
 verified offline. See \path{docs/demo-001p-host-validation.md} for the host
 results and the next section for the subsequent physical run.
 
-\clearpage
 \section{DEMO-001P.2 physical presentation validation}
 \label{sec:demo001p2}
 

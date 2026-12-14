@@ -11,7 +11,9 @@ The recovered SHA3 v3 design is a single-hart RV64/Sv39 FPGA implementation with
 
 \RunIn{Observed} The preserved 11 December UART transcript records ROM SD loading, OpenSBI, U-Boot FIT verification, Linux and an interactive Buildroot root shell. The operator confirmed selecting the original deployment-package bitstream. The pinned SDK build and revised deployment image passed offline checks.
 
-\RunIn{Open validation} APP-001B verified native execution. One CPU RESET repeat is operator-confirmed. DEMO-001C sampled one CPU. Its timing and counters establish no hard real-time bound. The GPT discrepancy, full SD readback, formal repeats, cold boot, ISA coverage and wider driver tests remain open. Keep Ethernet disconnected while root has an empty password. See \hyperref[sec:D]{Appendix D}.
+\RunIn{Userspace scope} APP-001B passed for the specific separately compiled RV64 Linux PIE verified on the target. The result covers that executable and its dynamic runtime path. Full ISA and driver coverage remain open. See \hyperref[sec:app001b-evidence]{Appendix D}.
+
+\RunIn{Open validation} DEMO-001C sampled one CPU. Its timing and counters establish no hard real-time bound. The GPT discrepancy, full SD readback and formal repeatability remain open, and cold boot is deferred. Keep Ethernet disconnected while root has an empty password. See \hyperref[sec:D]{Appendix D}.
 
 \section{Design Decisions}
 \label{sec:13.3}
@@ -31,5 +33,15 @@ The Linux functionality demo passed host validation and the subsequent physical 
 \section{Release Readiness Checklist}
 \label{sec:13.6}
 
-Release acceptance requires documented artifact identity, autonomous serial boot, formal repeats, preserved evidence and a recovery procedure. BOOT-001 reached a root shell. Card provenance and independent FPGA configuration identity remain open.
+BOOT-001B.2 establishes a functional baseline for the observed SHA3 v3 setup. Release acceptance remains open until the required gates for the candidate configuration are met and approved.
+
+\begin{itemize}
+\item \textbf{Build.} Independently follow the pinned build and packaging instructions and verify the outputs against the declared reproducibility criteria in \hyperref[sec:9.11]{Section 9.11}.
+\item \textbf{Deployment integrity.} Establish FPGA configuration provenance and verify the candidate artifact manifest, target media identity and recorded readback. Resolve discrepancies or obtain explicit approval for a documented exception within release scope.
+\item \textbf{Autonomous boot.} Capture serial evidence from the defined start condition through the accepted shell, without debugger loading or manual boot intervention.
+\item \textbf{Repeatability.} Meet the predefined trial count and pass criteria for each required restart mode. Record warm resets and cold starts separately.
+\item \textbf{Recovery.} Document and verify restoration of the known-good configuration and boot media. Preserve the Vivado, OpenOCD and GDB bare-metal workflow.
+\item \textbf{Limitations and evidence.} State the supported configuration and known limitations. Preserve manifests, experiment records and original captures in approved locations.
+\item \textbf{Approvals.} Record the required approvals for the candidate revision, artifact hashes, evidence and any accepted exceptions before release.
+\end{itemize}
 \par

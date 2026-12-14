@@ -61,9 +61,15 @@ DEMO-001C preserved separate transfer, scripted-run and interactive-mode capture
 
 For DEMO-001P, retain the checksum, command options, IPC timings, worker rows and final counters. The physical regression, default and stepped runs have separate captures. Each refresh queries the two workers sequentially. Atomics, clock reads and IPC add overhead. Compare per-worker progress across rows and use the final counters for aggregate evidence. See \hyperref[sec:demo001p2]{Appendix D}.
 
-Capture the complete timestamped UART log before FPGA programming through the last verified stage. Record bitstream/SD image hashes, configuration source, UART settings, command history and observed errors. Preserve firmware startup, U-Boot storage/FIT output, Linux initialization and userspace acceptance results.
+For boot tests, start timestamped UART capture before programming and retain it through the last verified stage. Include UART settings and link prior records for any controlled retest.
 
-Record experiment identifier, last verified stage, first discrepancy, hypothesis, controlled change and retest result. Retain original logs and protect restricted workplace evidence; link to the detailed GitHub record rather than copying raw logs into the manual. See docs/boot-validation.md and \hyperref[sec:D]{Appendix D}.
+\RunIn{Experiment record} Use one record per run and fill in these fields.
+
+\RunIn{Setup} Experiment ID, date and time zone, configuration, artifact filenames and SHA-256 values.
+
+\RunIn{Test} Procedure and deviations, expected result and pass criteria, observed result, last verified stage, first discrepancy, and exit status where applicable.
+
+\RunIn{Disposition} Evidence paths and classes, limitations, and acceptance status (pass, fail, pending or deferred) with scope. Retain original logs in approved locations. See \path{docs/boot-validation.md} and \hyperref[sec:D]{Appendix D}.
 
 \Needspace{12\baselineskip}
 \section{Troubleshooting Matrix}

@@ -278,7 +278,7 @@ CPU RESET (BTN1) restarts the processor while retaining the loaded FPGA design. 
 
 \RunIn{Debugger-assisted execution} GDB load uses the executable's loading information. A raw binary requires an independently verified load address and entry point. Preserve the hart ID, device-tree pointer and processor state required by each boot stage. Static inspections establish image consistency, not successful hardware execution \cite{ref12}, \cite{ref28}.
 
-\RunIn{Acceptance criteria} Validate the following milestones in sequence, retaining observed output and the corresponding configuration for each test.
+\RunIn{Acceptance criteria} Before each run, define the configuration, start condition, permitted intervention, required observation and pass threshold for each applicable stage. For repeatability, specify the restart type and required number of successful runs in advance. Test in sequence and record the last verified stage and first discrepancy. Mark untested criteria pending or deferred as applicable. A stage passes only within the scope of its recorded evidence. Use the record in \hyperref[sec:12.6]{Section 12.6}.
 
 \begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{0.12\linewidth} >{\RaggedRight\arraybackslash}p{0.53\linewidth} >{\RaggedRight\arraybackslash}p{0.27\linewidth}@{}}
 \caption{BOOT-001 acceptance milestones}\label{tab:milestones}\\
@@ -300,8 +300,8 @@ M1 & Match the bitstream to its RTL revision and verify DDR3 readiness, reset an
 M2 & Capture the OpenSBI banner during autonomous SD boot or an appropriately configured JTAG-assisted test. Verify the firmware entry state. & OpenSBI banner and next-stage values captured; incoming ROM registers remain static findings. \\
 M3 & Confirm U-Boot supervisor-mode handoff, interactive prompt and boot-image loading. & Autoboot, FIT checks and kernel handoff captured; interactive prompt untested. \\
 M4 & Capture early console output and successful Linux initialization. & Early kernel initialization and the serial console captured. \\
-M5 & Reach a functional shell. Record uname, /proc/cpuinfo and /proc/meminfo. & Interactive root shell and basic commands captured; full survey pending. \\
-M6 & Repeat boot from the SD layout after CPU RESET without a GDB load. & One repeat operator-confirmed. Formal repeat and cold-boot tests deferred. \\
+M5 & Reach a functional shell. Record uname, /proc/cpuinfo and /proc/meminfo. & First shell PASS. Basic commands captured; full survey pending. \\
+M6 & Repeat boot from the SD layout after CPU RESET without a GDB load. & One warm restart operator-confirmed. Formal repeatability pending; cold boot deferred. \\
 M7 & Validate Linux accelerator access after stabilizing the baseline. & Deferred. \\
 M8 & Verify Linux IPC, worker progress, timeouts and shutdown using DEMO-001. & Physical run passed. See \hyperref[sec:demo001c-evidence]{Appendix D}. \\
 M9 & Verify the extended DEMO-001P presentation and capture live measurements. & Runtime passed. Live display check pending. \\
@@ -309,14 +309,19 @@ M9 & Verify the extended DEMO-001P presentation and capture live measurements. &
 
 \RunIn{Fault isolation} If JTAG-assisted boot succeeds but autonomous boot fails, prioritise reset, Boot ROM, SD/SPI communication, partition layout, firmware placement and handoff. Compare the bytes and entry state produced by both loading methods.
 
-\RunIn{Evidence and limitations} Table~\ref{tab:milestones} separates the 11 December observations from open criteria. The operator reported direct Vivado programming followed by automatic SD boot. The transcript records ROM through the root shell. A later CPU RESET repeat was operator-confirmed. Formal repeat and cold-boot tests are deferred. See \hyperref[sec:D]{Appendix D}.
-
-\RunIn{Serial acceptance record} Capture the expected serial output, kernel version, CPU architecture, available memory, root filesystem and basic device functionality.
+\RunIn{Evidence scope} The BOOT-001B.2 transcript records the first boot from ROM through the root shell after operator-reported Vivado programming. Offline checks establish artifact properties. Operator confirmation of a later warm restart is a separate observation and has no accompanying UART capture in the record. Use \hyperref[sec:D]{Appendix D} for the evidence and \hyperref[sec:13.6]{Section 13.6} for release gates.
 
 \section{Reproducibility Checklist}
 \label{sec:9.11}
 
-Record the exact hardware bitstream and SHA-256, corresponding RTL revision or provenance gap, Vivado/IP settings, bare-metal recovery artifacts, effective OpenOCD configuration and serial settings. Record software source and submodule revisions, tool versions, build commands, kernel configuration, DTS/DTB and generated image checksums.
+\begin{itemize}
+\item Record the board model and revision, configuration source and jumper state, bitstream hash, RTL revision, constraints, and Vivado and IP settings. Identify any missing provenance. Retain the bare-metal recovery artifacts and effective OpenOCD configuration.
+\item Pin source and submodule revisions, overlays and patches. Record the host OS, filesystem, package and tool versions, and relevant environment settings.
+\item Save exact commands in order, including working directories, flags and packaging steps. Retain the effective build configurations, including kernel and Buildroot settings, DTS/DTB, FIT inputs and SD layout.
+\item Record file sizes and SHA-256 values for firmware, kernel, DTB, initramfs, FIT and SD image. Identify the original SDK outputs and each deployment derivative in the manifest.
+\item Record the approved image and destination media identity, writer version and settings, transfer checks, write and readback results, and any discrepancies. Record the boot method, serial settings and evidence paths using \hyperref[sec:12.6]{Section 12.6}.
+\item Have an independent operator or environment follow the instructions from the pinned inputs and repeat the authorized acceptance procedure. Compare the resulting artifacts and observations against predefined criteria. Matching hashes for the specified outputs establish byte identity. Equivalent functional outcomes require passing the same tests under the documented configuration, even when bytes differ. Record and explain differences and identify pending checks.
+\end{itemize}
 
-Retain original SDK outputs separately from deployment derivatives. Record the approved image, transfer manifest, media readback, observed boot results and known issues. Reproduce the documented build and authorized autonomous boot before release. Mark unknown fields as pending; see \hyperref[sec:D]{Appendix D}.
+See \path{docs/sdk-build-report.md} and \hyperref[sec:D]{Appendix D} for the reference records.
 \par
