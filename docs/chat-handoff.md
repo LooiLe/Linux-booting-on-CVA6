@@ -9,7 +9,7 @@
 - **Lesson status:** Weeks 1–3 and Week 4 Lessons 1–2 are complete. Week 4 Lesson 3, OpenSBI implementation, is in progress. Use the approved LaTeX source for chapter mapping. [Learning progress](learning-progress.md) · [Manual](../manual/README.md)
 - **Host comparison:** DEMO-001B supplies the WSL measurements and ELF checks. The physical CVA6 measurements are recorded separately. [Host validation](demo-001b-host-validation.md)
 - **Documentation checkpoint:** DOC-001 is published at `b8feefd23055fcf44a5f802ec5ee688172e57ce0`. The DEMO-001P implementation, transfer package and manual addendum are local. [Manual QA record](doc-001-manual-qa.md) · [Presentation validation](demo-001p-host-validation.md)
-- **Next engineering action:** Review the separate DEMO-001P package, then authorize its UART validation and rehearsal. The original DEMO-001C build remains the physically validated fallback. Secure Linux boot follows the presentation. Raw UART evidence stays on the work computer. [Engineering progress](progress.md)
+- **Next engineering action:** DEMO-001P.2 runtime passed on physical CVA6. Assess live PuTTY readability on the presentation display, then rehearse with the verified ELF and keep DEMO-001C as fallback. Work-computer UART captures remain local and the manual updates await personal-computer compilation and visual QA. [Physical validation](demo-001p2-validation.md)
 
 Start with [shared project context](project-context.md). For rationale and comparisons, see [engineering decisions](engineering-decisions.md), the [upstream reference audit](upstream-cva6-audit.md), and the [QUASAR fork audit](rtl-audit.md).
 

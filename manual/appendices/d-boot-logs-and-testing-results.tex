@@ -168,3 +168,21 @@ separate. The presentation's pipe timing table reports the current run's
 observations. The separately checksummed RV64 ELF and UART package were
 verified offline. Physical execution of the enhanced artifact remains pending.
 See \path{docs/demo-001p-host-validation.md}.
+
+\section{DEMO-001P.2 physical presentation validation}
+\label{sec:demo001p2}
+
+On 14 December 2026, physical CVA6 validation passed with the verified
+26,800-byte presentation executable. The automated regression, default
+presentation, and stepped run each exited with status zero and reaped the
+service. The default run took 66.225 seconds. TIDs 1248 and 1249 each
+completed 438 batches, with 8,889 and 8,878 reported CPU milliseconds and
+involuntary switch deltas of 941 and 933, respectively. The sampled counters
+describe progress and do not identify individual scheduler transitions.
+All five pipe timeouts returned zero. These were individual observations.
+
+The default output stayed within 75 columns in the serial capture. Check
+the live display in PuTTY before presenting. The original DEMO-001C
+package remains the fallback. Local UART captures, per-run timings and
+provenance are indexed at
+\url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/demo-001p2-validation.md}.

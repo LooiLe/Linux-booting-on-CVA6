@@ -6,7 +6,7 @@
 \begin{enumerate}
 \item Identify the FPGA configuration and approved deployment artifacts.
 \item Walk through the autonomous boot stages using \hyperref[sec:A]{Appendix A}.
-\item After separate DEMO-001P target validation, confirm the existing shell and presentation executable SHA-256. Start a fresh UART capture and run \code{./demo001 --present}. Show client and service IDs, both live worker rows, the observed pipe waits and the separate job deadline. Record \code{echo \$?} immediately after exit.
+\item For the validated DEMO-001P run, confirm the existing shell and presentation executable SHA-256. Start a fresh UART capture and run \code{./demo001 --present}. Show client and service IDs, both live worker rows, the observed pipe waits and the separate job deadline. Record \code{echo \$?} immediately after exit. The default target run took 66.225 seconds. The stepped profile with duration 15 and sample 6 passed with immediate Enter at each prompt. Use at least 80 columns and check readability on the actual display. \hyperref[sec:demo001p2]{Appendix D}.
 \item Separate static verification from measured results. Explain any unresolved failure using \hyperref[sec:12]{Chapter 12}.
 \end{enumerate}
 

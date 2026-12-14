@@ -59,7 +59,7 @@ If PID 1 starts without a usable console, inspect getty, init scripts, device no
 
 DEMO-001C preserved separate transfer, scripted-run and interactive-mode captures. Use the host values for comparison and the CVA6 values for the physical result. Keep the requested and observed poll times, the return flags, both worker counter pairs and the final status. See \hyperref[sec:demo001c-evidence]{Appendix D}.
 
-For DEMO-001P, retain the checksum, command options, individual IPC timings, live worker rows and final counters. The client retrieves two separate snapshots per refresh. The progress and counter data have sampling overhead and cannot reconstruct the kernel's scheduling transitions.
+For DEMO-001P, retain the checksum, command options, individual IPC timings, live worker rows and final counters. The physical regression, default presentation and stepped run each have a separate local capture. See \hyperref[sec:demo001p2]{Appendix D}. The client retrieves two separate snapshots per refresh. The progress and counter data have sampling overhead and cannot reconstruct the kernel's scheduling transitions.
 
 Capture the complete timestamped UART log before FPGA programming through the last verified stage. Record bitstream/SD image hashes, configuration source, UART settings, command history and observed errors. Preserve firmware startup, U-Boot storage/FIT output, Linux initialization and userspace acceptance results.
 

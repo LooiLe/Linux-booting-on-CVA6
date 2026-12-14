@@ -16,12 +16,12 @@ The active experimental baseline is **BOOT-001 — SHA3 v3 hardware compatibilit
 | Board boot | **First Linux-to-shell checkpoint passed.** Linux 7.1.10 reached an interactive Buildroot root shell on 2026-12-11. The operator confirmed one CPU RESET repeat boot. Further reset and cold-boot tests are deferred. The full SD write/readback record remains open. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) |
 | Linux functionality demo | **DEMO-001C passed on physical SHA3 v3 CVA6.** IPC, two-worker progress, timeouts, cancellation, and clean shutdown were observed in separate UART captures. [Target validation](demo-001c-validation.md) |
 | Presentation manual | DOC-001 reconciled the prior physical and host evidence and was published at `b8feefd23055fcf44a5f802ec5ee688172e57ce0`. The DEMO-001P manual update is local. [QA record](doc-001-manual-qa.md) · [Presentation validation](demo-001p-host-validation.md) |
-| Live presentation mode | DEMO-001P passed host and offline artifact checks. The separate RV64 package is ready for transfer review. Target execution remains pending. [Presentation validation](demo-001p-host-validation.md) |
+| Live presentation mode | **DEMO-001P.2 runtime passed on physical CVA6.** Default mode took 66.225 s, both workers advanced, all five poll tests passed and stepped mode exited cleanly. Live PuTTY projection check remains pending. [Physical validation](demo-001p2-validation.md) |
 | Learning | Weeks 1–3 and Week 4 Lessons 1–2 are complete. Week 4 Lesson 3 is in progress. See [learning progress](learning-progress.md). |
 
 ## Blockers and next engineering action
 
-Review the DEMO-001P transfer proposal, then authorize an isolated UART validation on the work computer. Rehearse the live mode only after checking its target results. Retain the original DEMO-001C package as the validated fallback. Secure Linux boot follows the presentation. Cryptographic benchmarking and accelerator integration remain deferred. [Presentation validation](demo-001p-host-validation.md) · [DEMO-001C evidence](demo-001c-validation.md)
+Rehearse the validated presentation in PuTTY and confirm readability on the presentation display. Retain the original DEMO-001C fallback. Secure Linux boot follows the presentation. [Physical validation](demo-001p2-validation.md)
 
 Reconcile the SD writer, verification and GPT metadata difference before asserting byte-for-byte card provenance. Retain APP-001B logs and raw hardware evidence on the work computer. Further board testing requires separate authorization. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) · [Application validation](app-001b-validation.md)
 
