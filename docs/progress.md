@@ -1,6 +1,6 @@
 # Linux bring-up progress
 
-Last updated 2026-12-14.
+Last updated 2026-12-16.
 
 ## Current engineering status
 
@@ -17,11 +17,12 @@ The active experimental baseline is **BOOT-001 — SHA3 v3 hardware compatibilit
 | Linux functionality demo | **DEMO-001C passed on physical SHA3 v3 CVA6.** IPC, two-worker progress, timeouts, cancellation, and clean shutdown were observed in separate UART captures. [Target validation](demo-001c-validation.md) |
 | Presentation manual | DOC-002 reconciles the committed DEMO-001P.2 evidence with the final pre-presentation manual. The DOC-002 source changes await approval. [QA record](doc-002-manual-qa.md) |
 | Live presentation mode | **DEMO-001P.2 runtime passed on physical CVA6.** Default mode took 66.225 s, both workers advanced, all five poll tests passed and stepped mode exited cleanly. Live PuTTY projection check remains pending. [Physical validation](demo-001p2-validation.md) |
+| Host dashboard | DEMO-001V.1R uses Platform, IPC and Workers, with side-by-side worker plots and a labelled CPU-turn example in synthetic replay. An observed switch sequence still requires a scheduler capture. It retains half-speed replay and live display pause with UART capture. Physical dashboard validation awaits separate authorization. [Dashboard design and QA](demo-001v-design.md) |
 | Learning | Weeks 1–3 and Week 4 Lessons 1–2 are complete. Week 4 Lesson 3 is in progress. See [learning progress](learning-progress.md). |
 
 ## Blockers and next engineering action
 
-Rehearse the validated presentation in PuTTY and confirm readability on the presentation display. Retain the original DEMO-001C fallback. Secure Linux boot follows the presentation. [Physical validation](demo-001p2-validation.md)
+After retrieving the dashboard commit, rehearse the dashboard on the work computer in a separately authorized COM3 session. Check the actual presentation display and retain the validated PuTTY and DEMO-001C fallbacks. Secure Linux boot follows the presentation. [Dashboard design and QA](demo-001v-design.md) · [Physical validation](demo-001p2-validation.md)
 
 Reconcile the SD writer, verification and GPT metadata difference before asserting byte-for-byte card provenance. Retain APP-001B logs and raw hardware evidence on the work computer. Further board testing requires separate authorization. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) · [Application validation](app-001b-validation.md)
 

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CVA6 Linux in action</title><link rel="stylesheet" href="/style.css"><script src="/vendor/d3.min.js" defer></script><script src="/app.js" type="module"></script></head>
+<body><main class="shell">
+<header class="mast"><div><div class="brand">QUASAR <span>/</span> TUMCREATE</div><h1>CVA6 Linux in action</h1></div>
+<div class="toolbar"><span id="source" class="source">Disconnected</span><button id="fullscreen" type="button">Full screen</button></div></header>
+<div class="controlbar"><div id="connection" role="status">Disconnected</div>
+<div class="controls"><label id="replay-label">Replay <select id="replay"><option value="synthetic">Synthetic fixture</option><option value="documented">Documented measurements</option></select></label>
+<label id="speed-label">Speed <select id="speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value=".75">0.75×</option><option value="1">1×</option></select></label>
+<label id="hold-label" class="checkbox"><input id="hold" type="checkbox" checked> Pause between stages</label>
+<button class="primary" id="play">Play</button><button id="restart">Restart</button>
+<button id="freeze" hidden>Pause display</button><button id="advance" hidden>Advance target step</button>
+<details id="live" hidden><summary>Live controls</summary><div class="live-panel">
+<label>Verified target ELF path<input id="path" placeholder="/tmp/demo-001p.XXXXXX/demo001"></label>
+<label>Presentation profile<select id="profile"><option value="default">Default · 65 s / 20 s sample</option><option value="short">Short stepped · 15 s / 6 s sample</option><option value="narrated">Narrated stepped · defaults</option></select></label>
+<label class="checkbox"><input type="checkbox" id="confirm"> Authorized idle shell confirmed, PuTTY closed</label>
+<div><button id="connect">Connect</button> <button id="start">Start</button> <button id="disconnect">Disconnect</button></div>
+</div></details></div></div>
+<nav id="stages" aria-label="Presentation stages"></nav>
+<div id="notice" aria-live="polite" hidden></div>
+<div class="deck">
+<section class="stage" data-stage="0"><div class="heading"><h2>One CPU. Two workers.</h2><p>Follow a Linux job from the client’s request to the service’s reply, then see how both workers make progress.</p></div>
+<div class="spec"><div><small>Kernel release</small><strong id="kernel">—</strong></div><div><small>Architecture</small><strong id="arch">—</strong></div><div><small>Online CPUs</small><strong id="cpus">—</strong></div><div><small>Scheduling policy</small><strong id="policy">—</strong></div></div>
+<div class="identity"><span>Client <b id="platform-client">—</b></span><span>Service <b id="platform-service">—</b></span><span>Workers <b id="platform-workers">—</b></span></div><button class="primary" id="open-ipc">Walk through the messages →</button></section>
+<section class="stage" data-stage="1" hidden><div class="heading"><h2>Follow a message through Linux</h2><p>The client sends requests on one pipe. The service replies on the other.</p></div>
+<div class="ipc-story"><div class="ipc-sequence"><div class="lane-heads"><div>Client <b id="client">PID —</b></div><div>Service <b id="service">PID —</b></div></div><svg id="ipc-sequence" role="img" aria-label="Sequence of observed IPC messages"></svg></div>
+<div class="ipc-reading"><div class="operation" aria-live="polite"><span id="ipc-caption">Ready to begin</span><strong id="operation">Start with the first message</strong><small id="ipc-result">Use Next message to reveal one event and hold it on screen.</small></div>
+<div class="ipc-controls" id="ipc-steps" hidden><strong id="ipc-progress"></strong><div><button id="ipc-prev">← Back</button><button class="primary" id="ipc-next">Next message →</button></div></div>
+<button id="ipc-continue" hidden>Continue to worker progress →</button>
+</div></div></section>
+<section class="stage" data-stage="2" hidden><div class="heading split"><div><h2>Worker progress</h2><p>Completed batches · same time and batch scales</p></div><strong id="window">No samples</strong></div>
+<div id="cpu-turns" class="cpu-turns" hidden>
+<h3 id="cpu-turn-title">Worker execution order <span>Simulated schedule</span></h3>
+<div id="cpu-turn-scroll" class="cpu-turn-scroll" tabindex="0" role="region" aria-labelledby="cpu-turn-title">
+<table aria-labelledby="cpu-turn-title">
+<thead><tr><th scope="col">Turn</th><th scope="col">Worker A</th><th scope="col">Worker B</th></tr></thead>
+<tbody id="cpu-tasks"></tbody>
+</table>
+</div>
+</div>
+<canvas id="progress-chart" aria-label="Two separate worker batch charts with shared axes"></canvas>
+<div class="worker-grid">
+<div class="worker blue"><strong>Worker A</strong><b id="a-batches">—</b><span>Δ <b id="a-delta">—</b></span><span id="a-state">—</span></div>
+<div class="worker teal"><strong>Worker B</strong><b id="b-batches">—</b><span>Δ <b id="b-delta">—</b></span><span id="b-state">—</span></div>
+</div><p class="annotation">Dots are individual STATUS replies. Δ is the gain since that worker’s previous reply. Switch order is unknown.</p><p id="closing" class="closing" aria-live="polite" hidden></p></section>
+</div>
+<footer class="footer"><section id="guide" class="guide" aria-label="Walkthrough" hidden>
+<div aria-live="polite"><strong id="guide-title"></strong><p id="guide-text"></p></div>
+<div class="guide-controls"><button id="guide-back">← Back</button><span id="guide-progress"></span><button class="primary" id="guide-next">Next observation →</button></div>
+</section><div class="navigation"><button id="previous">← Previous stage</button><strong id="stage-indicator">1 / 3 · Platform</strong><button id="next">Next stage →</button></div>
+<details class="technical"><summary>Technical details and UART</summary><table><thead><tr><th>Worker</th><th>TID</th><th>CPU time</th><th>Context switches</th></tr></thead><tbody>
+<tr><th>A</th><td id="a-tid">—</td><td id="a-cpu">—</td><td id="a-switches">—</td></tr><tr><th>B</th><td id="b-tid">—</td><td id="b-cpu">—</td><td id="b-switches">—</td></tr></tbody></table>
+<section class="evidence"><h3>Jobs</h3><div class="job-totals"><span id="submitted"></span><span id="running"></span><span id="queue"></span></div><ul id="jobs" class="jobs"></ul></section>
+<section class="evidence"><h3>Kernel timeout observations</h3><p>Empty-pipe waits with the writer open. The observed values establish no worst-case latency bound.</p><div class="timeout-head"><span>Request</span><span>Requested / observed</span><span>Measured</span><span>Overshoot</span></div><div id="poll-grid"></div></section>
+<section class="evidence"><h3>Run summary</h3><strong id="result">Awaiting data</strong><div id="final-list"></div></section>
+<p id="details"></p><pre id="raw"></pre></details></footer>
+</main></body></html>
