@@ -14,6 +14,8 @@
 - **Current DEMO-002 checkpoint:** Stages A–E passed. The board is back at the original Linux 7.1.10 root prompt, with the alternate FIT still on the prepared card. The accepted trace, interval CSV and preview remain local to the work computer. [Physical validation](demo-002d-validation.md)
 - **Next experiment:** Rehearse recorded playback on the actual presentation display after separate authorization. Keep the physical scheduler source label and the UART fallback visible in their respective views. DEMO-002E manual compilation and affected-page visual QA passed on the personal computer. Live UART dashboard rehearsal requires separate approval. [Integration and manual QA](demo-002e-validation.md)
 
+- **Portable replay:** The operator approved personal-computer transfer of the seven DEMO-002D scheduler inputs. The verified package awaits private GitHub approval. Use the package README for the local launch and keep the unrelated UART captures and screenshots on the work computer. [Portable package](../evidence/demo-002d/scheduler/README.md)
+
 Start with [shared project context](project-context.md). For rationale and comparisons, see [engineering decisions](engineering-decisions.md), the [upstream reference audit](upstream-cva6-audit.md), and the [QUASAR fork audit](rtl-audit.md).
 
 ## 2026-12-11 — Technical manual migration approved

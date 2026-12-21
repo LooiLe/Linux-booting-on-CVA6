@@ -1,0 +1,7 @@
+/demo.log -text -filter -ident -working-tree-encoding
+/sched-switch.txt -text -filter -ident -working-tree-encoding
+/trace-stats.txt -text -filter -ident -working-tree-encoding
+/sched-switch-format.txt -text -filter -ident -working-tree-encoding
+/run-manifest.txt -text -filter -ident -working-tree-encoding
+/SHA256SUMS -text -filter -ident -working-tree-encoding
+/cpu0-intervals.csv -text -filter -ident -working-tree-encoding

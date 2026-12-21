@@ -1,0 +1,73 @@
+client_pid=732 service_pid=733 worker_tids=734,735 online_cpus=1 policy=0
+
+DEMO-001P | Linux processes, pipes and POSIX workers
+Linux 7.1.10-quasar-trace | riscv64 | CPUs online: 1 | allowed by affinity: 1
+Client 732 | Service 733 | Workers 734, 735
+Scheduling policy IDs: client 0, service 0 (0 = SCHED_OTHER)
+
+1. Pipe requests, concurrent jobs, cancellation and deadline
+request  SUBMIT    arg1=10000000 arg2=5000
+response SUBMIT    rc=0 round_trip_us=18356
+request  SUBMIT    arg1=100 arg2=3000
+response SUBMIT    rc=0 round_trip_us=19464
+request  STATUS    arg1=1 arg2=0
+response STATUS    rc=0 round_trip_us=20018
+job=1 state=running while another job is retained
+request  CANCEL    arg1=1 arg2=0
+response CANCEL    rc=0 round_trip_us=4395
+collected job=1 state=cancelled primes=0 tid=734
+collected job=2 state=done primes=25 tid=735
+request  SUBMIT    arg1=10000000 arg2=1
+response SUBMIT    rc=0 round_trip_us=9511
+collected job=3 state=expired primes=0 tid=735
+request  SUBMIT    arg1=1000 arg2=3000
+response SUBMIT    rc=0 round_trip_us=12415
+collected job=4 state=done primes=168 tid=734
+request  INFO      arg1=0 arg2=0
+response INFO      rc=0 round_trip_us=6119
+retained_jobs=0
+Next stage in 2 s.
+
+2. Live CPU-bound workers
+request  LIVE      arg1=2 arg2=0
+response LIVE      rc=0 round_trip_us=31032
+Sampled worker progress. Each row is a separate STATUS exchange.
+Elapsed ms |     TID | Batches | Delta |      CPU ms | RTT us | State
+        29 |     734 |       0 |     0 | unavailable |   4313 | running
+        37 |     735 |       0 |     0 | unavailable |   7169 | running
+       364 |     734 |       7 |     7 |          18 |  12907 | running
+       369 |     735 |       7 |     7 |          20 |   4212 | running
+       723 |     734 |      15 |     8 |         185 |  22198 | running
+       729 |     735 |      15 |     8 |         185 |   4807 | running
+      1045 |     734 |      22 |     7 |         349 |   4464 | running
+      1061 |     735 |      23 |     8 |         350 |  15289 | running
+      1384 |     734 |      30 |     8 |         508 |  13268 | running
+      1389 |     735 |      30 |     7 |         509 |   4163 | running
+      1725 |     734 |      38 |     8 |         676 |  14052 | running
+      1741 |     735 |      38 |     8 |         676 |  15224 | running
+      2055 |     734 |      43 |     5 |         901 |   4369 | done
+      2061 |     735 |      43 |     5 |         904 |   5079 | done
+TID 734 voluntary 9->9 (+0)  involuntary 10->108 (+98)
+request  COLLECT   arg1=5 arg2=1
+response COLLECT   rc=0 round_trip_us=4232
+TID 735 voluntary 8->8 (+0)  involuntary 10->106 (+96)
+request  COLLECT   arg1=6 arg2=1
+response COLLECT   rc=0 round_trip_us=5153
+live_worker_progress=PASS
+Sampled progress and counter totals do not identify scheduling transitions.
+Next stage in 2 s.
+
+3. Open-writer empty-pipe poll timeouts
+Requested ms | Elapsed us | Overshoot us | poll rc | revents | EINTR
+           5 |       8555 |         3555 |       0 |       0 | 0
+          10 |      19110 |         9110 |       0 |       0 | 0
+          25 |      29434 |         4434 |       0 |       0 | 0
+         100 |     108977 |         8977 |       0 |       0 | 0
+         500 |     509438 |         9438 |       0 |       0 | 0
+Individual observations. The job deadline was a separate userspace check.
+Next stage in 2 s.
+request  INFO      arg1=0 arg2=0
+response INFO      rc=0 round_trip_us=4442
+4. Cleanup | retained_jobs=0 | requesting service shutdown
+presentation_checks=PASS elapsed_ms=9010
+service_reaped=PASS

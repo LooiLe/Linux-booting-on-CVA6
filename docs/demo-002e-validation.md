@@ -1,6 +1,6 @@
 # DEMO-002E — Recorded scheduler dashboard validation
 
-**PASS for offline integration on the work computer.** Implemented against `0ea35f22bcd7fde32305a657aefc8011807f5377`. The pre-existing uncommitted preparation plan was preserved. The evidence and screenshot files remain in local ignored storage. [Preparation plan](demo-002e-prep.md) · [Physical evidence](demo-002d-validation.md#stage-d--physical-scheduler-trace-capture)
+**PASS for offline integration on the work computer.** Implemented against `0ea35f22bcd7fde32305a657aefc8011807f5377`. The pre-existing uncommitted preparation plan was preserved. The original work-computer capture and screenshots remain in local ignored storage. [Preparation plan](demo-002e-prep.md) · [Physical evidence](demo-002d-validation.md#stage-d--physical-scheduler-trace-capture)
 
 ## Import and source verification
 
@@ -28,6 +28,10 @@ The underlying model stores integer microseconds. Playback and zoom change displ
 - Chrome 159 headless browser checks used the actual local dashboard at 1920 × 1080 and 1366 × 768. Both passed the overview, zoom, pan, fit, scrub, worker period, playback, restart, individual transition inspection, evidence disclosure and fullscreen enter/exit checks. No horizontal overflow or unhandled page exceptions were observed. The existing synthetic and documented pages loaded in the browser. The server and page used only the authorized loopback address. COM3 remained closed.
 - Browser transition detail was checked against the first four consecutive raw switches at `2762.628852`, `2762.641671`, `2762.642572` and `2762.643116` s. The raw PID chain was `712 → 732 → 712 → 11 → 732`. PID 732 changed its task name across exec. The browser preserved the task names as recorded at each transition. Transition 4 showed 0.008297 s through the next switch.
 - Visual review found low-contrast chart text and playhead against the dark timeline. Their contrast was increased and the two-resolution suite rerun. The final captures are local under `build/demo-002e/qa/`, with overview, zoom, transition and evidence PNGs at each resolution. The evidence section can be scrolled at 1366 × 768. Actual projector readability and physical UART operation remain separate rehearsal checks.
+
+## Portable scheduler evidence follow-up
+
+The operator confirmed transfer permission for the seven physical scheduling files required by the importer. The proposed private-repository location is evidence/demo-002d/scheduler/. The byte-for-byte copy matched the trusted importer sizes and hashes and passed fresh import and regression checks. The bundle includes the run's process and thread IDs, task names, monotonic event stamps, boot ID, and provenance hashes. A scoped review found no credentials or unrelated customer or workplace records in those seven files. The original UART capture, screenshots and other deployment artifacts remain on the work computer. Publication awaits approval of the repository inventory. [Portable package and launch instructions](../evidence/demo-002d/scheduler/README.md)
 
 ## Manual and handoff
 

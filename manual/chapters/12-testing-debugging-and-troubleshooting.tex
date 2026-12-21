@@ -82,14 +82,17 @@ scheduler fairness. See \hyperref[sec:demo002a]{Appendix D}.
 For boot tests, start timestamped UART capture before programming and retain it through the last verified stage. Include UART settings and link prior records for any controlled retest.
 
 \RunIn{Recorded scheduler import}
-Start the work-computer dashboard with the \code{-SchedulerTrace} option
-and the approved local evidence directory. The importer checks the external
+Verify the portable checksums in \path{evidence/demo-002d/scheduler/}.
+Start the local dashboard with the \code{-SchedulerTrace} option and that
+directory. The approved evidence package supports offline replay on the
+personal computer. The importer checks the external
 approval inventory and the bundle manifest, then reconstructs intervals from
 the raw switch sequence and compares each row with the accepted CSV.
 An invalid bundle stops that launch with an error. Check the required files,
 digests, run provenance and trace acceptance criteria before retrying.
-The browser receives only the validated timeline model. Raw evidence stays
-in local storage. See \path{docs/demo-002e-validation.md}.
+The browser receives only the validated timeline model. Keep unrelated
+UART captures and screenshots on the work computer. See the launch
+procedure in \path{tools/demo-dashboard/README.md}.
 
 
 \RunIn{Experiment record} Use one record per run and fill in these fields.

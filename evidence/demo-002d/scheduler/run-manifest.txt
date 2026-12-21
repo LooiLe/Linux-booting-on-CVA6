@@ -1,0 +1,15 @@
+Linux buildroot 7.1.10-quasar-trace #1 PREEMPT Wed Dec 16 12:41:08 +08 2026 riscv64 GNU/Linux
+Thu Jan  1 00:46:02 UTC 1970
+de59820e-4214-465a-9156-07482ff11218
+earlycon console=ttyS0,115200n8
+online_cpu=0
+clock=local global counter uptime perf [mono] mono_raw boot tai
+buffer_kib_per_cpu=1027
+overwrite=0
+fit_sha256=97b27b1dc16cd2122084bdf3574deff72998fe0abf0f7a89d2b30b7dfbb2acb2
+config_sha256=0b4880cd96cb9d056fd21ac78a5b926b7334a0c88a4f2b6b4aa71d5249b1ff34
+elf_sha256=5b0e0e9298f03d4555fc75f4b0b5f9e10c8b9ac2197ff897a957a771b9ae4825
+command=/tmp/demo-001p.9iQKc9/demo001 --present --duration 8 --sample 2
+demo_exit=0
+client_pid=732 service_pid=733 worker_tids=734,735 online_cpus=1 policy=0
+capture_precheck=pass
