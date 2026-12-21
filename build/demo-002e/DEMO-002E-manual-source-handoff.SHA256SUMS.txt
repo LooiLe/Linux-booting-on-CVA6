@@ -1,0 +1,4 @@
+ab5d6cad9c67e73b9710a2454697f0ff44e38daf1d8fcf948c547d4f00823cc5  DEMO-002E-manual-source-handoff.zip
+73dbd848212b2e94b3e2a59b5b902d62cee2688d86f46aac149ca25f61badfb7  manual/appendices/e-technical-presentation-materials.tex
+9cca9c70d7364e40e2787dd7541739d4c236ca66bbf201151ee6fb79f54f5d79  manual/chapters/12-testing-debugging-and-troubleshooting.tex
+0b0e40e750c2eb4a1be2a7e6a35b01b76b708e8a153ec26c5c580275cb4bf77e  DEMO-002E-manual-review.md
