@@ -22,11 +22,23 @@ Open `http://127.0.0.1:8765`. The dashboard opens on **Platform**, paused at **0
 - The main walkthrough is **Platform → IPC → Workers**. Workers reveals selected pairs of actual observations and retains the preceding graph points. The final step shows the recorded exit and service reaping. Job outcomes, timeout measurements and the complete recorded run summary remain under **Technical details and UART**.
 - **Full screen** requests browser fullscreen. Use F11 if the browser declines it. At projector resolution start with browser zoom at 100%.
 
-- **Synthetic fixture** uses labelled example data. In Workers, Next observation appends simulated CPU turns to the execution-order table. For an observed sequence, see the [scheduler capture plan](../../docs/demo-001v-design.md#observed-worker-execution-order).
+- **Synthetic fixture** uses labelled example data. In Workers, Next observation appends simulated CPU turns to the execution-order table. The physical sequence is available in the recorded scheduler view when an approved bundle is loaded.
 - **Documented measurements** replays an excerpt reconstructed from the committed DEMO-001P.2 summary. The two final worker points and five poll results are recorded measurements. Intermediate samples, snapshot RTTs and final batch deltas were unavailable in the summary, so the dashboard leaves them blank. Replay cues have illustrative timing.
 - **Local recording** accepts an approved dashboard JSONL capture via `-Recording 'C:\approved\run.jsonl'`. The file contains ordered `[elapsed_ms, line]` records. Its recorded relative timing is used at 1×. This mode never opens a COM port.
 
 Run parser, replay, HTTP and mocked serial tests with `python -m unittest discover -s tools/demo-dashboard -v`.
+
+## Recorded scheduler trace on the work computer
+
+Use the accepted local DEMO-002D evidence directory. Launch offline without a COM argument.
+
+    powershell -File tools/demo-dashboard/launch.ps1 -SchedulerTrace 'C:\approved\DEMO-002D-bundle'
+
+Open the **Recorded scheduler trace** link. It opens a separate view and leaves the UART dashboard state alone. The view starts paused at 0.5×. Use Play, Restart, Previous or Next transition, the Scrub slider, and the worker period buttons to inspect actual events. Zoom with + and −. Pan by clicking the overview or moving the Pan slider. Fit capture restores the full range. Use Full screen or browser F11 for projection. Expand **Capture evidence** for work-computer provenance and buffer checks.
+
+The directory must contain the raw scheduler text, event format, statistics, application log, run manifest, SHA256SUMS and accepted interval CSV. The importer checks independently approved sizes and SHA-256 values before using the files, then checks provenance, loss, event order and interval continuity. It regenerates the intervals from the text and compares them to the CSV. A rejected bundle produces a startup error. Check the approved inventory and recover the accepted local files before retrying. An ordinary launch without the option continues to offer the UART and fixture sources.
+
+The timeline shows scheduled time on CPU 0, including idle and unrelated tasks. Intervals may contain interrupt handling. Dashed segments mark partial boundaries. The UART replay clock is separate. Keep the bundle and local QA screenshots on the work computer. [Implementation and offline QA](../../docs/demo-002e-validation.md)
 
 ## Work-computer live rehearsal after separate authorization
 

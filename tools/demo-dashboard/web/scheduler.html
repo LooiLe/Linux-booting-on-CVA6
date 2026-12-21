@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorded physical scheduler trace — DEMO-002D</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/scheduler.css">
+<script src="/scheduler-view.mjs" type="module"></script></head>
+<body><main class="shell scheduler">
+<header class="mast"><div><div class="brand">QUASAR <span>/</span> TUMCREATE</div><h1>Recorded physical scheduler trace — DEMO-002D</h1></div>
+<div class="toolbar"><a href="/">UART dashboard</a><button type="button" id="fullscreen">Full screen</button></div></header>
+<p id="trace-error" role="alert" hidden></p>
+<section id="trace" hidden>
+<div class="trace-bar">
+  <div><h2>CPU 0 scheduling timeline</h2><p id="trace-summary"></p></div>
+  <div class="controls"><button class="primary" id="play">Play</button><button id="restart">Restart</button>
+  <label>Speed <select id="speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value=".75">0.75×</option><option value="1">1×</option></select></label></div>
+</div>
+<div class="trace-tools">
+  <div class="controls"><button id="prev">Previous transition</button><button id="next">Next transition</button></div>
+  <div class="controls"><button id="zoom-out" aria-label="Zoom out">−</button><output id="zoom-level">1×</output><button id="zoom-in" aria-label="Zoom in">+</button><button id="overview-reset">Fit capture</button></div>
+</div>
+<svg id="timeline" viewBox="0 0 1200 105" role="img" aria-label="Visible CPU 0 scheduled intervals"></svg>
+<label class="range-row">Scrub <input type="range" id="scrub" min="0" step="1" value="0"><output id="elapsed"></output></label>
+<svg id="overview" viewBox="0 0 1200 42" role="img" aria-label="Full capture and zoom window"></svg>
+<label class="range-row">Pan <input type="range" id="pan" min="0" step="1" value="0"></label>
+<div class="trace-legend" aria-label="Complete scheduled time by category">
+  <button id="worker-a" class="worker-control worker-a">Next Worker A period</button><span id="total-a"></span>
+  <button id="worker-b" class="worker-control worker-b">Next Worker B period</button><span id="total-b"></span>
+  <span class="key other">Other tasks</span><span id="total-other"></span>
+  <span class="key idle">Idle</span><span id="total-idle"></span>
+  <span class="key partial">Partial boundary</span>
+</div>
+<div class="trace-current">
+  <div><p id="position"></p><h3 id="task"></h3><p id="interval"></p></div>
+  <dl><div><dt>Previous task</dt><dd id="previous-task">—</dd></div><div><dt>Next task</dt><dd id="next-task">—</dd></div></dl>
+</div>
+<details id="evidence"><summary>Capture evidence</summary>
+  <p>Monotonic time is relative to this capture. Scheduled intervals may include interrupt handling. UART playback has a separate clock.</p>
+  <dl id="metadata"></dl>
+</details>
+</section></main></body></html>

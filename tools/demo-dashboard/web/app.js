@@ -428,6 +428,7 @@ async function tick() {
     if (!r.ok) throw new Error("Local server unavailable");
     const previous=status?.status;
     status=await r.json();
+    $("scheduler-link").hidden = !status.schedulerTrace;
     if (!replay && status.reset) {
       model=empty();
       if(!held) showStage(0);

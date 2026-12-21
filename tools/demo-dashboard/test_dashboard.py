@@ -138,6 +138,10 @@ class Control(unittest.TestCase):
                 self.assertEqual(e.exception.code,400)
                 replay=json.load(urlopen(root+"/api/replay?source=synthetic",timeout=2))
                 self.assertTrue(replay[0]["event"]["ok"])
+                with self.assertRaises(HTTPError) as e:
+                    urlopen(root + "/api/scheduler-trace", timeout=2)
+                self.assertEqual(e.exception.code, 404)
+                self.assertFalse(json.load(urlopen(root + "/api/state", timeout=2))["schedulerTrace"])
             finally:
                 http.shutdown()
                 thread.join()

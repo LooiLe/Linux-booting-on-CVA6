@@ -1,0 +1,33 @@
+.scheduler .mast{align-items:flex-start}
+.scheduler h1{font-size:clamp(24px,2.6vw,44px)}
+.scheduler h2{font-size:clamp(23px,2vw,34px)}
+.scheduler .toolbar a{color:var(--blue);white-space:nowrap}
+.trace-bar,.trace-tools{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:12px 0}
+.trace-tools{padding-bottom:6px;border-bottom:1px solid var(--line)}
+.trace-summary{margin-top:8px}
+#timeline,#overview{width:100%;display:block;background:#111c28;border:1px solid var(--line)}
+#timeline{cursor:crosshair}
+#overview{cursor:ew-resize}
+#timeline text,#overview text{fill:#d7e3ef;font-family:inherit;font-size:16px}
+#timeline .cursor{stroke:#f3f7ff;stroke-width:2;pointer-events:none}
+#overview .window{fill:none;stroke:#f3f7ff;stroke-width:2;pointer-events:none}
+.worker-a{--key:var(--blue)}.worker-b{--key:var(--teal)}.other{--key:#8495ac}.idle{--key:#405772}.partial{--key:#263649}
+.trace-segment{fill:var(--key)}
+.trace-segment.partial{stroke:#71839a;stroke-dasharray:3 5}
+.range-row{display:flex;align-items:center;gap:12px;min-height:34px;color:var(--muted)}
+.range-row input{flex:1;min-width:0;accent-color:var(--blue);padding:0!important}
+.range-row output{min-width:82px;text-align:right;font-variant-numeric:tabular-nums}
+.trace-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px;padding:8px 0;color:var(--muted)}
+.trace-legend .key,.worker-control{border-left:4px solid var(--key);padding-left:8px}
+.trace-legend span[id]{color:var(--text);margin-right:8px;font-variant-numeric:tabular-nums}
+.trace-current{display:grid;grid-template-columns:1fr 1.5fr;gap:22px;padding:13px 0;border-block:1px solid var(--line)}
+.trace-current h3{margin:4px 0;font-size:clamp(22px,2vw,33px);overflow-wrap:anywhere}
+.trace-current dl{display:flex;align-items:center;gap:30px;margin:0}
+.scheduler dt{color:var(--muted)}
+.scheduler dd{margin:4px 0 0;font-weight:650;overflow-wrap:anywhere}
+#evidence{padding:12px 0}#evidence summary{cursor:pointer;font-weight:650}
+#evidence p{margin:10px 0}
+#metadata{display:grid;grid-template-columns:max-content 1fr;gap:8px 15px;margin:8px 0}
+#metadata dd{margin:0}
+#trace-error{margin-top:16px;color:var(--amber)}
+@media(max-width:760px){.scheduler .mast,.trace-bar,.trace-tools{align-items:flex-start;flex-direction:column}.trace-current{grid-template-columns:1fr}.trace-current dl{flex-wrap:wrap}}

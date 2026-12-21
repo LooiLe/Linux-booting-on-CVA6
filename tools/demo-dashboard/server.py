@@ -10,6 +10,7 @@ from threading import Event, Lock, Thread
 from time import monotonic
 from urllib.parse import parse_qs, urlsplit
 
+from scheduler_trace import load_trace
 from telemetry import Lines, parse
 
 ROOT = Path(__file__).resolve().parent
@@ -17,7 +18,11 @@ ELF_SHA = "5b0e0e9298f03d4555fc75f4b0b5f9e10c8b9ac2197ff897a957a771b9ae4825"
 TARGET = re.compile(r"/tmp/demo-001p\.[A-Za-z0-9]{6}/demo001", re.ASCII)
 ASSETS = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
           "/app.js": ("app.js", "text/javascript"), "/replay.mjs": ("replay.mjs", "text/javascript"),
-          "/vendor/d3.min.js": ("vendor/d3.min.js", "text/javascript")}
+          "/vendor/d3.min.js": ("vendor/d3.min.js", "text/javascript"),
+          "/scheduler": ("scheduler.html", "text/html"),
+          "/trace-replay.mjs": ("trace-replay.mjs", "text/javascript"),
+          "/scheduler-view.mjs": ("scheduler-view.mjs", "text/javascript"),
+          "/scheduler.css": ("scheduler.css", "text/css")}
 
 
 def read_replay(path):
@@ -220,7 +225,7 @@ class Session:
                 raise ValueError("Unknown action.")
 
 
-def handler(session, port):
+def handler(session, port, scheduler_trace=None):
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class Handler(BaseHTTPRequestHandler):
@@ -252,7 +257,15 @@ def handler(session, port):
                     after = int(params.get("after", ["0"])[0])
                 except ValueError:
                     return self.json_reply(400, {"error": "Invalid cursor."})
-                return self.json_reply(200, session.poll(epoch, after))
+                state = session.poll(epoch, after)
+                state["schedulerTrace"] = scheduler_trace is not None
+                return self.json_reply(200, state)
+            if u.path == "/api/scheduler-trace":
+                if scheduler_trace is None:
+                    return self.json_reply(404, {"error": "No approved scheduler replay loaded."})
+                if u.query:
+                    return self.json_reply(400, {"error": "Scheduler replay takes no parameters."})
+                return self.json_reply(200, scheduler_trace)
             if u.path == "/api/replay":
                 name = parse_qs(u.query).get("source", [""])[0]
                 try:
@@ -289,6 +302,7 @@ def main():
     parser.add_argument("--recording", type=Path, help="Approved local dashboard JSONL recording")
     parser.add_argument("--capture-dir", type=Path,
                         default=Path.home()/".cva6-dashboard"/"captures")
+    parser.add_argument("--scheduler-trace", type=Path, help="Approved local DEMO-002D scheduler bundle")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("Use a port from 1024 to 65535.")
@@ -298,8 +312,14 @@ def main():
                for name in ("synthetic", "documented")}
     if args.recording:
         replays["recorded"] = read_replay(args.recording)
+    scheduler_trace = None
+    if args.scheduler_trace:
+        try:
+            scheduler_trace = load_trace(args.scheduler_trace)
+        except (OSError, ValueError) as error:
+            parser.error(f"Scheduler replay rejected: {error}")
     session = Session(args.serial_port, args.capture_dir, replays)
-    with ThreadingHTTPServer(("127.0.0.1", args.port), handler(session, args.port)) as http:
+    with ThreadingHTTPServer(("127.0.0.1", args.port), handler(session, args.port, scheduler_trace)) as http:
         print(f"CVA6 dashboard at http://127.0.0.1:{args.port}", flush=True)
         try:
             http.serve_forever()

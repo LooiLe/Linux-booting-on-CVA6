@@ -15,11 +15,16 @@
 \end{enumerate}
 
 \RunIn{Recorded scheduler evidence}
-A local preview from DEMO-002D shows genuine CPU~0 switches for one bounded
-run. Label it as recorded trace evidence and identify the two workers by
-their same-run TIDs. The live UART view displays sampled worker progress,
-IPC and counters. Dashboard import of the recorded switch trace is
-pending. See \hyperref[sec:demo002a]{Appendix D}.
+Open the dashboard's recorded scheduler view after loading the approved
+DEMO-002D bundle. Start at half speed or step through individual switches.
+Use the worker period buttons to inspect both TIDs, the overview and Pan
+slider to move the zoom window, and Fit capture to restore the full span.
+Expand Capture evidence to show the clock and loss counters. The timeline
+includes idle and other tasks. Scheduled intervals can include interrupt
+handling. The live UART view still shows sampled worker progress and IPC
+on its own clock. Offline browser checks passed at both presentation sizes.
+Check readability on the actual display during the rehearsal.
+See \hyperref[sec:demo002a]{Appendix D} and \path{docs/demo-002e-validation.md}.
 
 If the live view is unavailable or inconclusive, verify the original 18,608-byte DEMO-001C executable with its \code{transfer} manifest in a separate scratch directory and run \code{./demo001 --demo}. Use a verified capture excerpt if the target is unavailable. See \path{linux/apps/demo001/README.md} for paced UART transfer and keep the raw captures on the work computer.
 \par
