@@ -34,7 +34,7 @@ Reconcile the SD writer, verification and GPT metadata difference before asserti
 - **DEMO-002D passed.** The tracing kernel booted on the SHA3 v3 Genesys II, all six regression invocations exited zero, and the scheduler run preserved 493 switches with zero loss. An authorized CPU reset restored original FIT autoboot and the Linux 7.1.10 root shell. [Physical validation](demo-002d-validation.md)
 - **DEMO-002E offline integration passed.** The dashboard reconstructed 493 switches and 492 complete intervals with source and CSV agreement. Browser controls and layout passed at both requested resolutions. The personal-computer DEMO-002E manual build produced 77 A4 pages and passed affected-page visual QA. Projector rehearsal and live UART dashboard rehearsal each await authorization. [Integration and manual QA](demo-002e-validation.md)
 
-- **Portable recorded evidence.** The operator approved transfer of the seven-file Stage D scheduling bundle to the personal computer. A verified copy reproduced the accepted interval set and is proposed for private GitHub synchronization. Projector rehearsal remains pending. [Package instructions](../evidence/demo-002d/scheduler/README.md)
+- **DEMO-002E-R3 portable replay passed on the personal computer.** All seven published inputs matched the manifest. The dashboard reproduced the accepted CPU 0 recording and verified the 3.038 ms Worker B interval preceding the switch to Worker A. Desktop Chrome F11 passed. The newly compiled committed manual passed affected-page review. The next action is an audience-distance readability check on the actual presentation display. [Validation and QA](demo-002e-validation.md#demo-002e-r3--personal-computer-portable-replay)
 
 ## Dated history
 

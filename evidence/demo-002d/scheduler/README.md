@@ -1,6 +1,6 @@
 # DEMO-002D recorded CPU 0 scheduler evidence
 
-This bundle contains the exact seven inputs required by the synchronized DEMO-002E importer. The source was the accepted Stage D capture from the work computer. It is authorized for transfer to the operator's personal computer. Repository publication awaits separate approval. The package contains the recorded workload and trace, including task names, process and worker IDs, monotonic timestamps, the target boot ID, and firmware and application provenance hashes. [Run record](../../../docs/demo-002e-validation.md)
+This bundle contains the exact seven inputs required by the synchronized DEMO-002E importer. The source was the accepted Stage D capture from the work computer. The approved bundle was published to the private repository at `3fd5ccfe6c45d377412dfbf46149eb8f578d9d0e` for personal-computer use. The package contains the recorded workload and trace, including task names, process and worker IDs, monotonic timestamps, the target boot ID, and firmware and application provenance hashes. [Run record](../../../docs/demo-002e-validation.md)
 
 ## Verify and launch on Windows
 
