@@ -12,5 +12,12 @@
 \item Separate static verification from measured results. Explain any unresolved failure using \hyperref[sec:12]{Chapter 12}.
 \end{enumerate}
 
+\RunIn{Recorded scheduler evidence}
+A local preview from DEMO-002D shows genuine CPU~0 switches for one bounded
+run. Label it as recorded trace evidence and identify the two workers by
+their same-run TIDs. The live UART view displays sampled worker progress,
+IPC and counters. Dashboard import of the recorded switch trace is
+pending. See \hyperref[sec:demo002a]{Appendix D}.
+
 If the live view is unavailable or inconclusive, verify the original 18,608-byte DEMO-001C executable with its \code{transfer} manifest in a separate scratch directory and run \code{./demo001 --demo}. Use a verified capture excerpt if the target is unavailable. See \path{linux/apps/demo001/README.md} for paced UART transfer and keep the raw captures on the work computer.
 \par

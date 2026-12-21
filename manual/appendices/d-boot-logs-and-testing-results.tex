@@ -233,15 +233,49 @@ The live display still needs an operator check. See
 \href{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/4f4c1bbd615a65ebb2362bbecd465a4212fb5d4f/docs/demo-001p2-validation.md}{\nolinkurl{docs/demo-001p2-validation.md}} for provenance and the work-computer
 capture index.
 
-\section{DEMO-002A scheduler tracing preflight}
+\section{DEMO-002 tracing validation}
 \label{sec:demo002a}
 On baseline Linux 7.1.10, the operator observed CPU~0 online.
 The \code{tracefs} filesystem and scheduler-switch enable file were unavailable. DEMO-002B built \code{7.1.10-quasar-trace} with
 both interfaces present in the compiled kernel. Both FITs passed disposable
-FAT readback with 6,166,528 bytes free. Actual scheduler capture remains pending.
+FAT readback with 6,166,528 bytes free.
 
 DEMO-002C verified a full 3,904,897,024-byte card backup against a separate
 device read. The offline Ubuntu guest added the alternate FIT. Windows
 verified both FITs, GPT and raw firmware, then safely ejected the card. FAT
-free space was 6,166,528 bytes. Experimental boot and tracing remain pending.
-See \path{docs/demo-002c-deployment.md}.
+free space was 6,166,528 bytes. See \path{docs/demo-002c-deployment.md}.
+
+On 21 December 2026, DEMO-002D verified original autoboot, selected the
+tracing FIT in U-Boot, and reached a Buildroot shell on
+\code{7.1.10-quasar-trace}. The six regression invocations exited zero.
+The bounded trace workload also exited zero, reaped its service and
+left zero retained jobs. Both workers completed 43 batches.
+
+\begin{table}[htbp]
+\centering
+\caption{DEMO-002D CPU 0 scheduled intervals}
+\label{tab:demo002d-sched}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Category & TID & Scheduled time (s) \\
+\midrule
+Worker A & 734 & 0.992356 \\
+Worker B & 735 & 0.988009 \\
+Other tasks & & 1.039025 \\
+Idle & 0 & 6.179844 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The trace contained 493 switches and two markers. The buffer stored
+495 of 495 written entries, with zero overruns or dropped events.
+The 492 complete intervals span 9.199234 seconds within the 9.215126-second
+marker window. Partial boundaries cover 15.892 milliseconds.
+The instance requested 1,024 KiB per CPU and reported 1,027 KiB.
+The trace instance was removed after capture.
+An authorized BTN1 reset restored original-FIT autoboot. All three FIT
+component checks passed, and Linux 7.1.10 reached a Buildroot root shell
+with CPU~0 online. Tracefs was absent from \path{/proc/filesystems}.
+The verified APP-001B hello application printed its expected message and
+exited zero after rollback.
+See \path{docs/demo-002d-validation.md} for the run manifest and evidence index.

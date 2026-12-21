@@ -61,6 +61,22 @@ DEMO-001C preserved separate transfer, scripted-run and interactive-mode capture
 
 For DEMO-001P, retain the checksum, command options, IPC timings, worker rows and final counters. The physical regression, default and stepped runs have separate captures. Each refresh queries the two workers sequentially. Atomics, clock reads and IPC add overhead. Compare per-worker progress across rows and use the final counters for aggregate evidence. See \hyperref[sec:demo001p2]{Appendix D}.
 
+\RunIn{Scheduler evidence}
+Capture \code{sched\_switch} in a temporary tracefs instance on the
+experimental kernel. Use the \code{mono} clock, disable overwrite, and
+bracket the checksum-verified workload with begin and end markers. Stop
+tracing before reading the buffer. Preserve the same-run demo log, switch
+trace, event format, buffer statistics, run manifest, checksums and UART
+record together. Verify their sizes and hashes after transfer.
+
+Accept a capture when the markers are ordered, all loss counters are
+zero, stored and written counts agree where available, and consecutive
+switches form a continuous per-CPU PID chain. Identify the two workers
+from the same invocation. Retain idle and other tasks and mark clipped
+boundaries and timestamp ties. Scheduled intervals can include interrupt
+handling. A single capture gives no measurement of tracing overhead or
+scheduler fairness. See \hyperref[sec:demo002a]{Appendix D}.
+
 For boot tests, start timestamped UART capture before programming and retain it through the last verified stage. Include UART settings and link prior records for any controlled retest.
 
 \RunIn{Experiment record} Use one record per run and fill in these fields.

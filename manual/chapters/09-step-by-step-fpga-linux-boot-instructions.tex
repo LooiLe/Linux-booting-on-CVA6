@@ -272,7 +272,25 @@ CPU RESET (BTN1) restarts the processor while retaining the loaded FPGA design. 
 \item Confirm userspace shell access using Section 9.10.
 \end{enumerate}
 
+\RunIn{Dual-FIT selection and rollback}
+On the prepared card, U-Boot normally loads \path{fitImage.itb} from
+\code{mmc 0:2}. For the authorized tracing test, interrupt the countdown
+and inspect \code{printenv}, \code{bdinfo}, \code{mmc info} and
+\code{fatls mmc 0:2}. Confirm both filenames, the expected card and
+the live memory reservations. Load \path{fitImage-tracing.itb} at
+\code{0x90000000} and require exactly 13,825,256 bytes. Run
+\code{iminfo 0x90000000} and confirm the \code{standard} configuration
+and all three component hashes against the build record. Set
+\code{verify yes} with \code{setenv} for the current session and boot
+\code{bootm 0x90000000\#standard}.
 
+At the Buildroot prompt, record the release \code{7.1.10-quasar-trace},
+architecture, online CPUs, boot arguments and memory. Check tracefs
+registration and mount status. Mount it if needed, then inspect
+\path{events/sched/sched_switch/enable}. Preserve all capture evidence
+and remove the trace instance before an authorized BTN1 reset. Let
+U-Boot complete its countdown and verify that the original 13,476,736-byte
+FIT boots Linux 7.1.10. See \hyperref[sec:demo002a]{Appendix D}.
 
 \section{Verifying Successful Boot}
 \label{sec:9.10}

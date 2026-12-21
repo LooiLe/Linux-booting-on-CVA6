@@ -1,6 +1,6 @@
 # Linux bring-up progress
 
-Last updated 2026-12-16.
+Last updated 2026-12-21.
 
 ## Current engineering status
 
@@ -17,7 +17,7 @@ The active experimental baseline is **BOOT-001 — SHA3 v3 hardware compatibilit
 | Linux functionality demo | **DEMO-001C passed on physical SHA3 v3 CVA6.** IPC, two-worker progress, timeouts, cancellation, and clean shutdown were observed in separate UART captures. [Target validation](demo-001c-validation.md) |
 | Presentation manual | DOC-002 reconciles the committed DEMO-001P.2 evidence with the final pre-presentation manual. The DOC-002 source changes await approval. [QA record](doc-002-manual-qa.md) |
 | Live presentation mode | **DEMO-001P.2 runtime passed on physical CVA6.** Default mode took 66.225 s, both workers advanced, all five poll tests passed and stepped mode exited cleanly. Live PuTTY projection check remains pending. [Physical validation](demo-001p2-validation.md) |
-| Host dashboard | DEMO-001V.1R uses Platform, IPC and Workers, with side-by-side worker plots and a labelled CPU-turn example in synthetic replay. An observed switch sequence still requires a scheduler capture. It retains half-speed replay and live display pause with UART capture. Physical dashboard validation awaits separate authorization. [Dashboard design and QA](demo-001v-design.md) |
+| Host dashboard | DEMO-001V.1R uses Platform, IPC and Workers, with side-by-side worker plots and a labelled CPU-turn example in synthetic replay. DEMO-002D supplied a verified physical switch sequence for future dashboard import. It retains half-speed replay and live display pause with UART capture. Physical dashboard validation awaits separate authorization. [Dashboard design and QA](demo-001v-design.md) |
 | Learning | Weeks 1–3 and Week 4 Lessons 1–2 are complete. Week 4 Lesson 3 is in progress. See [learning progress](learning-progress.md). |
 
 ## Blockers and next engineering action
@@ -31,7 +31,8 @@ Reconcile the SD writer, verification and GPT metadata difference before asserti
 - **DEMO-002A accepted.** The operator observed Linux 7.1.10 on CPU 0 with no tracefs registration or sched_switch event. The offline audit established the minimal tracing configuration and dual-FIT approach. [Tracing plan](demo-002-tracing-plan.md)
 - **DEMO-002B accepted.** The isolated RV64 kernel built in 240 s with exit zero. The alternate FIT retained the approved DTB and sanitized initramfs, and the disposable FAT coexistence test passed. [Build report](demo-002b-build-report.md)
 - **DEMO-002C accepted.** The personal computer verified a full physical backup against an independent read, added only the alternate FIT, verified both FITs and unchanged GPT and raw firmware, and safely ejected the card. Windows measured 6,166,528 bytes free after the copy. The physical GPT difference from the generated source remains documented. [Deployment report](demo-002c-deployment.md)
-- **Next engineering action.** Obtain separate authorization for DEMO-002D on the work computer. Validate the tracing boot, application regressions, scheduler capture and original-FIT autoboot rollback. [Work-computer runbook](demo-002c-deployment.md#demo-002d-work-computer-runbook)
+- **DEMO-002D passed.** The tracing kernel booted on the SHA3 v3 Genesys II, all six regression invocations exited zero, and the scheduler run preserved 493 switches with zero loss. An authorized CPU reset restored original FIT autoboot and the Linux 7.1.10 root shell. [Physical validation](demo-002d-validation.md)
+- **Next tracing milestone.** DEMO-002E can use the accepted local trace for separately authorized dashboard import. Consolidated manual compilation and page QA await the approved personal-computer environment. [Tracing plan](demo-002-tracing-plan.md)
 
 ## Dated history
 
