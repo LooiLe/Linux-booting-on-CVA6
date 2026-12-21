@@ -125,3 +125,10 @@ DEMO-002D Stages A–E passed. CPU reset rollback was verified on the loaded SHA
 Consolidated manual source covers the boot, regression, scheduler capture and rollback in Chapter 9, §12.6, Appendix D §D.10 and Appendix E. Source checks covered preserved labels, cross-reference targets, paired environments and whitespace.
 
 The work-computer build command returned WSL_E_DISTRO_NOT_FOUND for Ubuntu-24.04. The Ubuntu registration also failed to start with HCS_E_HYPERV_NOT_INSTALLED, and the host PATH had no XeLaTeX, latexmk or Biber. PDF output, page count and visual QA remain pending in the approved personal-computer environment.
+
+
+### Personal-computer source reconciliation and PDF QA
+
+Fast-forwarded to `b79711429e12e4c16422c80f655f9668e57df5a0`. The 57,807-byte handoff ZIP had local SHA-256 `4d627bbeb5ed9803344c505d338a51b52ea29443b228f19e24662804eead1939`. The operator waived independent sender-digest confirmation. All eight source hashes matched the enclosed inventory, and the sources matched the fetched Git revision after line-ending normalization. Preserved the personal-computer dashboard notes in Chapter 12 and Appendix E. The published work-computer record supplies the physical measurements and evidence identities.
+
+The isolated XeLaTeX, latexmk and Biber review build produced 77 A4 pages and 437,313 bytes, SHA-256 `054ec90dc853eae5dabb7c61637ac13c74682621173cfd694b7e2574ed5044f5`. The final log contained no unresolved references or citations, missing glyphs or overfull boxes. Twelve underfull notices were non-blocking. Visual QA covered PDF pages 4–6 and 47–77, including pagination shifts, boot and rollback instructions, §12.6, §D.10, Table D.5 and Appendix E. The PDF remains local at `build/demo-002d-doc/review/manual/build/main.pdf`. Dashboard trace import remains pending.

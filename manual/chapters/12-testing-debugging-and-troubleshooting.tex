@@ -61,6 +61,8 @@ DEMO-001C preserved separate transfer, scripted-run and interactive-mode capture
 
 For DEMO-001P, retain the checksum, command options, IPC timings, worker rows and final counters. The physical regression, default and stepped runs have separate captures. Each refresh queries the two workers sequentially. Atomics, clock reads and IPC add overhead. Compare per-worker progress across rows and use the final counters for aggregate evidence. See \hyperref[sec:demo001p2]{Appendix D}.
 
+DEMO-001V.1R is a Windows host dashboard for the unchanged target UART output. Replay controls change screen pacing and stage selection while preserving recorded timestamps and values. Pausing the live display leaves target execution and UART capture running. Return to live to view buffered updates. Keep raw captures on the work computer.
+
 \RunIn{Scheduler evidence}
 Capture \code{sched\_switch} in a temporary tracefs instance on the
 experimental kernel. Use the \code{mono} clock, disable overwrite, and

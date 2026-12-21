@@ -32,7 +32,7 @@ Reconcile the SD writer, verification and GPT metadata difference before asserti
 - **DEMO-002B accepted.** The isolated RV64 kernel built in 240 s with exit zero. The alternate FIT retained the approved DTB and sanitized initramfs, and the disposable FAT coexistence test passed. [Build report](demo-002b-build-report.md)
 - **DEMO-002C accepted.** The personal computer verified a full physical backup against an independent read, added only the alternate FIT, verified both FITs and unchanged GPT and raw firmware, and safely ejected the card. Windows measured 6,166,528 bytes free after the copy. The physical GPT difference from the generated source remains documented. [Deployment report](demo-002c-deployment.md)
 - **DEMO-002D passed.** The tracing kernel booted on the SHA3 v3 Genesys II, all six regression invocations exited zero, and the scheduler run preserved 493 switches with zero loss. An authorized CPU reset restored original FIT autoboot and the Linux 7.1.10 root shell. [Physical validation](demo-002d-validation.md)
-- **Next tracing milestone.** DEMO-002E can use the accepted local trace for separately authorized dashboard import. Consolidated manual compilation and page QA await the approved personal-computer environment. [Tracing plan](demo-002-tracing-plan.md)
+- **Next tracing milestone.** DEMO-002E can use the accepted local trace for separately authorized dashboard import. The consolidated manual compiled and passed affected-page QA on the personal computer. The QA follow-up is pending synchronization approval. [Tracing plan](demo-002-tracing-plan.md)
 
 ## Dated history
 
