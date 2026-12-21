@@ -232,3 +232,16 @@ deadline expiry passed separately. The serial capture stayed within 75 columns.
 The live display still needs an operator check. See
 \href{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/4f4c1bbd615a65ebb2362bbecd465a4212fb5d4f/docs/demo-001p2-validation.md}{\nolinkurl{docs/demo-001p2-validation.md}} for provenance and the work-computer
 capture index.
+
+\section{DEMO-002A scheduler tracing preflight}
+\label{sec:demo002a}
+On baseline Linux 7.1.10, the operator observed CPU~0 online.
+The \code{tracefs} filesystem and scheduler-switch enable file were unavailable. DEMO-002B built \code{7.1.10-quasar-trace} with
+both interfaces present in the compiled kernel. Both FITs passed disposable
+FAT readback with 6,166,528 bytes free. Actual scheduler capture remains pending.
+
+DEMO-002C verified a full 3,904,897,024-byte card backup against a separate
+device read. The offline Ubuntu guest added the alternate FIT. Windows
+verified both FITs, GPT and raw firmware, then safely ejected the card. FAT
+free space was 6,166,528 bytes. Experimental boot and tracing remain pending.
+See \path{docs/demo-002c-deployment.md}.

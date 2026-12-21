@@ -26,6 +26,13 @@ After retrieving the dashboard commit, rehearse the dashboard on the work comput
 
 Reconcile the SD writer, verification and GPT metadata difference before asserting byte-for-byte card provenance. Retain APP-001B logs and raw hardware evidence on the work computer. Further board testing requires separate authorization. [Boot validation](boot-validation.md#2026-12-11--boot-001b2-first-linux-to-shell) · [Application validation](app-001b-validation.md)
 
+## DEMO-002 scheduler tracing
+
+- **DEMO-002A accepted.** The operator observed Linux 7.1.10 on CPU 0 with no tracefs registration or sched_switch event. The offline audit established the minimal tracing configuration and dual-FIT approach. [Tracing plan](demo-002-tracing-plan.md)
+- **DEMO-002B accepted.** The isolated RV64 kernel built in 240 s with exit zero. The alternate FIT retained the approved DTB and sanitized initramfs, and the disposable FAT coexistence test passed. [Build report](demo-002b-build-report.md)
+- **DEMO-002C accepted.** The personal computer verified a full physical backup against an independent read, added only the alternate FIT, verified both FITs and unchanged GPT and raw firmware, and safely ejected the card. Windows measured 6,166,528 bytes free after the copy. The physical GPT difference from the generated source remains documented. [Deployment report](demo-002c-deployment.md)
+- **Next engineering action.** Obtain separate authorization for DEMO-002D on the work computer. Validate the tracing boot, application regressions, scheduler capture and original-FIT autoboot rollback. [Work-computer runbook](demo-002c-deployment.md#demo-002d-work-computer-runbook)
+
 ## Dated history
 
 The following entries retain what was known and planned at the time.

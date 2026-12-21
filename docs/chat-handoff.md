@@ -11,6 +11,9 @@
 - **Documentation checkpoint:** DOC-002 reconciles the physical presentation results with the local manual. The revised source awaits approval. [Manual QA record](doc-002-manual-qa.md)
 - **Next engineering action:** Check PuTTY readability on the presentation display and rehearse the verified default and stepped commands. Keep the DEMO-001C fallback and retain raw UART captures on the work computer. [Physical validation](demo-001p2-validation.md)
 
+- **Current DEMO-002 checkpoint:** Reports accepted DEMO-002A/B/C. The verified 13,825,256-byte alternate FIT is already on the safely ejected card. Both FITs, GPT and raw firmware passed Windows readback. The protected full backup stays on the personal computer. [Tracing plan](demo-002-tracing-plan.md) · [Build provenance](demo-002b-build-report.md) · [Physical deployment](demo-002c-deployment.md)
+- **Next experiment:** DEMO-002D requires separate approval on the work computer. Validate experimental boot, application regressions, same-run scheduler capture and original autoboot rollback. The current dashboard supports sampled worker progress. Genuine trace import remains future work. [Work-computer runbook](demo-002c-deployment.md#demo-002d-work-computer-runbook)
+
 Start with [shared project context](project-context.md). For rationale and comparisons, see [engineering decisions](engineering-decisions.md), the [upstream reference audit](upstream-cva6-audit.md), and the [QUASAR fork audit](rtl-audit.md).
 
 ## 2026-12-11 — Technical manual migration approved
