@@ -86,3 +86,13 @@ The corrected run contained no false checksum error or SIGILL. The raw UART stre
 | `build/demo-002e-r2-retest/default-dashboard-state.json` | 32,940 | 7d2dbb4c510db29b45c21e663d25856ad5b70027211973158d045b63741d93cb |
 | `build/demo-002e-r2-retest/stepped-dashboard-state.json` | 16,139 | 942e4c959b55cd878a58af70645b389aa59fb7d5bb85f4538af5816cc5ccc9c1 |
 | `logs/DEMO-002E-R2-RETEST-preflight-20261222-105302-647.log` | 1,844 | e7d91d4c7e2686165a9b5980b6039c38402752a96d7fa8ead393e34df649b209 |
+
+## R2 manual reconciliation on the personal computer
+
+The detached candidate starts at `cd6b2d29adf61b4cc19e6b00faaae2f2efa33359`, including the Lesson 10 and 11 documentation. The 4,546-byte content-only patch has SHA-256 `64b6c033ab84aec662c7c460edcc954f98ff97e8e8bf2d53519c004f1270efa9`. It passed `git apply --check` and changes only the R2 paragraphs in §12.7 and Appendix D. Lesson text, cross-references and bibliography were preserved.
+
+The 14,485-byte original handoff ZIP matches the published Git blob at `5b0c2ec1bd595af6d02f364ce73857ac1941a5dd` with SHA-256 `464c6e126afac5d0526fda5cc93c9ad631c2c39fc8e9bb4f642136cb31abe935`. ZIP integrity and the internal two-file checksum inventory passed. A separately recorded sender size and digest were unavailable. The operator waived the independent sender checksum comparison and accepted the published Git blob and internal checksum inventory as sufficient archive integrity evidence.
+
+Both baseline and integrated manuals built using `latexmk -xelatex main.tex` in Ubuntu 24.04 WSL with Biber. The integrated PDF at `manual/build/demo-002e-r2-doc-qa/integrated/manual/build/main.pdf` has 78 A4 pages, 444,220 bytes and SHA-256 `9042bb417356d1e91e92aefa3319e3218a88bc3b200a5ce8df682adb197f70d7`. It retains 14 chapters, five appendices and the consolidated IEEE references in §14.1. Final logs show zero unresolved references or citations, missing glyphs, overfull boxes or Biber warnings. The 12 underfull notices match the latest committed baseline by diagnostic text.
+
+Extracted text differs on PDF pages 61 and 77. Visual checks covered pages 2–7, 45, 57–62 and 76–78, counted from the cover. The contents and lesson cross-reference retain their destinations. The full §12.7 matrix fits on page 61 with both lesson troubleshooting checks. Appendix D's R2 evidence fits on page 77, and Appendix E remains on page 78. No clipping or overlap was observed. The actual projector check remains deferred.

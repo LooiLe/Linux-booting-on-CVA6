@@ -284,21 +284,36 @@ See \path{docs/demo-002d-validation.md} for the run manifest and evidence index.
 DEMO-002E-R2 verified the original Linux 7.1.10 shell on CPU~0 and
 writable temporary storage. During the transfer preflight, \code{ls}
 received an illegal-instruction signal in libc. The root prompt returned.
-The sender stopped before sending any chunks. The live dashboard tests
-remain pending. The kernel reported illegal-instruction cause 2. The
-approved libc maps the fault PC to a compressed stack adjustment in the
-file, and the reported trap value differs from those bytes. Read-only
-inspection confirmed the advertised compressed ISA and preserved the
-diagnostic. One authorized CPU reset restored the original FIT, and the
-exact loader check then passed. The original trap cause remains open.
+The sender stopped before sending any chunks. The kernel reported
+illegal-instruction cause 2. Bounded read-only procfs and kernel-log
+inspection preserved the diagnostic and confirmed that the target
+advertised C and Zca. Static disassembly of approved libc places
+\code{c.addi16sp} at the reported offset \code{0xceffe}. The trap value
+differs from the bytes in the file. The actual fetched instruction bytes
+and the cause of the original SIGILL remain unconfirmed. One authorized
+BTN1 processor reset restored original FIT autoboot and the Linux 7.1.10
+shell. The exact loader check then passed.
 See \path{docs/demo-002e-r2-diagnosis.md}.
 
-The retry verified all 94 chunks and the target ELF digest. Default
-dashboard playback and display pause passed. The stepped workload exited
-zero, but wrapped command echo triggered a false dashboard error.
-The parser correction passed offline checks and the subsequent physical
-retest. The default and short stepped runs exited zero. All three stepped
-prompts advanced through the dashboard before their automatic deadlines.
-The recorded scheduler handoff preserved its separate source label and
-the live view retained its completed-run status. No SIGILL recurred.
+The retry acknowledged all 94 chunks and verified the target ELF digest.
+In the initial stepped run, a wrapped command-echo fragment triggered a
+false checksum error even though the workload exited zero. The correction
+uses matching run-specific begin and exit markers and preserves the
+SHA-256 gate. Offline validation passed 22 Python tests and both Node
+replay suites. See \path{docs/demo-002e-r2-parser-fix.md}.
+
+The corrected physical retest passed the default and short stepped profiles.
+Both default-run workers completed 438 batches. Display pause froze the view
+while the reader captured eight additional UART lines. Browser automation
+explicitly advanced all three stepped prompts on the physical target.
+The next UART stage markers arrived after 203, 406 and 203 ms, respectively.
+These are browser Advance-to-UART-marker response times. Zero prompts
+advanced automatically. Both runs retained zero jobs, reaped the service and
+reported matching exit status zero. No SIGILL recurred during the accepted
+retest.
+
+The handoff to the earlier DEMO-002D physical scheduler recording passed.
+That view retained its recorded source label and independent replay clock.
+Returning to the live UART view restored its completed-run status.
+Actual projector readability remains untested.
 See \path{docs/demo-002e-r2-validation.md}.

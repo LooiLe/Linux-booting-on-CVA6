@@ -122,9 +122,10 @@ If the display reports a checksum failure, retain the raw UART and timed
 recording. Compare the terminal result with the active run's checksum
 gate, application checks, service reaping and marked exit. Wrapped echoes
 of the former failure token could trigger a false error. The corrected
-dashboard accepts a run-specific response after the checksum gate and
-requires runtime completion evidence for a pass. Stop on a genuine
-checksum rejection or an incomplete run. See \path{docs/demo-002e-r2-parser-fix.md}.
+dashboard retains the SHA-256 gate and requires matching run-specific
+begin and exit markers plus runtime completion evidence for a pass. Stop on
+a genuine checksum rejection or an incomplete run.
+See \path{docs/demo-002e-r2-parser-fix.md}.
 
 Use the following diagnostic cases to identify the next investigation. These are expected fault-isolation paths, not observed BOOT-001 failures.
 
