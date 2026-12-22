@@ -54,6 +54,16 @@ If PID 1 starts without a usable console, inspect getty, init scripts, device no
 
 \RunIn{Linux functionality test} Run \code{demo001 --demo} after transfer verification. Check distinct client and service PIDs and two worker TIDs. Record completed batches, per-worker CPU time and per-thread context-switch counters from the common sampling window. The five finite \code{poll} waits report the actual elapsed times on an empty pipe with its writer open. The application deadline is a separate job result. On CVA6, verify one online CPU and report an inconclusive scheduling sample if the runtime evidence is insufficient. See \path{linux/apps/demo001/README.md}.
 
+\RunIn{Request and reply path} The client process owns the terminal. Its forked child runs the service control thread and starts two POSIX worker threads. Two anonymous pipes carry requests and replies in opposite directions. After \code{fork}, the client keeps the request writer and reply reader, and the child keeps the request reader and reply writer. Each closes its unused inherited ends so a reader can see EOF when the last writer closes. The pipes are nonblocking and close-on-exec. Each 132-byte frame begins with \code{DM01} and carries sixteen big-endian 64-bit fields.
+
+\RunIn{IPC failure} The frame helper polls for readiness, accumulates partial transfers and retries interruptions or temporary unavailability against one monotonic deadline per transfer. The service retries an idle one-second request wait. The client budgets two seconds each for sending and receiving. EOF before a new request ends the service cleanly. A bad header, partial-frame EOF or timeout, or a broken pipe fails the exchange. The client reports the failing command for transport errors. Capture that command, the last response and exit status. A late reply alone gives no job outcome. The empty-pipe timing probe uses a separate pipe.
+
+\RunIn{Job table and worker waits} The service shares eight slots for queued, running and retained terminal jobs. The mutex protects slot allocation, state transitions and final reports. Workers wait on a condition variable and recheck work and shutdown predicates under the mutex after waking. Enqueuing work broadcasts to the workers. Each claims the oldest queued job, releases the mutex to compute, then reacquires it to publish the final report. The control thread also releases the mutex before pipe writes. Running workers check the atomic cancellation flag between batches. Live samples publish completed batches and periodic CPU-time values through separate atomic fields.
+
+\RunIn{Common sampling window} Sampling requires an empty job table. Both workers rendezvous at a condition-variable barrier. The second arrival sets a shared monotonic start and end and wakes the other worker. Each counts only batches completed within that window. On the observed single-hart baseline, the workers execute concurrently by interleaving on one CPU. Use the same-run TIDs and shared window when comparing progress. See \hyperref[sec:demo001p2]{Appendix D} for the limits of the sequential snapshots.
+
+\RunIn{Shutdown check} The client attempts \code{QUIT} and closes both endpoints. The service sets the stop flag, requests cooperative cancellation and wakes the workers. It releases the mutex before calling \code{pthread\_join}, then exits. The client checks and reaps the child using \code{waitpid}. If its two-second reap budget expires, it kills the child, attempts to collect the exit status and reports failure. Check both \code{service\_reaped=PASS} and the overall exit status. A clean child exit can accompany an earlier client failure.
+
 \section{Boot Logs and Evidence}
 \label{sec:12.6}
 
@@ -103,7 +113,7 @@ procedure in \path{tools/demo-dashboard/README.md}.
 
 \RunIn{Disposition} Evidence paths and classes, limitations, and acceptance status (pass, fail, pending or deferred) with scope. Retain original logs in approved locations. See \path{docs/boot-validation.md} and \hyperref[sec:D]{Appendix D}.
 
-\Needspace{12\baselineskip}
+\clearpage
 \section{Troubleshooting Matrix}
 \label{sec:12.7}
 
@@ -142,5 +152,9 @@ Linux panic or missing init & Inspect FIT ramdisk, init permissions and links, E
 PID 1 starts; no usable shell & Check getty, device nodes and initialization logs (\hyperref[sec:12.5]{Section 12.5}). \\
 Shell reached & Record kernel version, CPU, memory, boot arguments and mounts. Verify acceptance using \hyperref[sec:9.7.2]{Section 9.7.2}. \\
 \end{longtable}
+
+\RunIn{DEMO-001 stalls and job state} If the service replies but workers appear idle, check \code{info}, both same-run TIDs and the submitted job IDs before diagnosing a stall. Waiting for work is expected with an empty queue. If \code{sample} reports busy, collect terminal jobs and check that the table is empty. For unexpected state or a full table, query the exact job ID, allow cancellation to reach a batch boundary and collect terminal results to release slots.
+
+\RunIn{DEMO-001 service or shutdown failure} If requests go unanswered, record the failing command, last response and whether the service PID is still present. Use the transport checks in \hyperref[sec:12.5]{Section 12.5}. At shutdown, record the quit response if available, any reap-budget message, \code{service\_reaped} and the overall exit status. A forced termination fails the clean-shutdown check.
 
 \par
