@@ -49,8 +49,8 @@ def command(path, profile, marker):
     if profile not in options:
         raise ValueError("Unknown presentation profile.")
     return (f"if printf '%s  %s\\n' {ELF_SHA} {path} | sha256sum -c -; "
-            f"then {path} {options[profile]}; rc=$?; "
-            "else printf '%s\\n' DEMO_DASHBOARD_CHECKSUM_FAILED; rc=125; fi; "
+            f"then printf '\\n%s\\n' 'DEMO_DASHBOARD_BEGIN_{marker}'; {path} {options[profile]}; rc=$?; "
+            "else rc=125; fi; "
             f"printf '\\nDEMO_DASHBOARD_EXIT_{marker}=%s\\n' \"$rc\"\r").encode("ascii")
 
 
@@ -69,6 +69,9 @@ class Session:
         self.started = 0
         self.deadline = 0
         self.marker = None
+        self.run_began = False
+        self.checks_ok = self.reaped_ok = self.run_failed = False
+        self.allow_steps = False
 
     def reset(self):
         self.events.clear()
@@ -77,6 +80,9 @@ class Session:
         self.last_data = None
         self.step_until = 0
         self.started = self.clock()
+        self.run_began = False
+        self.checks_ok = self.reaped_ok = self.run_failed = False
+        self.allow_steps = False
 
     def emit(self, line, event=None):
         self.cursor += 1
@@ -84,7 +90,7 @@ class Session:
         self.last_data = self.clock()
         if event and event["type"] == "step":
             self.step_until = self.clock() + max(0, event["seconds"] - .75)
-        elif event and event["type"] in ("stage", "checks", "reaped", "exit"):
+        elif event and event["type"] in ("stage", "checks", "reaped", "exit", "error"):
             self.step_until = 0
 
     def replay(self, name):
@@ -96,12 +102,15 @@ class Session:
             return [dict(id=i, at=at, line=line, event=parse(line))
                     for i, (at, line) in enumerate(self.replays[name], 1)]
 
+    def expire_run(self, now):
+        if self.phase == "running" and now >= self.deadline:
+            self.status, self.phase = "Run incomplete. Check the target before reconnecting.", "fault"
+            self.step_until = 0
+
     def poll(self, epoch, after):
         with self.lock:
             now = self.clock()
-            if self.phase == "running" and now >= self.deadline:
-                self.status, self.phase = "Run incomplete. Check the target before reconnecting.", "fault"
-                self.step_until = 0
+            self.expire_run(now)
             reset = epoch != self.epoch or (self.events and after < self.events[0]["id"] - 1)
             return dict(epoch=self.epoch, cursor=self.cursor, reset=bool(reset),
                         events=[e for e in self.events if reset or e["id"] > after],
@@ -110,6 +119,45 @@ class Session:
                         running=self.phase == "running", startable=self.phase == "idle",
                         step=self.phase == "running" and now < self.step_until,
                         age=None if self.last_data is None else round(now - self.last_data, 1))
+
+    def decode_run_line(self, line):
+        """Interpret only responses within the current checksum-gated frame."""
+        value = line.strip()
+        if value == f"DEMO_DASHBOARD_BEGIN_{self.marker}":
+            if self.run_began:
+                self.run_failed = True
+                return parse("DEMO_DASHBOARD_PROTOCOL_ERROR")
+            self.run_began = True
+            return None
+        match = re.fullmatch(r"DEMO_DASHBOARD_EXIT_" + self.marker + r"=(0|[1-9][0-9]{0,2})", value)
+        if match:
+            code = int(match[1])
+            if code > 255:
+                return None
+            if not self.run_began and code == 125:
+                self.status, self.phase = "Target executable checksum failed.", "fault"
+                return dict(type="exit", code=code)
+            if not self.run_began or code == 0 and (self.run_failed or not (self.checks_ok and self.reaped_ok)):
+                self.status, self.phase = "Run incomplete. Valid completion evidence missing.", "fault"
+                return parse("DEMO_DASHBOARD_PROTOCOL_ERROR")
+            self.status = f"Target exited with status {code}"
+            self.phase = "idle" if code == 0 else "fault"
+            return dict(type="exit", code=code)
+        if not self.run_began or value == "DEMO_DASHBOARD_CHECKSUM_FAILED":
+            return None
+        event = parse(line)
+        if event is None or event["type"] == "exit":
+            return None
+        kind = event["type"]
+        if kind == "step" and (not self.allow_steps or self.run_failed):
+            return None
+        if kind == "checks":
+            self.checks_ok = event["ok"]
+        if kind == "reaped":
+            self.reaped_ok = event["ok"]
+        if kind == "error" or kind in ("checks", "reaped") and not event["ok"]:
+            self.run_failed = True
+        return event
 
     def read_serial(self, device, stopped, base):
         framer = Lines()
@@ -127,6 +175,7 @@ class Session:
                         with self.lock:
                             if self.device is not device:
                                 return
+                            self.expire_run(self.clock())
                             if self.phase != "running":
                                 continue
                             if capture_epoch != self.epoch:
@@ -134,18 +183,17 @@ class Session:
                                     replay.close()
                                 replay = base.with_name(f"{base.name}-run-{self.epoch}.jsonl").open("x", encoding="utf-8")
                                 capture_epoch = self.epoch
-                            event = parse(line)
-                            if self.marker and (match := re.fullmatch(
-                                    r"DEMO_DASHBOARD_EXIT_"+self.marker+r"=(\d{1,3})", line.strip())):
-                                code = int(match[1])
-                                event = dict(type="exit", code=code)
-                                self.status = f"Target exited with status {code}"
-                                self.phase = "idle" if code == 0 else "fault"
-                            elif event and event["type"] == "exit":
-                                event = None
-                            replay_line = f"DEMO_DASHBOARD_EXIT={event['code']}" if event and event["type"] == "exit" else line
-                            replay.write(json.dumps([int((self.clock()-self.started)*1000), replay_line])+"\n")
-                            replay.flush()
+                            event = self.decode_run_line(line)
+                            if event and event["type"] == "exit":
+                                replay_line = f"DEMO_DASHBOARD_EXIT={event['code']}"
+                            elif event and event.get("message") == "DEMO_DASHBOARD_PROTOCOL_ERROR":
+                                replay_line = event["message"]
+                            else:
+                                replay_line = line
+                            # Do not reintroduce unframed protocol-looking lines on JSONL replay.
+                            if event is not None or parse(line) is None:
+                                replay.write(json.dumps([int((self.clock()-self.started)*1000), replay_line])+"\n")
+                                replay.flush()
                             self.emit(line, event)
         except (OSError, ValueError) as error:
             with self.lock:
@@ -213,11 +261,14 @@ class Session:
                 marker = secrets.token_hex(8)
                 payload = command(body.get("path"), body.get("profile"), marker)
                 self.reset()
+                self.allow_steps = body["profile"] in ("short", "narrated")
                 self.marker, self.phase, self.status = marker, "running", "Awaiting target telemetry"
                 self.deadline = self.clock() + 120
                 self.write(payload)
             elif action == "advance":
-                if self.phase != "running" or self.clock() >= self.step_until:
+                now = self.clock()
+                self.expire_run(now)
+                if self.phase != "running" or now >= self.step_until:
                     raise ValueError("The target is not waiting at a step prompt.")
                 self.write(b"\r")
                 self.step_until = 0

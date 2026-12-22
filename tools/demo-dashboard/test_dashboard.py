@@ -42,6 +42,13 @@ class Parser(unittest.TestCase):
         self.assertFalse(parse("service_reaped=FAIL")["ok"])
         self.assertTrue(parse("functional_checks=PASS retained_jobs=0")["ok"])
 
+    def test_checksum_failure_token_is_a_whole_line(self):
+        wrapped = "DEMO_DASHBOARD_CHECKSUM_FAILED; rc=125; fi; printf '\\nDEMO_DASHBOARD_EXIT_1234"
+        unwrapped = "# if checksum; then demo; else printf '%s\\n' DEMO_DASHBOARD_CHECKSUM_FAILED; fi"
+        self.assertIsNone(parse(wrapped))
+        self.assertIsNone(parse(unwrapped))
+        self.assertEqual(parse("DEMO_DASHBOARD_CHECKSUM_FAILED")["type"], "error")
+
     def test_documented_and_synthetic(self):
         for name in ("documented","synthetic"):
             records=read_replay(ROOT/"fixtures"/(name+".jsonl"))
@@ -52,6 +59,107 @@ class Parser(unittest.TestCase):
             if name=="documented":
                 self.assertEqual([w["batches"] for w in workers],[438,438])
                 self.assertTrue(all(w["delta"] is None for w in workers))
+
+
+class RunFraming(unittest.TestCase):
+    def setUp(self):
+        self.now = 1
+        self.s = Session(None, None, {}, clock=lambda: self.now)
+        self.s.marker = "current"
+        self.s.phase = "running"
+        self.s.deadline = 100
+
+    def feed(self, *chunks):
+        framer = Lines()
+        events = []
+        for chunk in chunks:
+            for line in framer.feed(chunk):
+                if self.s.phase != "running":
+                    continue
+                event = self.s.decode_run_line(line)
+                self.s.emit(line, event)
+                if event:
+                    events.append(event)
+        return events
+
+    def test_wrapped_echo_and_fragmented_default_success(self):
+        events = self.feed(
+            b"# if printf '...'; then printf '\\n%s\\n' 'DEMO_DASHBOARD_BEGIN_current';\r\r\n",
+            b"DEMO_DASHBOARD_CHECKSUM_FAILED; rc=125; fi; printf '\\nDEMO_DASHBOARD_EXIT_\r\n",
+            b"current=%s\\n' \"$rc\"\r\n/tmp/demo001: OK\r\nDEMO_DASHBOARD_BEG",
+            b"IN_current\r\npresentation_checks=PASS elapsed_ms=66114\r\nservice_reaped=PASS\r\n",
+            b"DEMO_DASHBOARD_EXIT_current=0\r", b"\n")
+        self.assertEqual([event["type"] for event in events], ["checks", "reaped", "exit"])
+        self.assertEqual(events[-1]["code"], 0)
+        self.assertEqual(self.s.phase, "idle")
+
+    def test_checksum_rejection_is_terminal_before_begin(self):
+        # The nonzero result is tied to the current command even without runtime output.
+        events = self.feed(b"DEMO_DASHBOARD_EXIT_old=125\r\nDEMO_DASHBOARD_EXIT_current=125\r\n",
+                           b"DEMO_DASHBOARD_BEGIN_current\r\nDEMO_DASHBOARD_EXIT_current=0\r\n")
+        self.assertEqual(events, [{"type": "exit", "code": 125}])
+        self.assertEqual(self.s.status, "Target executable checksum failed.")
+        self.assertEqual(self.s.phase, "fault")
+
+    def test_nonzero_runtime_exit_never_passes(self):
+        self.feed(b"DEMO_DASHBOARD_BEGIN_current\npresentation_checks=PASS elapsed_ms=5\nservice_reaped=PASS\n")
+        self.assertEqual(self.feed(b"DEMO_DASHBOARD_EXIT_current=125\n"), [{"type": "exit", "code": 125}])
+        self.assertEqual(self.s.status, "Target exited with status 125")
+        self.assertEqual(self.s.phase, "fault")
+
+    def test_zero_exit_requires_current_runtime_evidence(self):
+        for prefix in (b"", b"DEMO_DASHBOARD_BEGIN_current\n",
+                       b"DEMO_DASHBOARD_BEGIN_current\npresentation_checks=PASS elapsed_ms=5\n",
+                       b"DEMO_DASHBOARD_BEGIN_current\npresentation_checks=FAIL elapsed_ms=5\n"
+                       b"presentation_checks=PASS elapsed_ms=6\nservice_reaped=PASS\n",
+                       b"DEMO_DASHBOARD_BEGIN_current\nDEMO_DASHBOARD_BEGIN_current\n"
+                       b"presentation_checks=PASS elapsed_ms=5\nservice_reaped=PASS\n"):
+            with self.subTest(prefix=prefix):
+                self.setUp()
+                events = self.feed(prefix + b"DEMO_DASHBOARD_EXIT_current=0\n")
+                self.assertEqual(events[-1]["type"], "error")
+                self.assertEqual(self.s.phase, "fault")
+
+    def test_stale_and_malformed_markers_wait_then_expire(self):
+        events = self.feed(
+            b"DEMO_DASHBOARD_BEGIN_old\nEnter to advance, or auto-advance in 3 s.\n"
+            b"presentation_checks=PASS elapsed_ms=5\nservice_reaped=PASS\nDEMO_DASHBOARD_EXIT_old=0\n"
+            b"DEMO_DASHBOARD_BEGIN_current\nDEMO_DASHBOARD_EXIT=0\n"
+            b"DEMO_DASHBOARD_EXIT_current=0 junk\nDEMO_DASHBOARD_EXIT_current=999\n")
+        self.assertEqual(events, [])
+        self.assertEqual(self.s.phase, "running")
+        self.now = 101
+        status = self.s.poll(-1, 0)
+        self.assertFalse(status["running"])
+        self.assertFalse(status["startable"])
+        self.assertFalse(status["step"])
+
+    def test_stepped_manual_and_auto_advance(self):
+        from unittest.mock import Mock
+        self.s.allow_steps = True
+        self.s.device = Mock()
+        self.s.device.write.side_effect = len
+        prompt = b"Enter to advance, or auto-advance in 3 s.\n"
+        self.feed(prompt)
+        with self.assertRaises(ValueError):
+            self.s.control({"action": "advance"})
+        self.feed(b"DEMO_DASHBOARD_BEGIN_current\n", prompt)
+        self.assertTrue(self.s.poll(-1, 0)["step"])
+        self.s.control({"action": "advance"})
+        self.s.device.write.assert_called_once_with(b"\r")
+        with self.assertRaises(ValueError):
+            self.s.control({"action": "advance"})
+        self.feed(b"2. Live workers\n", prompt)
+        self.now = 4
+        self.assertFalse(self.s.poll(-1, 0)["step"])
+        with self.assertRaises(ValueError):
+            self.s.control({"action": "advance"})
+        self.feed(b"3. Timeouts\n", prompt)
+        self.assertTrue(self.s.poll(-1, 0)["step"])
+        self.feed(b"4. Cleanup\npresentation_checks=PASS elapsed_ms=5\nservice_reaped=PASS\n",
+                  b"DEMO_DASHBOARD_EXIT_current=0\n")
+        self.assertFalse(self.s.poll(-1, 0)["step"])
+        self.assertEqual(self.s.phase, "idle")
 
 
 class Control(unittest.TestCase):

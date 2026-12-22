@@ -42,6 +42,8 @@ The timeline shows scheduled time on CPU 0, including idle and unrelated tasks. 
 
 ## Work-computer live rehearsal after separate authorization
 
+The corrected R2 retest passed live default playback, display pause, all three short-profile Advance prompts and the recorded scheduler handoff. Actual projector readability remains deferred. [R2 validation](../../docs/demo-002e-r2-validation.md)
+
 Install the pinned dependency into a local virtual environment. Use the workplace-approved wheel or package source. For offline installation, acquire the approved PySerial wheel separately and run the second command with `--no-index --find-links C:\approved\wheels`. The wheel is outside the Git package.
 
 ```powershell

@@ -280,7 +280,7 @@ Keep IPC and worker-progress controls. In recorded-trace mode, stage navigation 
 | DEMO-002D | Physical validation record covers experimental shell, application regressions, accepted scheduler evidence and original autoboot recovery. [Evidence](demo-002d-validation.md) |
 | DEMO-002E | Offline import and browser QA passed. Rehearsal on the presentation display awaits separate authorization. [Validation](demo-002e-validation.md) |
 
-Planning estimate after approval is half to one day for isolated build/FIT and review, one day for the card backup and boot window, and one to two days for physical validation, capture and rollback. DEMO-002E completed the offline import and browser checks. Projector and COM rehearsal await separate authorization. [Integration evidence](demo-002e-validation.md) Reassess if card access, trace loss, boot or resource gates fail. Retain the validated DEMO-001P.2 and DEMO-001C presentation fallbacks. Secure boot remains a separate milestone.
+Planning estimate after approval is half to one day for isolated build/FIT and review, one day for the card backup and boot window, and one to two days for physical validation, capture and rollback. DEMO-002E completed the offline import and browser checks. The corrected R2 physical UART retest passed, including the recorded scheduler handoff. Projector readability remains deferred. [R2 validation](demo-002e-r2-validation.md) [Integration evidence](demo-002e-validation.md) Reassess if card access, trace loss, boot or resource gates fail. Retain the validated DEMO-001P.2 and DEMO-001C presentation fallbacks. Secure boot remains a separate milestone.
 
 ## 9. Manual and synchronization scope
 

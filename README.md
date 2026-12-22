@@ -8,7 +8,7 @@ On 2026-12-11, SHA3 v3 booted the upstream CVA6 SDK deployment to a Buildroot ro
 
 DEMO-001P.2 passed the default and stepped presentation modes on 2026-12-14. The next step is the live PuTTY display check. DEMO-001C remains the validated fallback. Secure Linux boot follows the presentation. Cryptographic benchmarking and accelerator integration are deferred. [Presentation validation](docs/demo-001p2-validation.md) · [Shared project context](docs/project-context.md)
 
-DEMO-002D validated the tracing-kernel boot, application regressions, physical scheduler capture and processor-reset rollback to the original Linux 7.1.10 FIT. DEMO-002E verified offline dashboard replay of the accepted CPU 0 trace. Projector and live UART rehearsal await separate authorization. [Physical validation](docs/demo-002d-validation.md) · [Dashboard integration](docs/demo-002e-validation.md)
+DEMO-002D validated the tracing-kernel boot, application regressions, physical scheduler capture and processor-reset rollback to the original Linux 7.1.10 FIT. DEMO-002E verified offline dashboard replay of the accepted CPU 0 trace. The corrected R2 live UART retest passed default and stepped playback, manual Advance and the recorded scheduler handoff. Actual projector readability remains deferred. [R2 validation](docs/demo-002e-r2-validation.md) [Physical validation](docs/demo-002d-validation.md) · [Dashboard integration](docs/demo-002e-validation.md)
 
 ## Live documentation
 

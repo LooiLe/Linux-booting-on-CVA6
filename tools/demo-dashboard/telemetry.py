@@ -93,7 +93,8 @@ def parse(line):
         return dict(type="exit", code=int(m[1]))
     if m := re.fullmatch(r"Enter to advance, or auto-advance in (\d+) s\.", line):
         return dict(type="step", seconds=int(m[1]))
-    if line.startswith(("IPC failed ", "Live sample exceeded ", "Running status was not captured",
-                        "live_worker_progress=INCONCLUSIVE", "DEMO_DASHBOARD_CHECKSUM_FAILED")):
+    if line in ("DEMO_DASHBOARD_CHECKSUM_FAILED", "DEMO_DASHBOARD_PROTOCOL_ERROR") or line.startswith((
+            "IPC failed ", "Live sample exceeded ", "Running status was not captured",
+            "live_worker_progress=INCONCLUSIVE")):
         return dict(type="error", message=line)
     return None

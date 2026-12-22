@@ -279,3 +279,26 @@ with CPU~0 online. Tracefs was absent from \path{/proc/filesystems}.
 The verified APP-001B hello application printed its expected message and
 exited zero after rollback.
 See \path{docs/demo-002d-validation.md} for the run manifest and evidence index.
+
+\par
+DEMO-002E-R2 verified the original Linux 7.1.10 shell on CPU~0 and
+writable temporary storage. During the transfer preflight, \code{ls}
+received an illegal-instruction signal in libc. The root prompt returned.
+The sender stopped before sending any chunks. The live dashboard tests
+remain pending. The kernel reported illegal-instruction cause 2. The
+approved libc maps the fault PC to a compressed stack adjustment in the
+file, and the reported trap value differs from those bytes. Read-only
+inspection confirmed the advertised compressed ISA and preserved the
+diagnostic. One authorized CPU reset restored the original FIT, and the
+exact loader check then passed. The original trap cause remains open.
+See \path{docs/demo-002e-r2-diagnosis.md}.
+
+The retry verified all 94 chunks and the target ELF digest. Default
+dashboard playback and display pause passed. The stepped workload exited
+zero, but wrapped command echo triggered a false dashboard error.
+The parser correction passed offline checks and the subsequent physical
+retest. The default and short stepped runs exited zero. All three stepped
+prompts advanced through the dashboard before their automatic deadlines.
+The recorded scheduler handoff preserved its separate source label and
+the live view retained its completed-run status. No SIGILL recurred.
+See \path{docs/demo-002e-r2-validation.md}.
