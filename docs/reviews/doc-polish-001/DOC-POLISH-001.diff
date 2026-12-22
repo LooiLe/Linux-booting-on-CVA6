@@ -1,0 +1,936 @@
+--- a/manual/appendices/b-build-commands-and-scripts.tex
++++ b/manual/appendices/b-build-commands-and-scripts.tex
+@@ -23,6 +23,7 @@
+ Inspect U-Boot and FIT & \hyperref[sec:9.5]{Section 9.5} & FIT metadata, runtime placement and loading output \\
+ Check kernel and DTB & \hyperref[sec:9.6]{Section 9.6} & Kernel integrity, configuration, and decoded hardware description \\
+ Check initramfs and shell & \hyperref[sec:9.7]{Section 9.7} & Archive contents, PID 1 and serial shell evidence \\
++Verify the interactive shell & \hyperref[sec:9.10]{Section 9.10} & Target release, PID 1 and interactive command status \\
+ Prepare media & \hyperref[sec:9.8]{Section 9.8} & Authorized writer, destination and readback record \\
+ \end{longtable}
+ 
+--- a/manual/appendices/c-hardware-and-software-configuration.tex
++++ b/manual/appendices/c-hardware-and-software-configuration.tex
+@@ -52,4 +52,28 @@
+ \end{longtable}
+ 
+ See \hyperref[sec:D]{Appendix D} for artifact verification and deployment identity.
++
++
++\section{Approved deployment and artifact manifest}
++\label{sec:artifact-manifest}
++Obtain \path{BOOT-001-deployment.zip} from the private engineering repository at
++\href{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/40f04fe1573745d1a76b3587393e9cce9100ce7f/BOOT-001-deployment.zip}{deployment commit 40f04fe}.
++Use an account with repository access or request the same verified ZIP through the approved project transfer channel. Stop at the acquisition gate if neither is available.
++
++\begin{description}
++\item[Approved ZIP] 64,250,822 bytes. SHA-256
++\path{1bd20ec48e2481c1a3bfe7f01745de9bce32707b47da969bf19ae048879a1edd}.
++The project verified 41 files and 40 entries in \path{SHA256SUMS.txt}. Read \path{DEPLOYMENT.md} and \path{build-manifest.txt} for package-relative paths and verify the extracted files before use.
++\item[FPGA bitstream] \path{hardware/ariane_xilinx.bit}, 11,443,738 bytes. SHA-256
++\path{cc6cb2ea8ee118ab946f59c622069d040102f046dff4c6ff553643e9aa042863}.
++Vivado 2025.2 produced this recovered SHA3 v3 file for part \code{7k325tffg900}. Vivado loads it into the FPGA, including its embedded ROM. The recovered executable ROM bytes matched two saved netlists. Complete immutable RTL provenance and independent identification of the loaded design remain open.
++\item[Approved SD derivative] \path{images/sdcard.img}, 36,175,872 bytes. SHA-256
++\path{44c5a933ccba3224695d29a1ea75c9ad26341c1cd4b13e13f9657d9052c51ea8}.
++The SDK genimage configuration produces a protective MBR and GPT. ROM reads partition 1 and U-Boot reads FAT partition 2. Verify the raw payload, FAT contents and GPT before deployment. The later physical card has different GPT header metadata.
++\item[SDK build outputs] Under \path{install64_genesys2/}, \path{fw_payload.elf} supports host inspection. Its flat \path{fw_payload.bin} is the ROM input on partition 1 and contains the embedded \path{u-boot.bin}. The Linux \path{Image.gz}, packaged \path{u-boot.dtb} and \path{rootfs.cpio.gz} are inputs to host \code{mkimage}. The kernel unpacks the CPIO into initramfs and runs \path{/init}. Inspect the FIT configuration and compare extracted bytes to inputs before copying it into FAT. Compare raw firmware bytes to partition 1 and the FAT image to partition 2.
++\item[Original and derivative] The original SDK initramfs includes generated SSH host keys. The approved derivative removes the four keypairs and rebuilds the archive, FIT, FAT and SD image in separate staging. Kernel, Linux DTB and raw firmware are unchanged. The startup script regenerates host keys during boot. Use the original and derivative size/hash tables in \ManualAccess{sdk-build-report.md}; verify deployment files against the approved ZIP manifest.
++\item[Configuration inputs] The SDK and recursive submodule revisions above select the board configuration, patches and Buildroot recipe. Preserve the effective Buildroot and Linux \code{.config} files and package manifests with each build. Record the actual compiler, ABI, device tree and packaging configuration for candidate images.
++\end{description}
++\ManualAccess{boot-001a-git-transfer.md} records the transfer verification. Access for each new reader depends on repository or approved transfer access.
++
+ \par
+--- a/manual/appendices/d-boot-logs-and-testing-results.tex
++++ b/manual/appendices/d-boot-logs-and-testing-results.tex
+@@ -120,200 +120,19 @@
+ \href{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/dd8e3eccd16ea243957af2e63e9c3e1304306b8a/docs/app-001b-validation.md}{APP-001B validation record}.
+ The pass applies to this executable and its dynamic runtime path.
+ 
+-\section{DEMO-001A offline capability verification}
+-\label{sec:demo001a-evidence}
+ 
+-The generated Linux configuration matched the deployment copy byte for byte.
+-It enables futexes and procfs and disables POSIX message queues, System V IPC
+-and high-resolution timers. The SDK cross-linked a small API probe with
+-\code{-pthread} against the deployed glibc ABI. The probe was inspected on
+-the host as part of this offline checkpoint. The later
+-\hyperref[sec:demo001c-evidence]{DEMO-001C run} exercised the integrated tests on
+-the board. See \path{docs/demo-001-design.md} for hashes and test criteria.
+-
+-\section{DEMO-001B host implementation and validation}
+-\label{sec:demo001b-host}
+-
+-Native WSL tests verified prime counts, framed IPC, bounded job accounting,
+-two workers, explicit cancellation, deadline expiry and child reaping.
+-The timed pipe waits returned zero for all five requested durations.
+-The stripped RV64 LP64D executable and its numbered UART chunks were
+-verified on the host. See \path{docs/demo-001b-host-validation.md} for
+-measurements and checksums. Physical results are reported in the next section.
+-
+-\section{DEMO-001C physical functionality validation}
++\section{Related experiment evidence and recovery}
+ \label{sec:demo001c-evidence}
+-
+-On 14 December 2026, all 65 UART chunks reconstructed the approved 18,608-byte
+-Linux executable on the SHA3 v3 target and passed SHA-256 verification.
+-The client and service PIDs were 159 and 160. Workers 161 and 162 each
+-completed five batches in the shared 400 ms interval on one online CPU.
+-Their CPU times were 134,955,280 and 133,198,120 ns. Voluntary counters
+-stayed at 12 and 8. Involuntary counters rose from 5 to 27 and from 7 to 26.
+-These aggregates support interleaved progress on one CPU. Individual
+-scheduling order and slice duration were outside the measurement.
+-
+-Requests of 5, 10, 25, 100 and 500 ms returned zero from \texttt{poll},
+-with measured times of 7,054, 18,333, 28,348, 108,956 and 509,979 microseconds.
+-All five returned zero event flags and zero interruptions. Each time reflects one
+-observation under the ordinary scheduler. Worst-case latency remains unmeasured.
+-Limits of 100 and 1,000 yielded 25 and 168 primes. A status query returned
+-\texttt{running} in 10,662 microseconds. Cooperative deadline expiry,
+-cancellation and subsequent work passed. The interactive command path was
+-tested through scripted stdin. Both runs reaped the service and returned exit
+-status zero. The raw UART captures stay on the work computer.
+-See \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/demo-001c-validation.md}.
+-
+-\section{DEMO-001P presentation-mode host validation}
+-\label{sec:demo001p-host}
+-
+-Native WSL and single-CPU-affinity tests exercised the live presentation
+-mode. The default 20-second worker sample adds periodic progress publication
+-and client status requests. The original controlled 400 ms experiment remains
+-separate. The presentation's pipe timing table reports the current run's
+-observations. The separately checksummed RV64 ELF and UART package were
+-verified offline. See \path{docs/demo-001p-host-validation.md} for the host
+-results and the next section for the subsequent physical run.
+-
+-\section{DEMO-001P.2 physical presentation validation}
+ \label{sec:demo001p2}
+-
+-On 14 December 2026, the verified 26,800-byte presentation executable
+-passed on the SHA3 v3 CVA6 target with one online CPU. Regression
+-\code{--demo}, default presentation and stepped presentation all returned
+-exit status zero with no retained jobs and successful child reaping.
+-The original DEMO-001C controlled 400 ms result remains in
+-\hyperref[sec:demo001c-evidence]{§D.7}. The new default presentation took
+-66.225 s overall and used a separate instrumented 20 s worker window.
+-The stepped run took 7.287 s with a six-second sample and immediate Enter at
+-each of the three prompts.
+-
+-\begin{table}[htbp]
+-\centering
+-\caption{DEMO-001P.2 default target worker observations}
+-\label{tab:demo001p2-workers}
+-\begin{tabular}{rrrrll}
+-\toprule
+-TID & Final row (ms) & Batches & CPU (ms) & Voluntary & Involuntary \\
+-\midrule
+-1248 & 20,182 & 438 & 8,889 & 12 to 12 (+0) & 11 to 952 (+941) \\
+-1249 & 20,189 & 438 & 8,878 & 11 to 11 (+0) & 11 to 944 (+933) \\
+-\bottomrule
+-\end{tabular}
+-\end{table}
+-
+-The client received 60 rows per worker. Final-row times include the delay
+-until the client received each response. The rows are sequential IPC snapshots
+-and the CPU sample can lag the batch count. Counter baselines and finals include
+-measurement-boundary overhead. The results support interleaved progress on one
+-CPU. Individual scheduling order and slice lengths remain unmeasured.
+-
+-\begin{table}[htbp]
+-\centering
+-\caption{Elapsed open-writer empty-pipe waits on CVA6}
+-\label{tab:demo001p2-poll}
+-\begin{tabular}{rrrr}
+-\toprule
+-Requested (ms) & Regression ($\mu$s) & Default ($\mu$s) & Stepped ($\mu$s) \\
+-\midrule
+-5 & 13,382 & 14,445 & 14,275 \\
+-10 & 18,133 & 18,519 & 18,229 \\
+-25 & 28,339 & 28,367 & 28,506 \\
+-100 & 108,542 & 108,088 & 108,343 \\
+-500 & 510,004 & 509,958 & 508,688 \\
+-\bottomrule
+-\end{tabular}
+-\end{table}
+-
+-All \code{poll} return values, event flags and interruption counts were zero.
+-These are individual elapsed observations. Worst-case latency and fixed timer
+-rounding were outside the measurement. Cancellation and cooperative job
+-deadline expiry passed separately. The serial capture stayed within 75 columns.
+-The live display still needs an operator check. See
+-\href{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/4f4c1bbd615a65ebb2362bbecd465a4212fb5d4f/docs/demo-001p2-validation.md}{\nolinkurl{docs/demo-001p2-validation.md}} for provenance and the work-computer
+-capture index.
+-
+-\section{DEMO-002 tracing validation}
+ \label{sec:demo002a}
+-On baseline Linux 7.1.10, the operator observed CPU~0 online.
+-The \code{tracefs} filesystem and scheduler-switch enable file were unavailable. DEMO-002B built \code{7.1.10-quasar-trace} with
+-both interfaces present in the compiled kernel. Both FITs passed disposable
+-FAT readback with 6,166,528 bytes free.
+-
+-DEMO-002C verified a full 3,904,897,024-byte card backup against a separate
+-device read. The offline Ubuntu guest added the alternate FIT. Windows
+-verified both FITs, GPT and raw firmware, then safely ejected the card. FAT
+-free space was 6,166,528 bytes. See \path{docs/demo-002c-deployment.md}.
+-
+-On 21 December 2026, DEMO-002D verified original autoboot, selected the
+-tracing FIT in U-Boot, and reached a Buildroot shell on
+-\code{7.1.10-quasar-trace}. The six regression invocations exited zero.
+-The bounded trace workload also exited zero, reaped its service and
+-left zero retained jobs. Both workers completed 43 batches.
+-
+-\begin{table}[htbp]
+-\centering
+-\caption{DEMO-002D CPU 0 scheduled intervals}
+-\label{tab:demo002d-sched}
+-\begin{tabular}{@{}lrr@{}}
+-\toprule
+-Category & TID & Scheduled time (s) \\
+-\midrule
+-Worker A & 734 & 0.992356 \\
+-Worker B & 735 & 0.988009 \\
+-Other tasks & & 1.039025 \\
+-Idle & 0 & 6.179844 \\
+-\bottomrule
+-\end{tabular}
+-\end{table}
+-
+-The trace contained 493 switches and two markers. The buffer stored
+-495 of 495 written entries, with zero overruns or dropped events.
+-The 492 complete intervals span 9.199234 seconds within the 9.215126-second
+-marker window. Partial boundaries cover 15.892 milliseconds.
+-The instance requested 1,024 KiB per CPU and reported 1,027 KiB.
+-The trace instance was removed after capture.
+-An authorized BTN1 reset restored original-FIT autoboot. All three FIT
+-component checks passed, and Linux 7.1.10 reached a Buildroot root shell
+-with CPU~0 online. Tracefs was absent from \path{/proc/filesystems}.
+-The verified APP-001B hello application printed its expected message and
+-exited zero after rollback.
+-See \path{docs/demo-002d-validation.md} for the run manifest and evidence index.
+-
+-\par
+-DEMO-002E-R2 verified the original Linux 7.1.10 shell on CPU~0 and
+-writable temporary storage. During the transfer preflight, \code{ls}
+-received an illegal-instruction signal in libc. The root prompt returned.
+-The sender stopped before sending any chunks. The kernel reported
+-illegal-instruction cause 2. Bounded read-only procfs and kernel-log
+-inspection preserved the diagnostic and confirmed that the target
+-advertised C and Zca. Static disassembly of approved libc places
+-\code{c.addi16sp} at the reported offset \code{0xceffe}. The trap value
+-differs from the bytes in the file. The actual fetched instruction bytes
+-and the cause of the original SIGILL remain unconfirmed. One authorized
+-BTN1 processor reset restored original FIT autoboot and the Linux 7.1.10
+-shell. The exact loader check then passed.
+-See \path{docs/demo-002e-r2-diagnosis.md}.
+-
+-The retry acknowledged all 94 chunks and verified the target ELF digest.
+-In the initial stepped run, a wrapped command-echo fragment triggered a
+-false checksum error even though the workload exited zero. The correction
+-uses matching run-specific begin and exit markers and preserves the
+-SHA-256 gate. Offline validation passed 22 Python tests and both Node
+-replay suites. See \path{docs/demo-002e-r2-parser-fix.md}.
+-
+-The corrected physical retest passed the default and short stepped profiles.
+-Both default-run workers completed 438 batches. Display pause froze the view
+-while the reader captured eight additional UART lines. Browser automation
+-explicitly advanced all three stepped prompts on the physical target.
+-The next UART stage markers arrived after 203, 406 and 203 ms, respectively.
+-These are browser Advance-to-UART-marker response times. Zero prompts
+-advanced automatically. Both runs retained zero jobs, reaped the service and
+-reported matching exit status zero. No SIGILL recurred during the accepted
+-retest.
+-
+-The handoff to the earlier DEMO-002D physical scheduler recording passed.
+-That view retained its recorded source label and independent replay clock.
+-Returning to the live UART view restored its completed-run status.
+-Actual projector readability remains untested.
+-See \path{docs/demo-002e-r2-validation.md}.
++The application functionality and presentation results remain in
++\ManualAccess{demo-001c-validation.md} and \ManualAccess{demo-001p2-validation.md}.
++The tracing kernel and alternate FIT were verified offline in
++\ManualAccess{demo-002b-build-report.md}. The later card backup passed an
++independent comparison and the FAT-only deployment preserved GPT and raw
++firmware on that card. This does not close original-image readback.
++An authorized CPU reset restored the baseline FIT and Linux 7.1.10 shell.
++See \ManualAccess{demo-002c-deployment.md} and
++\ManualAccess{demo-002d-validation.md}. Scheduler data and replay evidence
++remain with the corresponding experimental records, including
++\ManualAccess{demo-002e-r2-validation.md}.
+--- a/manual/appendices/e-technical-presentation-materials.tex
++++ b/manual/appendices/e-technical-presentation-materials.tex
+@@ -1,31 +1,12 @@
+-\chapter{Technical Presentation Materials}
++\chapter{Engineering Handover Checklist}
+ \label{sec:E}
+ 
+-\RunIn{Demonstration plan} DEMO-001P.2 passed on the target. Use the observed results in \hyperref[sec:demo001p2]{Appendix D}. Verify legibility on the actual PuTTY presentation display before the talk.
+-
+-\RunIn{Host dashboard} DEMO-001V.1R presents Platform, IPC and Workers in a local Windows browser. Job outcomes and timeout measurements are available in Technical details. For narrated replay, start at half speed and advance manually. Keep the replay source label visible. Live display pause buffers UART observations while the FPGA continues running. See \path{tools/demo-dashboard/README.md}.
+-
+ \begin{enumerate}
+-\item Identify the FPGA configuration and approved deployment artifacts.
+-\item Walk through the autonomous boot stages using \hyperref[sec:A]{Appendix A}.
+-\item Confirm the existing serial shell and verify the ELF against the presentation manifest. Use 115200 8N1, no flow control, at least 80 columns and enough scrollback for the IPC stage. Start a fresh UART capture.
+-\item Run \code{./demo001 --present} for the default sequence or \code{./demo001 --present --step --duration 15 --sample 6} for the tested stepped profile. Press Enter at prompts. The short profile auto-advances after three seconds at each prompt. Use \code{./demo001 --present --step} for longer narration.
+-\item Show both worker rows, the observed pipe waits and the separate job deadline. After exit, immediately record \code{echo \$?} and check the reaping result.
+-\item Separate static verification from measured results. Explain any unresolved failure using \hyperref[sec:12]{Chapter 12}.
++\item Record the board, powered configuration source, approved bitstream and package identities from Appendix~\ref{sec:C}.
++\item Identify the authorized card and serial connection. Record the source image hash, writer settings, verification scope and output log.
++\item Follow Chapter~\ref{sec:9}. Retain serial evidence from ROM to shell. Record each confirmed transition and any deviation.
++\item Preserve the original FIT, firmware, approved bitstream and a verified recovery image. Record the recovery method and its last verification.
++\item Link the setup, captures, discrepancies and acceptance results from Appendix~\ref{sec:D}. Track open repeatability and provenance evidence separately.
+ \end{enumerate}
+-
+-\RunIn{Recorded scheduler evidence}
+-On the presentation computer, verify the portable bundle at
+-\path{evidence/demo-002d/scheduler/} and launch the recorded dashboard
+-using \path{tools/demo-dashboard/README.md}. Start at half speed or step through individual switches.
+-Use the worker period buttons to inspect both TIDs, the overview and Pan
+-slider to move the zoom window, and Fit capture to restore the full span.
+-Expand Capture evidence to show the clock and loss counters. The timeline
+-includes idle and other tasks. Scheduled intervals can include interrupt
+-handling. The live UART view still shows sampled worker progress and IPC
+-on its own clock. Offline browser checks passed at both presentation sizes.
+-Check readability on the actual display during the rehearsal.
+-See \hyperref[sec:demo002a]{Appendix D} and \path{docs/demo-002e-validation.md}.
+-
+-If the live view is unavailable or inconclusive, verify the original 18,608-byte DEMO-001C executable with its \code{transfer} manifest in a separate scratch directory and run \code{./demo001 --demo}. Use a verified capture excerpt if the target is unavailable. See \path{linux/apps/demo001/README.md} for paced UART transfer and keep the raw captures on the work computer.
+-\par
++Historical application and dashboard procedures remain in
++\path{linux/apps/demo001/README.md} and \path{tools/demo-dashboard/README.md}.
+--- a/manual/chapters/01-introduction-and-project-scope.tex
++++ b/manual/chapters/01-introduction-and-project-scope.tex
+@@ -13,6 +13,15 @@
+ JTAG-assisted application execution does not demonstrate autonomous boot. Follow \hyperref[sec:9]{Chapter 9} to establish the firmware-to-userspace boot chain and \hyperref[sec:12]{Chapter 12} to isolate failures.
+ 
+ \RunIn{Approved target} BOOT-001 uses the recovered SHA3 v3 compatibility design on Genesys II and the pinned upstream OpenHW CVA6 SDK \cite{ref2}. The pristine upstream hardware baseline and the separate QUASAR ML-DSA accelerator integration remain independent milestones. Full immutable RTL provenance is unresolved.
++
++
++\paragraph{Route A: approved prebuilt artifacts.}
++Use the manifest in Appendix~\ref{sec:C}, verify the deployment package, and follow the common Chapter~\ref{sec:9} deployment and shell checks.
++\paragraph{Route B: software build.}
++Prepare the Linux build host in Chapter~\ref{sec:6}. Use the pinned SDK in Chapter~\ref{sec:9}, qualify the image, then join the same deployment and shell checks. Use the recovered approved bitstream for either route.
++\paragraph{Learning and development.}
++Read Chapters 2--5 for hardware and boot handoffs, then Chapters 10--12 for changes and diagnosis.
++
+ 
+ \section{Bring-up Checklist}
+ \label{sec:1.2}
+--- a/manual/chapters/02-cva6-architecture-and-fpga-platform.tex
++++ b/manual/chapters/02-cva6-architecture-and-fpga-platform.tex
+@@ -276,7 +276,7 @@
+ 
+ File-based audit (9 December 2026): Repository commit 6b745583\allowbreak{}1b469fc9\allowbreak{}cfc857f3\allowbreak{}43d2d993\allowbreak{}4d3a940b contains hardware/ariane\_xilinx.bit (11,443,738 bytes; SHA-256 cc6cb2ea\allowbreak{}8ee118ab\allowbreak{}946f59c6\allowbreak{}22069d04\allowbreak{}0102f046\allowbreak{}dff4c6ff\allowbreak{}553643e9\allowbreak{}aa042863). Header identifies part 7k325tffg900, Vivado version 2025.2 and timestamp 2026/11/10 05:57:16 (timezone unspecified). These are header and file-byte observations reported by the local audit, not proof of the RTL revision or runtime hardware configuration.
+ 
+-The transferred firmware/baremetal/linker.ld defines a 64 KiB software allocation at 0x80000000 with stack top 0x80010000; it does not establish physical DRAM capacity. start.S sets the stack pointer, calls main and loops; no explicit BSS clearing or privilege setup is present. The transferred hash\_bench.elf is x86-64 and cannot execute on CVA6. The matching RISC-V ELF, effective OpenOCD configurations and hardware design sources remain to be recovered. No new board experiment was performed.
++Historical standalone application and debugger records are indexed in \ManualAccess{hardware-audit.md}.
+ 
+ Historical baseline clarification (9 December 2026): The user reports that the current FPGA design uses upstream OpenHW CVA6, not the customised QUASAR fork. An audit of the QUASAR fork at 94192db3\allowbreak{}c8a5b408\allowbreak{}38070402\allowbreak{}c19b2605\allowbreak{}35789153 identified candidate reference settings (RV64/Sv39, hart 0, 50 MHz clock, 25 MHz nominal timebase and 1 GiB DDR at 0x80000000), but none establishes the configuration of the recovered bitstream. The accelerator, fork-specific address map and ROM handoff findings must not be attributed to the active board without matching upstream build evidence. This earlier report is superseded for BOOT-001 by the approved SHA3 v3 compatibility baseline; see the subsequent implementation audit and \hyperref[sec:9.3]{§9.3}.
+ 
+--- a/manual/chapters/04-complete-linux-boot-sequence.tex
++++ b/manual/chapters/04-complete-linux-boot-sequence.tex
+@@ -72,7 +72,7 @@
+ 
+ The separate OpenHW CVA6 Platform project also supports Genesys II but employs a different hardware and software integration.
+ 
+-The final implementation manual must identify the actual SoC configuration, memory map, firmware versions, boot media layout and source-code revisions used by the target hardware.
++Use \hyperref[sec:C]{Appendix C} to identify the recovered hardware, selected memory map and software pins. \hyperref[sec:D]{Appendix D} records the evidence and unresolved provenance.
+ 
+ \section[Hardware Dependencies and Peripheral Initialization During Boot]{Hardware Dependencies and\\Peripheral Initialization During Boot}
+ \label{sec:4.8}
+@@ -162,4 +162,33 @@
+ Verification should include the hardware memory map, Boot ROM source, OpenSBI platform configuration, U-Boot driver configuration, Linux device tree and relevant boot logs.
+ 
+ Where source-level evidence is unavailable, the behavior should be recorded as unverified rather than assumed.
++
++
++\section{Handoff and evidence reference}
++\begin{description}
++\item[Configuration to ROM] The bitstream configures the core, interconnect,
++MIG, peripherals and embedded ROM. After reset release, ROM runs in M-mode.
++ROM serial output establishes ROM execution; the log does not directly show
++DDR calibration signals or the programming operation.
++\item[ROM to OpenSBI] ROM uses SPI and GPT partition 1 and copies flat
++firmware to DDR at \code{0x80000000}. Its incoming hart ID and ROM FDT
++register values are recovered-source findings. The UART records the GPT
++ranges, image copy completion and OpenSBI 1.7 startup.
++\item[OpenSBI to U-Boot] OpenSBI remains resident and exposes SBI services.
++The banner reported next address \code{0x80200000} and S-mode. U-Boot
++2026.04 then reported its card and DRAM. A banner without the next stage
++calls for payload, privilege and relocation checks.
++\item[U-Boot to Linux] U-Boot reads the FIT from the FAT partition, checks
++the three component digests, and passes the selected device tree and
++ramdisk information to Linux. The observed read was 13,476,736 bytes and
++took about 56 seconds. Linux enters at \code{0x80200000} after U-Boot has
++relocated. Comparison with the host manifest is separate from the FIT
++integrity checks.
++\item[Linux to shell] Linux 7.1.10 initialized its SBI, interrupts and
++\code{ttyS0} console, unpacked the initramfs and ran \path{/init}. The
++Buildroot login and successful shell commands verified interactive
++userspace. Missing init and missing login have separate checks in Chapter 12.
++\end{description}
++See \ManualAccess{boot-validation.md} for UART line ranges and evidence classes.
++
+ \par
+--- a/manual/chapters/05-boot-components-boot-rom-opensbi-u-boot-and-linux.tex
++++ b/manual/chapters/05-boot-components-boot-rom-opensbi-u-boot-and-linux.tex
+@@ -457,15 +457,18 @@
+ 
+ \RunIn{CVA6 reference flow}Distinguish the Boot ROM device tree from the DTB packaged in the Linux FIT image. The final DTB supplied to Linux must match the implemented SoC. See \hyperref[sec:10]{Chapter 10} for register ranges, interrupts, driver matching and source references.
+ 
++
++The ROM's embedded FDT accompanies the ROM-to-OpenSBI handoff. U-Boot can use a control FDT for its own hardware discovery. The Linux-bound FDT comes from the selected FIT, even though the SDK input is named \path{u-boot.dtb}. At Linux entry, inspect the final FDT passed in \code{a1} and account for U-Boot fixups. Linux expects the boot hart ID in \code{a0} and \code{satp=0} \cite{ref12}. The ROM register values in Appendix A are static findings for an earlier handoff.
++
++
+ \section{Relationship Between Boot Components}
+ \label{sec:5.6}
+ 
+-\begin{itemize}[leftmargin=1.65em]
+-\item Why each component exists.
+-\item Dependencies between components.
+-\item Which components remain resident after boot.
+-\item Which components can be replaced or omitted.
+-\item Whether Linux can boot without U-Boot.
+-\item Whether Linux can run without OpenSBI on the target platform.
+-\end{itemize}
++In BOOT-001 the ROM loads OpenSBI and its embedded U-Boot payload from
++partition~1. U-Boot loads the FIT from partition~2 and prepares the
++kernel handoff. Linux runs with OpenSBI resident to provide SBI services.
++A replacement bootloader would need to load the same inputs and satisfy
++the Linux entry contract. Replacing OpenSBI likewise requires firmware
++that supplies the required SBI services. Neither substitution has been
++validated for BOOT-001. See \hyperref[sec:13.4]{Section 13.4} for alternatives.
+ \par
+--- a/manual/chapters/06-toolchain-and-development-environment.tex
++++ b/manual/chapters/06-toolchain-and-development-environment.tex
+@@ -44,4 +44,23 @@
+ \label{sec:6.8}
+ 
+ On the personal computer, establish the pinned Linux/WSL2 SDK workspace, initialize submodules and verify dependencies, compiler architecture and generated ELF files (\hyperref[sec:9.2]{§9.2}). Record environment settings, source revisions and output paths. Transfer only approved, checksummed deployment artifacts to the work computer. Keep original SDK outputs and derived deployment images separate.
++
++
++\RunIn{Verification · fresh host}
++Use Ubuntu 24.04 on WSL2 with the checkout on its ext4 filesystem. Verify
++Git, Make, GCC and the standard Buildroot host checks before starting a long
++build. Check the pinned SDK README and Buildroot host dependency list for the
++package set; resolve missing packages on the host before retrying. From Ubuntu 24.04, the pinned SDK README specifies these host packages:
++\begin{verbatim}
++sudo apt-get update
++sudo apt-get install make gcc g++ file git wget cpio unzip rsync bc \
++  bzip2 autoconf libssl-dev libgnutls28-dev
++\end{verbatim}
++Use an approved host with network access and enough free ext4 storage for
++downloads, toolchain, sources and outputs. Buildroot reports missing host
++tools before the component build. Resolve those checks before retrying.
++Use the compiler generated under \path{build64_genesys2/host/bin} and run
++its \code{-dumpmachine} and \code{--print-sysroot} from the build host.
++The verified compiler targeted \code{riscv64-buildroot-linux-gnu}.
++
+ \par
+--- a/manual/chapters/09-step-by-step-fpga-linux-boot-instructions.tex
++++ b/manual/chapters/09-step-by-step-fpga-linux-boot-instructions.tex
+@@ -30,12 +30,6 @@
+ Media and authorization & Compatible erasable microSD, Windows-connected reader, approved writer and operation-specific authorization. Complete the relevant steps in \hyperref[sec:9.3]{Sections 9.3}–\hyperref[sec:9.9]{9.9}. \\
+ \end{longtable}
+ 
+-\RunIn{Archive evidence} \code{ml-\allowbreak{}dsa\_\allowbreak{}run\_\allowbreak{}cva6.\allowbreak{}zip} contains main.c, Makefile, \code{user\_\allowbreak{}settings.\allowbreak{}h}, \code{HOWTO\_\allowbreak{}RUN.\allowbreak{}md}, commands.txt, findings.txt and historical SHA-2/SHA-3 evaluation reports. Inspection of \code{build/\allowbreak{}hash\_\allowbreak{}bench.\allowbreak{}elf} identified an x86-64 executable, likely a host verification build; it must not be loaded onto CVA6.
+-
+-\RunIn{Compiler configuration} The Makefile specifies riscv64-unknown-elf-gcc, rv64imac, lp64, a freestanding build and custom link.ld, excluding standard startup files and libraries. CPU\_FREQ\_MHZ defaults to 50 MHz, which is a software setting rather than a measurement of the hardware clock. The compiler ISA does not establish the processor's full ISA, privilege modes or MMU configuration. Linux userspace requires a compatible Linux-target toolchain and C library.
+-
+-\RunIn{Compatibility gate} Confirm the recovered bitstream identity and compare its ISA, privilege support, MMU, DRAM, UART, timer, interrupts, SD interface and Boot ROM contract against the SDK and both FDTs. The static SHA3 v3 audit supports the nominal boot contract; runtime compatibility and actual programmed design still require physical verification \cite{ref4}.
+-
+ \RunIn{Implementation strategy} Preserve the working bitstream. Build the complete SDK once, then inspect OpenSBI, U-Boot, Linux and the root filesystem using Sections 9.4–9.7. After the hardware compatibility gate, use the verified SD layout for the first autonomous boot; use Vivado, OpenOCD and GDB for recovery or fault isolation as needed. Reserve non-overlapping live memory ranges and defer ML-DSA integration until baseline Linux boot is stable \cite{ref12}.
+ 
+ \RunIn{Recovery inputs} Retain the original FPGA implementation records, actual target benchmark ELF and effective OpenOCD configuration where available. The transferred linker.ld and start.S establish bare-metal software conventions, not physical DRAM capacity. Resolve debug-specific gaps before debugger attachment; they do not require rebuilding the approved offline-verified deployment.
+@@ -43,6 +37,25 @@
+ 
+ 
+ \ManualFigure[htbp]{build-deploy}{Reference build and BOOT-001 derivative. Offline checks apply to the identified artifacts. See \hyperref[sec:D]{Appendix D} for the observed board result.}{fig:build-workflow}[SDK build and BOOT-001 deployment]
++
++
++\RunIn{Required · Route A}
++Retrieve the ZIP and bitstream identified in Appendix~\ref{sec:C}. On Windows,
++use \code{Get-FileHash -Algorithm SHA256} for the ZIP, then extract to a
++new directory. Follow the package's \path{DEPLOYMENT.md} to verify the
++40 manifest entries, including \path{hardware/ariane_xilinx.bit} and \path{images/sdcard.img}.
++For example, from the extracted package root on Linux use
++\code{sha256sum --strict --check SHA256SUMS.txt}. Treat the ZIP documentation
++as a dated transfer snapshot; use the current boot procedure below. Stop
++on a mismatch. Once the compatibility gate in Chapter~\ref{sec:8} passes,
++continue with \hyperref[sec:9.8]{boot media preparation}.
++
++\RunIn{Required · Route B}
++Build from pinned sources below. Use the known-good bitstream and qualify
++the deployment image at the same gate. Component inspection in the following
++sections is advanced except where needed to establish the candidate's identity
++or resolve a failure.
++
+ 
+ \section{Building the Complete CVA6 SDK Image}
+ \label{sec:9.2}
+@@ -66,6 +79,38 @@
+ Build baseline: SDK commit 267794df\allowbreak{}a2e21746\allowbreak{}17195112\allowbreak{}97f6a57a\allowbreak{}4e7eb939; Buildroot pin 72d9d4fa\allowbreak{}636a371e\allowbreak{}f9eb99c9\allowbreak{}2a735ce9\allowbreak{}f6d829d5 \cite{ref44}. Inspect fw\_payload.elf, fw\_payload.bin, U-Boot, Image.gz, DTB, rootfs.cpio.gz, fitImage.itb and install64\_genesys2/sdcard.img. Compare the SDK compiler ISA extensions with actual hardware support before deployment. A reference build can proceed offline; do not flash or execute it until compatibility is established.
+ 
+ Verified reference build (10 December 2026): Codex reports successful exit 0 from make XLEN=64 BOARD=genesys2 in Ubuntu 24.04.3 LTS WSL2 (ext4), working directory \code{/\allowbreak{}home/\allowbreak{}looile/\allowbreak{}quasar-\allowbreak{}cva6-\allowbreak{}sdk-\allowbreak{}267794d}. SDK and Buildroot pins remain unchanged; GCC 14.4.0, OpenSBI 1.7, U-Boot 2026.04 and Linux 7.1.10. Install cpio, unzip and autoconf if absent. An interrupted kernel build (exit 130) resumed successfully without cleaning or configuration changes. See \hyperref[sec:D]{Appendix D} for the artifact verification record.
++
++
++\RunIn{What the SDK build produces}
++The board and XLEN select the Genesys II RV64 configuration. Buildroot
++prepares the Linux host tools and cross-compiler, builds the configured
++kernel and target packages, and produces the root filesystem. The SDK's
++firmware integration embeds the built U-Boot binary in OpenSBI's payload.
++The SDK packages the Linux kernel, board DTB and CPIO archive in the FIT,
++then places raw firmware and the FAT boot volume into the GPT image.
++The install directory contains deployable files and intermediate inputs.
++In the pinned SDK, the top-level \path{Makefile} selects
++\path{build64_genesys2/} and \path{install64_genesys2/}.
++Under \path{configs/genesys2/}, \path{buildroot64_defconfig} selects the toolchain,
++kernel, rootfs and OpenSBI firmware type; \path{uboot64_defconfig} selects
++the boot command and buffer. The same board directory contains
++\path{linux64_defconfig}, \path{cv64a6_imafdc_sv39.dts} and \path{genimage.cfg}.
++At the SDK root, \path{post_image.sh} expands \path{fitImage.its.template},
++invokes the host \code{mkimage}, and passes the board config to Buildroot's
++\path{support/scripts/genimage.sh}. An existing Buildroot \path{.config}
++is reused by the top-level build. For an independent build use a fresh
++output directory so the pinned board defconfig is applied. See \ManualAccess{upstream-cva6-audit.md} for inspected
++lines and revisions.
++\RunIn{Verification · deployment promotion}
++Keep original outputs separate. For the approved derivative, stage only
++the recorded CPIO changes, preserve archive metadata, regenerate FIT and FAT,
++then reconstruct the SD image with the pinned packaging configuration.
++Compare the three FIT payloads, both GPT partitions, and the manifest.
++The verified derivative removes four SDK-provided SSH host keypairs and
++retains runtime key generation. If reproduction of the repack cannot be
++verified, deploy the approved Route A image or qualify the new candidate
++as a separate build. See \ManualAccess{sdk-build-report.md}.
++
+ 
+ \section{Preparing the FPGA and Debug Environment}
+ \label{sec:9.3}
+@@ -223,10 +268,6 @@
+ 
+ On 11 December 2026, APP-001B verified the 6,248-byte RV64 Linux PIE after a paced UART transfer to the SHA3 v3 system. The operator ran the application from the volatile \texttt{/tmp} filesystem and recorded \texttt{Hello from CVA6 Linux!} followed by exit status zero. See \hyperref[sec:app001b-evidence]{Appendix D}.
+ 
+-After authorized UART delivery and checksum verification, run \code{./demo001 --demo} from the target scratch directory. Record the transcript, exit status and child reap result. Run \code{./demo001} for interactive job submission, status, collection and cancellation. DEMO-001C passed on the physical SHA3 v3 board after target SHA-256 verification. See \hyperref[sec:demo001c-evidence]{Appendix D} for results, \hyperref[sec:12.5]{Section 12.5} for the IPC and worker checks, and \path{linux/apps/demo001/README.md} for the operating procedure.
+-
+-The separate DEMO-001P executable passed target regression, default and stepped operation. Verify it against the presentation manifest before running \code{./demo001 --present}. Use \hyperref[sec:E]{Appendix E} for the rehearsal and fallback procedure and \hyperref[sec:demo001p2]{Appendix D} for the measured results.
+-
+ After the baseline serial shell is validated, use the SDK-generated Linux-target compiler in build64\_genesys2/host/bin. Confirm the exact executable with the host directory listing and query its target triple, ISA, ABI and sysroot. Do not reuse the bare-metal linker script, startup assembly or unknown-elf compiler. Build a minimal C program that returns normally from main before porting the cryptographic benchmark. Use file and readelf -h -l -A -d on the resulting ELF to inspect RV64 architecture, ISA attributes, ABI, program interpreter and shared-library dependencies. Compare these with the approved root filesystem and verified hardware; static linking does not eliminate ISA requirements. \cite{ref31}
+ 
+ For repeatable deployment, use a version-controlled Buildroot root filesystem overlay for prebuilt test files or a Buildroot package for source-based applications. Do not modify the approved baseline image or the transient target directory as the permanent solution. Generate a separate derivative through the integrated SDK packaging workflow; record configuration, application source revision, hashes and image checks. Keep the approved BOOT-001 deployment unchanged until baseline validation is complete. \cite{ref31}
+@@ -251,9 +292,35 @@
+ \end{enumerate}
+ 
+ 
+-For the separately approved DEMO-002C experiment, the baseline card was
+-backed up and only the alternate tracing FIT was added to the existing FAT
+-partition. See \hyperref[sec:demo002a]{Appendix D} for readback evidence.
++
++\RunIn{Verification · proposed readback procedure}
++Identify the removable disk before and after inserting it. In PowerShell use
++\code{Get-Disk} and match the new entry by number, capacity and device identity.
++Exclude boot and system disks. In the approved image writer select the verified
++derivative, then the matching physical disk. Stop if the device is ambiguous.
++Record the writer version and result. Compare the first 36,175,872 bytes against
++the approved source using an independent readback when available, and document
++any GPT metadata adjustment separately with partition and FIT comparisons.
++A writer completion report alone gives no independent readback evidence.
++For the documented Windows approach, close programs using the card and
++reidentify it by size, logical sector size and partition identity. Use a
++read-only raw handle and measured device length, reject short reads, and
++save to a new authorized local backup. Repeat the full-device read and
++require matching lengths and SHA-256 values with an independent read of
++the backup file. Stop if read-only access or stable device identity cannot
++be established. See \ManualAccess{demo-002c-deployment.md} for the
++verified later-card method and its scope.
++
++On WSL/Linux, compare the approved image with the same-length prefix of
++the independently captured backup file. The following reads two ordinary
++files from the current directory; use the verified backup and image paths.
++\begin{verbatim}
++cmp -n 36175872 sdcard.img card-backup.img
++\end{verbatim}
++Expect no output and exit zero for identical bytes. A mismatch requires
++separate GPT, raw firmware and FAT/FIT checks before reusing that card.
++The original BOOT-001 write has no independent prefix comparison.
++Eject safely and decline any Windows format prompt.
+ 
+ \section{Booting Linux on the FPGA}
+ \label{sec:9.9}
+@@ -265,39 +332,43 @@
+ \begin{enumerate}[leftmargin=1.65em]
+ \item With the board off, insert the verified card using the approved board procedure. The latest operator/Codex Phase 3 handoff reports JP5 in QSPI mode; onboard flash content is unknown. Obtain operation-specific authorization for direct volatile SHA3 v3 programming rather than assuming the power-on design matches. Keep Ethernet disconnected because the revised rootfs retains an empty root password field.
+ \item Reconfirm J15 UART enumeration (previously COM3); configure PuTTY 115200 baud, 8N1, no flow control, All session output to a fresh local log. Begin capture before deliberate FPGA programming and keep terminal TX idle during startup.
+-\item Program the verified bitstream with Vivado.
+-\item After separately authorized power-on and FPGA loading, use CPU RESET (BTN1) only if a new processor boot is required and authorized. Do not confuse it with PROG (BTN2), which clears FPGA configuration. The prior direct Vivado load did not survive power-off.
++\item Power on the board while capturing UART output. In Vivado Hardware Manager, open the detected local target and confirm the device part against Appendix C. Select Program Device, browse to the verified bitstream and wait for a successful programming result. Record the device, selected filename and result before interpreting UART output.
++\item After FPGA loading, use CPU RESET (BTN1) only if a new processor boot is required and authorized. Do not confuse it with PROG (BTN2), which clears FPGA configuration. The prior direct Vivado load did not survive power-off.
+ \item Check for OpenSBI and U-Boot banners and inspect errors before continuing.
+ \item Verify the ROM SD load, OpenSBI, U-Boot FAT/FIT loading, Linux entry and userspace in sequence. Record the last verified stage, complete log location, configuration and image hashes; isolate the first failing transition before changing artifacts. Offline verification is not hardware acceptance. Project-specific procedure and evidence: \url{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/main/docs/boot-validation.md} (BOOT-001B.2 entry conditions).
+ \item Confirm userspace shell access using Section 9.10.
+ \end{enumerate}
+ 
+-\RunIn{Dual-FIT selection and rollback}
+-On the prepared card, U-Boot normally loads \path{fitImage.itb} from
+-\code{mmc 0:2}. For the authorized tracing test, interrupt the countdown
+-and inspect \code{printenv}, \code{bdinfo}, \code{mmc info} and
+-\code{fatls mmc 0:2}. Confirm both filenames, the expected card and
+-the live memory reservations. Load \path{fitImage-tracing.itb} at
+-\code{0x90000000} and require exactly 13,825,256 bytes. Run
+-\code{iminfo 0x90000000} and confirm the \code{standard} configuration
+-and all three component hashes against the build record. Set
+-\code{verify yes} with \code{setenv} for the current session and boot
+-\code{bootm 0x90000000\#standard}.
+-
+-At the Buildroot prompt, record the release \code{7.1.10-quasar-trace},
+-architecture, online CPUs, boot arguments and memory. Check tracefs
+-registration and mount status. Mount it if needed, then inspect
+-\path{events/sched/sched_switch/enable}. Preserve all capture evidence
+-and remove the trace instance before an authorized BTN1 reset. Let
+-U-Boot complete its countdown and verify that the original 13,476,736-byte
+-FIT boots Linux 7.1.10. See \hyperref[sec:demo002a]{Appendix D}.
++
++\RunIn{Advanced · recovery}
++Keep the baseline FIT and raw firmware available. An alternate FIT can be
++staged under a different name on verified FAT partition 2 after checking free
++space and backing up the card. Verify both files and unchanged GPT and raw
++firmware after the copy. Select the alternate at the U-Boot prompt for one
++session after checking \code{bdinfo}, \code{printenv} and \code{fatls mmc 0:2}.
++Use the reviewed load range and verify the selected configuration and component
++digests. Leave the persistent environment and default filename intact.
++DEMO-002D verified a processor-reset return to original FIT autoboot.
++For a healthy Linux shell, use a clean shutdown supported by the target init
++configuration before power-off. A complete orderly shutdown and cold restart
++remain separate verification tasks. Directly programmed FPGA configuration is
++volatile, so reload the approved bitstream after power loss.
++See \ManualAccess{demo-002c-deployment.md} and \ManualAccess{demo-002d-validation.md}.
+ 
+ \section{Verifying Successful Boot}
+ \label{sec:9.10}
+ 
+-\RunIn{Pre-load verification} Inspect firmware ELF architecture, entry and PT\_LOAD segments with file and readelf -h -l -A -W. Resolve relative addresses against the verified ROM loading contract before checking physical ranges. Check all live regions against verified DRAM and firmware reservations. Record SHA-256 checksums and inspect FIT and DTB metadata.
+-
+-\RunIn{Debugger-assisted execution} GDB load uses the executable's loading information. A raw binary requires an independently verified load address and entry point. Preserve the hart ID, device-tree pointer and processor state required by each boot stage. Static inspections establish image consistency, not successful hardware execution \cite{ref12}, \cite{ref28}.
++\RunIn{Advanced verification · candidate or fault isolation} Inspect firmware ELF architecture, entry and PT\_LOAD segments with file and readelf -h -l -A -W. Resolve relative addresses against the verified ROM loading contract before checking physical ranges. Check all live regions against verified DRAM and firmware reservations. Record SHA-256 checksums and inspect FIT and DTB metadata.
++
++\RunIn{Advanced · debugger-assisted execution} GDB load uses the executable's loading information. A raw binary requires an independently verified load address and entry point. Preserve the hart ID, device-tree pointer and processor state required by each boot stage. Static inspections establish image consistency, not successful hardware execution \cite{ref12}, \cite{ref28}.
++
++\RunIn{Required verification · target Linux}
++After the Buildroot login and shell prompt, record the target identity and
++userspace state. Compare the release with the approved baseline, confirm
++RV64, identify PID 1 and check that an interactive command succeeds.
++\ManualListing{TARGET LINUX · baseline acceptance}{listings/09-shell-acceptance.txt}
++If Linux starts but the shell check fails, preserve UART output and use
++the init and console checks in Chapter~\ref{sec:12}.
+ 
+ \RunIn{Acceptance criteria} Before each run, define the configuration, start condition, permitted intervention, required observation and pass threshold for each applicable stage. For repeatability, specify the restart type and required number of successful runs in advance. Test in sequence and record the last verified stage and first discrepancy. Mark untested criteria pending or deferred as applicable. A stage passes only within the scope of its recorded evidence. Use the record in \hyperref[sec:12.6]{Section 12.6}.
+ 
+@@ -316,16 +387,13 @@
+ \endfoot
+ \bottomrule
+ \endlastfoot
+-M0 & Reproduce the historical bare-metal hash benchmark and capture GDB results. & Historically reported; reproduction pending. \\
+-M1 & Match the bitstream to its RTL revision and verify DDR3 readiness, reset and Boot ROM operation. & ROM execution observed; independent FPGA load identity and DDR calibration remain open. \\
+-M2 & Capture the OpenSBI banner during autonomous SD boot or an appropriately configured JTAG-assisted test. Verify the firmware entry state. & OpenSBI banner and next-stage values captured; incoming ROM registers remain static findings. \\
+-M3 & Confirm U-Boot supervisor-mode handoff, interactive prompt and boot-image loading. & Autoboot, FIT checks and kernel handoff captured; interactive prompt untested. \\
++M1 & Verify the approved bitstream digest, record programming and observe ROM startup. & ROM execution observed; independent FPGA load identity and DDR calibration remain open. \\
++M2 & Capture the OpenSBI banner during autonomous SD boot. & OpenSBI banner and next-stage values captured; incoming ROM registers remain static findings. \\
++M3 & Observe U-Boot autoboot and successful loading and checking of the selected FIT. & Autoboot, FIT checks and kernel handoff captured; interactive prompt untested. \\
+ M4 & Capture early console output and successful Linux initialization. & Early kernel initialization and the serial console captured. \\
+ M5 & Reach a functional shell. Record uname, /proc/cpuinfo and /proc/meminfo. & First shell PASS. Basic commands captured; full survey pending. \\
+ M6 & Repeat boot from the SD layout after CPU RESET without a GDB load. & One warm restart operator-confirmed. Formal repeatability pending; cold boot deferred. \\
+-M7 & Validate Linux accelerator access after stabilizing the baseline. & Deferred. \\
+-M8 & Verify Linux IPC, worker progress, timeouts and shutdown using DEMO-001. & Physical run passed. See \hyperref[sec:demo001c-evidence]{Appendix D}. \\
+-M9 & Verify the extended DEMO-001P presentation and capture live measurements. & Runtime passed. Live display check pending. \\
++
+ \end{longtable}
+ 
+ \RunIn{Fault isolation} If JTAG-assisted boot succeeds but autonomous boot fails, prioritise reset, Boot ROM, SD/SPI communication, partition layout, firmware placement and handoff. Compare the bytes and entry state produced by both loading methods.
+--- a/manual/chapters/10-linux-kernel-configuration-and-device-tree.tex
++++ b/manual/chapters/10-linux-kernel-configuration-and-device-tree.tex
+@@ -75,7 +75,7 @@
+ 
+ The CVA6 APU reference design includes hardware such as UART, SPI, interrupt controllers and DDR3 memory, but software compatibility depends on the selected FPGA design, kernel version, device-tree contents and enabled drivers \cite{ref4}, \cite{ref15}.
+ 
+-The final manual must verify the hardware descriptions against the selected reference implementation and source-code revisions.
++Compare the effective hardware description against the selected implementation and source revisions before promoting a candidate.
+ 
+ \RunIn{Pre-deployment checks}Compare the effective DTB with the RTL address decode, peripheral inclusion parameters, CPU ISA and MMU configuration, DDR capacity, interrupt routing, clock frequencies and firmware reservations.
+ 
+@@ -100,4 +100,77 @@
+ \end{itemize}
+ 
+ A working bootloader console does not guarantee a working Linux console.
++
++
++\section{Build and qualify a separate candidate}
++Use a separate patched Linux source and object directory with a copy of the
++effective SDK kernel configuration. The offline DEMO-002B record gives the
++exact patch, configuration digest and GCC wrapper. Persist configuration
++changes in a reviewed configuration fragment or a maintained board config.
++Use \code{olddefconfig} to resolve dependencies and review the effective diff.
++First change only the kernel local version to identify the exercise.
++On the WSL build host, set \code{SRC}, \code{OBJ} and \code{CROSS} to the
++isolated source, object directory and verified cross-compiler prefix.
++\begin{verbatim}
++make -C "$SRC" O="$OBJ" ARCH=riscv CROSS_COMPILE="$CROSS" olddefconfig
++make -C "$SRC" O="$OBJ" ARCH=riscv CROSS_COMPILE="$CROSS" kernelrelease
++make -C "$SRC" O="$OBJ" ARCH=riscv CROSS_COMPILE="$CROSS" Image.gz
++\end{verbatim}
++The expected outputs are the selected release string and
++\path{arch/riscv/boot/Image.gz} under the object directory.
++Check the effective config and \code{gzip -t}. Keep the verified DTB and
++ramdisk in the first candidate. Repack a copied SDK FIT source template with
++host \code{mkimage -f}, resolving its input paths relative to the staging
++directory. Compare the selected configuration, load and entry and all three
++payloads against the intended inputs before deployment.
++
++\RunIn{Untested · isolated DTB exercise}
++Start with \path{configs/genesys2/cv64a6_imafdc_sv39.dts} and the board
++configuration at the pinned SDK revision. Confirm which recipe generated
++the exact FIT DTB before editing. In a fresh isolated SDK checkout at the
++same pin, change the root DTS model string only and retain the source
++diff. Run the integrated \code{make XLEN=64 BOARD=genesys2} from the SDK
++root on the Linux build host. The pinned Buildroot configuration selects
++that board DTS and enables the U-Boot DTB output. Retrieve
++\path{install64_genesys2/u-boot.dtb} from this separate build. Use only
++that DTB for the alternate FIT exercise and keep the known-good firmware,
++kernel and deployment ramdisk. Compare decoded baseline and candidate blobs with
++\code{dtc -I dtb -O dts}; the model should be the only intended change.
++Preserve the kernel and ramdisk bytes, rebuild the FIT and use the alternate
++FIT path in Chapter 9. Verify the model under
++\path{/sys/firmware/devicetree/base/model} if exposed, then restore the
++baseline. If the SDK DTB source or build rule cannot be mapped to the
++verified blob, stop this exercise and establish that mapping first.
++\ManualAccess{demo-002b-build-report.md} establishes the isolated kernel
++and packaging precedent; the model change remains proposed.
++
++\section{Component rebuild and deployment matrix}
++The FIT-only rows use a separate candidate on FAT partition 2 after the
++compatibility checks above. Preserve the baseline FIT and verify its
++selection after rollback. Raw firmware or layout changes require a separately
++qualified image and recovery copy. A whole-card reflash is the baseline
++recovery method when the GPT or raw firmware must be restored; a qualified
++partition-specific updater is a separate procedure. Rebuild targets for
++unqualified component-only paths follow the pinned integrated SDK recipe.
++\begin{longtable}{@{}p{.21\linewidth}p{.35\linewidth}p{.34\linewidth}@{}}
++\toprule Change & Rebuild and outputs & Deployment, verification and rollback \\
++\midrule\endhead
++Kernel source & Patch pinned source and build \code{Image.gz}. & Repack FIT. Match DT, ISA and drivers. Boot alternate, then restore baseline FIT. \\
++Kernel configuration & Update maintained config, resolve with \code{olddefconfig}, build \code{Image.gz}. & Repack FIT. Check config diff, kernel release and boot. Restore baseline FIT. \\
++Kernel modules & Build against the matching kernel config and object tree. Stage matching modules in rootfs if packaged there. & Repack FIT when ramdisk changes. Check architecture, release and module load. Restore matching kernel and modules together. \\
++Device tree & Regenerate DTB from pinned DTS/includes. & Repack FIT. Verify nodes, resources and runtime match. Restore baseline FIT. \\
++Root filesystem & Rebuild Buildroot target/archive using maintained overlay/package inputs. & Repack FIT. Check archive, init and shell. Restore baseline ramdisk via FIT. \\
++Userspace application & Build SDK Linux ELF. Integrate with Buildroot if persistent. & FIT only for embedded app. Check interpreter, ABI and exit status. Revert package/FIT or remove temporary ELF. \\
++U-Boot & Rebuild configured binary and regenerate OpenSBI payload. & Update raw P1 in a qualified image. FIT only if its format, inputs or boot contract change. Restore original card and boot environment. \\
++OpenSBI & Rebuild generic firmware and embedded payload through pinned SDK. & Update raw P1. Check firmware, memory reservations and S-mode handoff. Restore original card. \\
++Boot ROM & Regenerate ROM and FPGA implementation from verified inputs. & Reprogram FPGA. Check GPT access and handoff before retaining card. Restore approved FPGA and card pair. \\
++CVA6 RTL & Reimplement FPGA with matching constraints and IP. & Reprogram FPGA. Requalify ISA, privilege and software; rebuild FIT or P1 if affected. Restore approved pair. \\
++FPGA peripherals & Reimplement hardware; update affected DT or ROM and firmware configuration. & Reprogram FPGA. Update FIT or P1 as required by bindings and boot resources. Restore approved pair. \\
++Hardware memory map & Reimplement FPGA; reconcile ROM, firmware placement, DT, FIT entries and kernel limits. & Reprogram FPGA and qualify new image if boot addresses change. Verify live memory regions. Restore approved pair. \\
++SD layout & Rebuild GPT image with matching SDK packaging and ROM/U-Boot expectations. & Whole-card write for the changed layout. Check offsets, payload, FAT and readback. Restore baseline card image. \\
++\bottomrule
++\end{longtable}
++For FIT-only changes, raw P1 and FPGA configuration stay as validated and
++a full reflash is unnecessary when the verified FAT-only procedure applies.
++
+ \par
+--- a/manual/chapters/11-root-filesystem-and-userspace-initialization.tex
++++ b/manual/chapters/11-root-filesystem-and-userspace-initialization.tex
+@@ -188,4 +188,25 @@
+ This lists the archive contents without extracting them.
+ 
+ The actual generated archive should be inspected before making claims about the userspace components or root filesystem behaviour.
++
++
++\section{Controlled root filesystem change}
++\RunIn{Untested · overlay exercise}
++In a separate SDK build, inspect the effective Buildroot configuration for
++\code{BR2\_ROOTFS\_OVERLAY}. The pinned board defconfig uses \path{../rootfs}, relative to the Buildroot
++tree. In a fresh isolated SDK checkout, add \path{rootfs/etc/bringup-note}
++with the single line \code{CVA6 overlay check} and retain its source diff.
++From the SDK root on the Linux build host, run
++\code{make XLEN=64 BOARD=genesys2}. Save the effective configuration and
++build log. From \path{install64_genesys2/}, list the produced archive with
++the command in Section 11.8 and look for \path{etc/bringup-note}. Inspect the staged CPIO for the marker,
++metadata, expected init and runtime loader. Apply the approved derivative's
++host-key handling in separate staging before FIT and image promotion.
++Build a separate FIT, verify component bytes, run it as an alternate and
++check \path{/etc/bringup-note} at the shell. Reset to approved autoboot and
++confirm the baseline shell returns. If the overlay does not appear in the
++archive, check the effective overlay configuration and output directory
++before writing any media. For source-based applications, use a maintained
++Buildroot package rather than altering the generated target tree.
++
+ \par
+--- a/manual/chapters/12-testing-debugging-and-troubleshooting.tex
++++ b/manual/chapters/12-testing-debugging-and-troubleshooting.tex
+@@ -4,7 +4,7 @@
+ \section{Boot Validation Strategy}
+ \label{sec:12.1}
+ 
+-\RunIn{Prerequisites} Establish the exact bitstream, deployment image, UART settings and authorized experimental scope. Use milestones M0–M9 in \hyperref[sec:9.10]{§9.10} to classify the last verified stage.
++\RunIn{Prerequisites} Establish the exact bitstream, deployment image, UART settings and authorized experimental scope. Use the acceptance milestones in \hyperref[sec:9.10]{§9.10} to classify the last verified stage.
+ 
+ \RunIn{Procedure} Capture the full UART log before FPGA programming. A banner establishes stage entry, not completion. Record the first failing transition, preserve preceding context and separate observed facts from hypotheses. Change one variable per authorized retry.
+ 
+@@ -52,58 +52,10 @@
+ 
+ If PID 1 starts without a usable console, inspect getty, init scripts, device nodes and startup logs. The revised BOOT-001 image retains an empty root password; keep Ethernet disconnected. Verify continued operation through the serial acceptance commands in \hyperref[sec:9.7.2]{§9.7.2}.
+ 
+-\RunIn{Linux functionality test} Run \code{demo001 --demo} after transfer verification. Check distinct client and service PIDs and two worker TIDs. Record completed batches, per-worker CPU time and per-thread context-switch counters from the common sampling window. The five finite \code{poll} waits report the actual elapsed times on an empty pipe with its writer open. The application deadline is a separate job result. On CVA6, verify one online CPU and report an inconclusive scheduling sample if the runtime evidence is insufficient. See \path{linux/apps/demo001/README.md}.
+-
+-\RunIn{Request and reply path} The client process owns the terminal. Its forked child runs the service control thread and starts two POSIX worker threads. Two anonymous pipes carry requests and replies in opposite directions. After \code{fork}, the client keeps the request writer and reply reader, and the child keeps the request reader and reply writer. Each closes its unused inherited ends so a reader can see EOF when the last writer closes. The pipes are nonblocking and close-on-exec. Each 132-byte frame begins with \code{DM01} and carries sixteen big-endian 64-bit fields.
+-
+-\RunIn{IPC failure} The frame helper polls for readiness, accumulates partial transfers and retries interruptions or temporary unavailability against one monotonic deadline per transfer. The service retries an idle one-second request wait. The client budgets two seconds each for sending and receiving. EOF before a new request ends the service cleanly. A bad header, partial-frame EOF or timeout, or a broken pipe fails the exchange. The client reports the failing command for transport errors. Capture that command, the last response and exit status. A late reply alone gives no job outcome. The empty-pipe timing probe uses a separate pipe.
+-
+-\RunIn{Job table and worker waits} The service shares eight slots for queued, running and retained terminal jobs. The mutex protects slot allocation, state transitions and final reports. Workers wait on a condition variable and recheck work and shutdown predicates under the mutex after waking. Enqueuing work broadcasts to the workers. Each claims the oldest queued job, releases the mutex to compute, then reacquires it to publish the final report. The control thread also releases the mutex before pipe writes. Running workers check the atomic cancellation flag between batches. Live samples publish completed batches and periodic CPU-time values through separate atomic fields.
+-
+-\RunIn{Common sampling window} Sampling requires an empty job table. Both workers rendezvous at a condition-variable barrier. The second arrival sets a shared monotonic start and end and wakes the other worker. Each counts only batches completed within that window. On the observed single-hart baseline, the workers execute concurrently by interleaving on one CPU. Use the same-run TIDs and shared window when comparing progress. See \hyperref[sec:demo001p2]{Appendix D} for the limits of the sequential snapshots.
+-
+-\RunIn{Shutdown check} The client attempts \code{QUIT} and closes both endpoints. The service sets the stop flag, requests cooperative cancellation and wakes the workers. It releases the mutex before calling \code{pthread\_join}, then exits. The client checks and reaps the child using \code{waitpid}. If its two-second reap budget expires, it kills the child, attempts to collect the exit status and reports failure. Check both \code{service\_reaped=PASS} and the overall exit status. A clean child exit can accompany an earlier client failure.
+-
+ \section{Boot Logs and Evidence}
+ \label{sec:12.6}
+ 
+-DEMO-001C preserved separate transfer, scripted-run and interactive-mode captures. Use the host values for comparison and the CVA6 values for the physical result. Keep the requested and observed poll times, the return flags, both worker counter pairs and the final status. See \hyperref[sec:demo001c-evidence]{Appendix D}.
+-
+-For DEMO-001P, retain the checksum, command options, IPC timings, worker rows and final counters. The physical regression, default and stepped runs have separate captures. Each refresh queries the two workers sequentially. Atomics, clock reads and IPC add overhead. Compare per-worker progress across rows and use the final counters for aggregate evidence. See \hyperref[sec:demo001p2]{Appendix D}.
+-
+-DEMO-001V.1R is a Windows host dashboard for the unchanged target UART output. Replay controls change screen pacing and stage selection while preserving recorded timestamps and values. Pausing the live display leaves target execution and UART capture running. Return to live to view buffered updates. Keep raw captures on the work computer.
+-
+-\RunIn{Scheduler evidence}
+-Capture \code{sched\_switch} in a temporary tracefs instance on the
+-experimental kernel. Use the \code{mono} clock, disable overwrite, and
+-bracket the checksum-verified workload with begin and end markers. Stop
+-tracing before reading the buffer. Preserve the same-run demo log, switch
+-trace, event format, buffer statistics, run manifest, checksums and UART
+-record together. Verify their sizes and hashes after transfer.
+-
+-Accept a capture when the markers are ordered, all loss counters are
+-zero, stored and written counts agree where available, and consecutive
+-switches form a continuous per-CPU PID chain. Identify the two workers
+-from the same invocation. Retain idle and other tasks and mark clipped
+-boundaries and timestamp ties. Scheduled intervals can include interrupt
+-handling. A single capture gives no measurement of tracing overhead or
+-scheduler fairness. See \hyperref[sec:demo002a]{Appendix D}.
+-
+ For boot tests, start timestamped UART capture before programming and retain it through the last verified stage. Include UART settings and link prior records for any controlled retest.
+-
+-\RunIn{Recorded scheduler import}
+-Verify the portable checksums in \path{evidence/demo-002d/scheduler/}.
+-Start the local dashboard with the \code{-SchedulerTrace} option and that
+-directory. The approved evidence package supports offline replay on the
+-personal computer. The importer checks the external
+-approval inventory and the bundle manifest, then reconstructs intervals from
+-the raw switch sequence and compares each row with the accepted CSV.
+-An invalid bundle stops that launch with an error. Check the required files,
+-digests, run provenance and trace acceptance criteria before retrying.
+-The browser receives only the validated timeline model. Keep unrelated
+-UART captures and screenshots on the work computer. See the launch
+-procedure in \path{tools/demo-dashboard/README.md}.
+-
+ 
+ \RunIn{Experiment record} Use one record per run and fill in these fields.
+ 
+@@ -116,16 +68,6 @@
+ \clearpage
+ \section{Troubleshooting Matrix}
+ \label{sec:12.7}
+-
+-\RunIn{Live dashboard checksum status}
+-If the display reports a checksum failure, retain the raw UART and timed
+-recording. Compare the terminal result with the active run's checksum
+-gate, application checks, service reaping and marked exit. Wrapped echoes
+-of the former failure token could trigger a false error. The corrected
+-dashboard retains the SHA-256 gate and requires matching run-specific
+-begin and exit markers plus runtime completion evidence for a pass. Stop on
+-a genuine checksum rejection or an incomplete run.
+-See \path{docs/demo-002e-r2-parser-fix.md}.
+ 
+ Use the following diagnostic cases to identify the next investigation. These are expected fault-isolation paths, not observed BOOT-001 failures.
+ 
+@@ -154,8 +96,32 @@
+ Shell reached & Record kernel version, CPU, memory, boot arguments and mounts. Verify acceptance using \hyperref[sec:9.7.2]{Section 9.7.2}. \\
+ \end{longtable}
+ 
+-\RunIn{DEMO-001 stalls and job state} If the service replies but workers appear idle, check \code{info}, both same-run TIDs and the submitted job IDs before diagnosing a stall. Waiting for work is expected with an empty queue. If \code{sample} reports busy, collect terminal jobs and check that the table is empty. For unexpected state or a full table, query the exact job ID, allow cancellation to reach a batch boundary and collect terminal results to release slots.
+ 
+-\RunIn{DEMO-001 service or shutdown failure} If requests go unanswered, record the failing command, last response and whether the service PID is still present. Use the transport checks in \hyperref[sec:12.5]{Section 12.5}. At shutdown, record the quit response if available, any reap-budget message, \code{service\_reaped} and the overall exit status. A forced termination fails the clean-shutdown check.
+ 
+-\par
++\RunIn{Verification · first safe check}
++For failed FPGA configuration, inspect detected part and programming status
++in Vivado, then compare the selected filename and SHA-256 with Appendix C.
++Resolve a cable or part discrepancy before interpreting UART. For silence
++after successful programming, confirm the J15 port and terminal settings
++and check that no second terminal owns the port. Save the log before a retry.
++
++For a missing or rejected FIT at the U-Boot prompt, compare
++\code{fatls mmc 0:2}, \code{printenv bootcmd bootargs} and \code{bdinfo}
++with the expected file, boot command and memory map. Use host \code{mkimage -l}
++to check the saved image. Restore the verified FIT if file identity differs.
++Do not change the persistent boot environment during diagnosis.
++
++If Linux reports driver failures, keep the first \code{dmesg} error and
++compare the live device tree and \path{/proc/interrupts} with the intended
++hardware. For a panic before init, inspect the ramdisk archive, \path{/init},
++its executable mode and the ELF interpreter. If PID 1 is running but the
++prompt is missing, check the serial console selection, getty and device nodes
++from the archive or another available console. Restore one known-good input
++per retry and record the first changed observation.
++
++For a failing native executable, capture exit status and any trap PC. Inspect
++its architecture, attributes, interpreter and dependencies with host
++\code{file} and \code{readelf}. Compare with the approved SDK sysroot
++and target CPU. An illegal instruction requires matching PC and instruction
++evidence before attributing it to an ISA mismatch.
++
+--- a/manual/chapters/13-limitations-design-decisions-and-future-work.tex
++++ b/manual/chapters/13-limitations-design-decisions-and-future-work.tex
+@@ -13,7 +13,7 @@
+ 
+ \RunIn{Userspace scope} APP-001B passed for the specific separately compiled RV64 Linux PIE verified on the target. The result covers that executable and its dynamic runtime path. Full ISA and driver coverage remain open. See \hyperref[sec:app001b-evidence]{Appendix D}.
+ 
+-\RunIn{Open validation} DEMO-001C sampled one CPU. Its timing and counters establish no hard real-time bound. The GPT discrepancy, full SD readback and formal repeatability remain open, and cold boot is deferred. Keep Ethernet disconnected while root has an empty password. See \hyperref[sec:D]{Appendix D}.
++\RunIn{Open validation} The GPT discrepancy, full SD readback and formal repeatability remain open, and cold boot is deferred. Keep Ethernet disconnected while root has an empty password. See \hyperref[sec:D]{Appendix D}.
+ 
+ \section{Design Decisions}
+ \label{sec:13.3}
+@@ -28,7 +28,7 @@
+ \section{Future Improvements}
+ \label{sec:13.5}
+ 
+-The Linux functionality demo passed host validation and the subsequent physical CVA6 run. The next step is a presentation rehearsal. Revisit the sampling window if a later run records too few complete batches or unavailable counters. Secure Linux boot is future work. Its trust model and signature algorithm await supervisor clarification. ML-DSA remains a candidate. Cryptographic benchmarking and accelerator integration are deferred.
++Secure Linux boot and custom accelerator integration are future work. The trust model and signature policy remain open. The current FIT checks establish component integrity.
+ 
+ \section{Release Readiness Checklist}
+ \label{sec:13.6}
+--- a/manual/main.tex
++++ b/manual/main.tex
+@@ -27,11 +27,11 @@
+ \begin{tabular}{@{}>{\bfseries}p{38mm}p{112mm}@{}}
+ Project & Linux Booting on CVA6 RISC-V FPGA \\
+ Target platform & Digilent Genesys II, CVA6 RV64 \\
+-Experiments & BOOT-001 SHA3 v3 compatibility and DEMO-001 Linux functionality \\
++Experiments & BOOT-001 SHA3 v3 compatibility \\
+ Document type & Hardware and software bring-up manual \\
+ Internship scope & Four weeks \\
+-Revision & DOC-002, pre-presentation review copy \\
+-Date & 14 December 2026 \\
++Revision & DOC-POLISH-001, engineering review copy \\
++Date & 22 December 2026 \\
+ \end{tabular}
+ \vfill
+ {\small\color{ManualMuted} Use Chapter 9 for the operating procedure and Chapter 12 for fault isolation. Appendix D records the evidence and remaining validation.}
+diff --git a/manual/listings/09-shell-acceptance.txt b/manual/listings/09-shell-acceptance.txt
+new file mode 100644
+--- /dev/null
++++ b/manual/listings/09-shell-acceptance.txt
+@@ -0,0 +1,8 @@
++uname -rm
++cat /proc/cpuinfo
++cat /proc/cmdline
++cat /proc/mounts
++cat /proc/meminfo
++ps
++printf "CVA6 shell check\n"
++echo $?

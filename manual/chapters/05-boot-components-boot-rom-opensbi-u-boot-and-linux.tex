@@ -457,15 +457,18 @@ These details must be verified from the project's source code, build artifacts a
 
 \RunIn{CVA6 reference flow}Distinguish the Boot ROM device tree from the DTB packaged in the Linux FIT image. The final DTB supplied to Linux must match the implemented SoC. See \hyperref[sec:10]{Chapter 10} for register ranges, interrupts, driver matching and source references.
 
+
+The ROM's embedded FDT accompanies the ROM-to-OpenSBI handoff. U-Boot can use a control FDT for its own hardware discovery. The Linux-bound FDT comes from the selected FIT, even though the SDK input is named \path{u-boot.dtb}. At Linux entry, inspect the final FDT passed in \code{a1} and account for U-Boot fixups. Linux expects the boot hart ID in \code{a0} and \code{satp=0} \cite{ref12}. The ROM register values in Appendix A are static findings for an earlier handoff.
+
+
 \section{Relationship Between Boot Components}
 \label{sec:5.6}
 
-\begin{itemize}[leftmargin=1.65em]
-\item Why each component exists.
-\item Dependencies between components.
-\item Which components remain resident after boot.
-\item Which components can be replaced or omitted.
-\item Whether Linux can boot without U-Boot.
-\item Whether Linux can run without OpenSBI on the target platform.
-\end{itemize}
+In BOOT-001 the ROM loads OpenSBI and its embedded U-Boot payload from
+partition~1. U-Boot loads the FIT from partition~2 and prepares the
+kernel handoff. Linux runs with OpenSBI resident to provide SBI services.
+A replacement bootloader would need to load the same inputs and satisfy
+the Linux entry contract. Replacing OpenSBI likewise requires firmware
+that supplies the required SBI services. Neither substitution has been
+validated for BOOT-001. See \hyperref[sec:13.4]{Section 13.4} for alternatives.
 \par

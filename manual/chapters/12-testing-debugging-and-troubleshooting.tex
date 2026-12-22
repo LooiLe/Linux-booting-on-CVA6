@@ -4,7 +4,7 @@
 \section{Boot Validation Strategy}
 \label{sec:12.1}
 
-\RunIn{Prerequisites} Establish the exact bitstream, deployment image, UART settings and authorized experimental scope. Use milestones M0–M9 in \hyperref[sec:9.10]{§9.10} to classify the last verified stage.
+\RunIn{Prerequisites} Establish the exact bitstream, deployment image, UART settings and authorized experimental scope. Use the acceptance milestones in \hyperref[sec:9.10]{§9.10} to classify the last verified stage.
 
 \RunIn{Procedure} Capture the full UART log before FPGA programming. A banner establishes stage entry, not completion. Record the first failing transition, preserve preceding context and separate observed facts from hypotheses. Change one variable per authorized retry.
 
@@ -52,58 +52,10 @@ If the kernel starts but fails to reach userspace, inspect the selected FIT ramd
 
 If PID 1 starts without a usable console, inspect getty, init scripts, device nodes and startup logs. The revised BOOT-001 image retains an empty root password; keep Ethernet disconnected. Verify continued operation through the serial acceptance commands in \hyperref[sec:9.7.2]{§9.7.2}.
 
-\RunIn{Linux functionality test} Run \code{demo001 --demo} after transfer verification. Check distinct client and service PIDs and two worker TIDs. Record completed batches, per-worker CPU time and per-thread context-switch counters from the common sampling window. The five finite \code{poll} waits report the actual elapsed times on an empty pipe with its writer open. The application deadline is a separate job result. On CVA6, verify one online CPU and report an inconclusive scheduling sample if the runtime evidence is insufficient. See \path{linux/apps/demo001/README.md}.
-
-\RunIn{Request and reply path} The client process owns the terminal. Its forked child runs the service control thread and starts two POSIX worker threads. Two anonymous pipes carry requests and replies in opposite directions. After \code{fork}, the client keeps the request writer and reply reader, and the child keeps the request reader and reply writer. Each closes its unused inherited ends so a reader can see EOF when the last writer closes. The pipes are nonblocking and close-on-exec. Each 132-byte frame begins with \code{DM01} and carries sixteen big-endian 64-bit fields.
-
-\RunIn{IPC failure} The frame helper polls for readiness, accumulates partial transfers and retries interruptions or temporary unavailability against one monotonic deadline per transfer. The service retries an idle one-second request wait. The client budgets two seconds each for sending and receiving. EOF before a new request ends the service cleanly. A bad header, partial-frame EOF or timeout, or a broken pipe fails the exchange. The client reports the failing command for transport errors. Capture that command, the last response and exit status. A late reply alone gives no job outcome. The empty-pipe timing probe uses a separate pipe.
-
-\RunIn{Job table and worker waits} The service shares eight slots for queued, running and retained terminal jobs. The mutex protects slot allocation, state transitions and final reports. Workers wait on a condition variable and recheck work and shutdown predicates under the mutex after waking. Enqueuing work broadcasts to the workers. Each claims the oldest queued job, releases the mutex to compute, then reacquires it to publish the final report. The control thread also releases the mutex before pipe writes. Running workers check the atomic cancellation flag between batches. Live samples publish completed batches and periodic CPU-time values through separate atomic fields.
-
-\RunIn{Common sampling window} Sampling requires an empty job table. Both workers rendezvous at a condition-variable barrier. The second arrival sets a shared monotonic start and end and wakes the other worker. Each counts only batches completed within that window. On the observed single-hart baseline, the workers execute concurrently by interleaving on one CPU. Use the same-run TIDs and shared window when comparing progress. See \hyperref[sec:demo001p2]{Appendix D} for the limits of the sequential snapshots.
-
-\RunIn{Shutdown check} The client attempts \code{QUIT} and closes both endpoints. The service sets the stop flag, requests cooperative cancellation and wakes the workers. It releases the mutex before calling \code{pthread\_join}, then exits. The client checks and reaps the child using \code{waitpid}. If its two-second reap budget expires, it kills the child, attempts to collect the exit status and reports failure. Check both \code{service\_reaped=PASS} and the overall exit status. A clean child exit can accompany an earlier client failure.
-
 \section{Boot Logs and Evidence}
 \label{sec:12.6}
 
-DEMO-001C preserved separate transfer, scripted-run and interactive-mode captures. Use the host values for comparison and the CVA6 values for the physical result. Keep the requested and observed poll times, the return flags, both worker counter pairs and the final status. See \hyperref[sec:demo001c-evidence]{Appendix D}.
-
-For DEMO-001P, retain the checksum, command options, IPC timings, worker rows and final counters. The physical regression, default and stepped runs have separate captures. Each refresh queries the two workers sequentially. Atomics, clock reads and IPC add overhead. Compare per-worker progress across rows and use the final counters for aggregate evidence. See \hyperref[sec:demo001p2]{Appendix D}.
-
-DEMO-001V.1R is a Windows host dashboard for the unchanged target UART output. Replay controls change screen pacing and stage selection while preserving recorded timestamps and values. Pausing the live display leaves target execution and UART capture running. Return to live to view buffered updates. Keep raw captures on the work computer.
-
-\RunIn{Scheduler evidence}
-Capture \code{sched\_switch} in a temporary tracefs instance on the
-experimental kernel. Use the \code{mono} clock, disable overwrite, and
-bracket the checksum-verified workload with begin and end markers. Stop
-tracing before reading the buffer. Preserve the same-run demo log, switch
-trace, event format, buffer statistics, run manifest, checksums and UART
-record together. Verify their sizes and hashes after transfer.
-
-Accept a capture when the markers are ordered, all loss counters are
-zero, stored and written counts agree where available, and consecutive
-switches form a continuous per-CPU PID chain. Identify the two workers
-from the same invocation. Retain idle and other tasks and mark clipped
-boundaries and timestamp ties. Scheduled intervals can include interrupt
-handling. A single capture gives no measurement of tracing overhead or
-scheduler fairness. See \hyperref[sec:demo002a]{Appendix D}.
-
 For boot tests, start timestamped UART capture before programming and retain it through the last verified stage. Include UART settings and link prior records for any controlled retest.
-
-\RunIn{Recorded scheduler import}
-Verify the portable checksums in \path{evidence/demo-002d/scheduler/}.
-Start the local dashboard with the \code{-SchedulerTrace} option and that
-directory. The approved evidence package supports offline replay on the
-personal computer. The importer checks the external
-approval inventory and the bundle manifest, then reconstructs intervals from
-the raw switch sequence and compares each row with the accepted CSV.
-An invalid bundle stops that launch with an error. Check the required files,
-digests, run provenance and trace acceptance criteria before retrying.
-The browser receives only the validated timeline model. Keep unrelated
-UART captures and screenshots on the work computer. See the launch
-procedure in \path{tools/demo-dashboard/README.md}.
-
 
 \RunIn{Experiment record} Use one record per run and fill in these fields.
 
@@ -116,16 +68,6 @@ procedure in \path{tools/demo-dashboard/README.md}.
 \clearpage
 \section{Troubleshooting Matrix}
 \label{sec:12.7}
-
-\RunIn{Live dashboard checksum status}
-If the display reports a checksum failure, retain the raw UART and timed
-recording. Compare the terminal result with the active run's checksum
-gate, application checks, service reaping and marked exit. Wrapped echoes
-of the former failure token could trigger a false error. The corrected
-dashboard retains the SHA-256 gate and requires matching run-specific
-begin and exit markers plus runtime completion evidence for a pass. Stop on
-a genuine checksum rejection or an incomplete run.
-See \path{docs/demo-002e-r2-parser-fix.md}.
 
 Use the following diagnostic cases to identify the next investigation. These are expected fault-isolation paths, not observed BOOT-001 failures.
 
@@ -154,8 +96,32 @@ PID 1 starts; no usable shell & Check getty, device nodes and initialization log
 Shell reached & Record kernel version, CPU, memory, boot arguments and mounts. Verify acceptance using \hyperref[sec:9.7.2]{Section 9.7.2}. \\
 \end{longtable}
 
-\RunIn{DEMO-001 stalls and job state} If the service replies but workers appear idle, check \code{info}, both same-run TIDs and the submitted job IDs before diagnosing a stall. Waiting for work is expected with an empty queue. If \code{sample} reports busy, collect terminal jobs and check that the table is empty. For unexpected state or a full table, query the exact job ID, allow cancellation to reach a batch boundary and collect terminal results to release slots.
 
-\RunIn{DEMO-001 service or shutdown failure} If requests go unanswered, record the failing command, last response and whether the service PID is still present. Use the transport checks in \hyperref[sec:12.5]{Section 12.5}. At shutdown, record the quit response if available, any reap-budget message, \code{service\_reaped} and the overall exit status. A forced termination fails the clean-shutdown check.
 
-\par
+\RunIn{Verification · first safe check}
+For failed FPGA configuration, inspect detected part and programming status
+in Vivado, then compare the selected filename and SHA-256 with Appendix C.
+Resolve a cable or part discrepancy before interpreting UART. For silence
+after successful programming, confirm the J15 port and terminal settings
+and check that no second terminal owns the port. Save the log before a retry.
+
+For a missing or rejected FIT at the U-Boot prompt, compare
+\code{fatls mmc 0:2}, \code{printenv bootcmd bootargs} and \code{bdinfo}
+with the expected file, boot command and memory map. Use host \code{mkimage -l}
+to check the saved image. Restore the verified FIT if file identity differs.
+Do not change the persistent boot environment during diagnosis.
+
+If Linux reports driver failures, keep the first \code{dmesg} error and
+compare the live device tree and \path{/proc/interrupts} with the intended
+hardware. For a panic before init, inspect the ramdisk archive, \path{/init},
+its executable mode and the ELF interpreter. If PID 1 is running but the
+prompt is missing, check the serial console selection, getty and device nodes
+from the archive or another available console. Restore one known-good input
+per retry and record the first changed observation.
+
+For a failing native executable, capture exit status and any trap PC. Inspect
+its architecture, attributes, interpreter and dependencies with host
+\code{file} and \code{readelf}. Compare with the approved SDK sysroot
+and target CPU. An illegal instruction requires matching PC and instruction
+evidence before attributing it to an ISA mismatch.
+

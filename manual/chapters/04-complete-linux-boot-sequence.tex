@@ -72,7 +72,7 @@ This description follows the CVA6 SDK's documented Genesys II boot architecture.
 
 The separate OpenHW CVA6 Platform project also supports Genesys II but employs a different hardware and software integration.
 
-The final implementation manual must identify the actual SoC configuration, memory map, firmware versions, boot media layout and source-code revisions used by the target hardware.
+Use \hyperref[sec:C]{Appendix C} to identify the recovered hardware, selected memory map and software pins. \hyperref[sec:D]{Appendix D} records the evidence and unresolved provenance.
 
 \section[Hardware Dependencies and Peripheral Initialization During Boot]{Hardware Dependencies and\\Peripheral Initialization During Boot}
 \label{sec:4.8}
@@ -162,4 +162,33 @@ The exact hardware initialization responsibilities of the target Genesys II syst
 Verification should include the hardware memory map, Boot ROM source, OpenSBI platform configuration, U-Boot driver configuration, Linux device tree and relevant boot logs.
 
 Where source-level evidence is unavailable, the behavior should be recorded as unverified rather than assumed.
+
+
+\section{Handoff and evidence reference}
+\begin{description}
+\item[Configuration to ROM] The bitstream configures the core, interconnect,
+MIG, peripherals and embedded ROM. After reset release, ROM runs in M-mode.
+ROM serial output establishes ROM execution; the log does not directly show
+DDR calibration signals or the programming operation.
+\item[ROM to OpenSBI] ROM uses SPI and GPT partition 1 and copies flat
+firmware to DDR at \code{0x80000000}. Its incoming hart ID and ROM FDT
+register values are recovered-source findings. The UART records the GPT
+ranges, image copy completion and OpenSBI 1.7 startup.
+\item[OpenSBI to U-Boot] OpenSBI remains resident and exposes SBI services.
+The banner reported next address \code{0x80200000} and S-mode. U-Boot
+2026.04 then reported its card and DRAM. A banner without the next stage
+calls for payload, privilege and relocation checks.
+\item[U-Boot to Linux] U-Boot reads the FIT from the FAT partition, checks
+the three component digests, and passes the selected device tree and
+ramdisk information to Linux. The observed read was 13,476,736 bytes and
+took about 56 seconds. Linux enters at \code{0x80200000} after U-Boot has
+relocated. Comparison with the host manifest is separate from the FIT
+integrity checks.
+\item[Linux to shell] Linux 7.1.10 initialized its SBI, interrupts and
+\code{ttyS0} console, unpacked the initramfs and ran \path{/init}. The
+Buildroot login and successful shell commands verified interactive
+userspace. Missing init and missing login have separate checks in Chapter 12.
+\end{description}
+See \ManualAccess{boot-validation.md} for UART line ranges and evidence classes.
+
 \par

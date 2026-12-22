@@ -14,6 +14,15 @@ JTAG-assisted application execution does not demonstrate autonomous boot. Follow
 
 \RunIn{Approved target} BOOT-001 uses the recovered SHA3 v3 compatibility design on Genesys II and the pinned upstream OpenHW CVA6 SDK \cite{ref2}. The pristine upstream hardware baseline and the separate QUASAR ML-DSA accelerator integration remain independent milestones. Full immutable RTL provenance is unresolved.
 
+
+\paragraph{Route A: approved prebuilt artifacts.}
+Use the manifest in Appendix~\ref{sec:C}, verify the deployment package, and follow the common Chapter~\ref{sec:9} deployment and shell checks.
+\paragraph{Route B: software build.}
+Prepare the Linux build host in Chapter~\ref{sec:6}. Use the pinned SDK in Chapter~\ref{sec:9}, qualify the image, then join the same deployment and shell checks. Use the recovered approved bitstream for either route.
+\paragraph{Learning and development.}
+Read Chapters 2--5 for hardware and boot handoffs, then Chapters 10--12 for changes and diagnosis.
+
+
 \section{Bring-up Checklist}
 \label{sec:1.2}
 

@@ -13,7 +13,7 @@ The recovered SHA3 v3 design is a single-hart RV64/Sv39 FPGA implementation with
 
 \RunIn{Userspace scope} APP-001B passed for the specific separately compiled RV64 Linux PIE verified on the target. The result covers that executable and its dynamic runtime path. Full ISA and driver coverage remain open. See \hyperref[sec:app001b-evidence]{Appendix D}.
 
-\RunIn{Open validation} DEMO-001C sampled one CPU. Its timing and counters establish no hard real-time bound. The GPT discrepancy, full SD readback and formal repeatability remain open, and cold boot is deferred. Keep Ethernet disconnected while root has an empty password. See \hyperref[sec:D]{Appendix D}.
+\RunIn{Open validation} The GPT discrepancy, full SD readback and formal repeatability remain open, and cold boot is deferred. Keep Ethernet disconnected while root has an empty password. See \hyperref[sec:D]{Appendix D}.
 
 \section{Design Decisions}
 \label{sec:13.3}
@@ -28,7 +28,7 @@ Direct firmware-to-Linux boot, alternate OpenSBI firmware types, persistent root
 \section{Future Improvements}
 \label{sec:13.5}
 
-The Linux functionality demo passed host validation and the subsequent physical CVA6 run. The next step is a presentation rehearsal. Revisit the sampling window if a later run records too few complete batches or unavailable counters. Secure Linux boot is future work. Its trust model and signature algorithm await supervisor clarification. ML-DSA remains a candidate. Cryptographic benchmarking and accelerator integration are deferred.
+Secure Linux boot and custom accelerator integration are future work. The trust model and signature policy remain open. The current FIT checks establish component integrity.
 
 \section{Release Readiness Checklist}
 \label{sec:13.6}

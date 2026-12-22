@@ -44,4 +44,23 @@ Use the integrated Buildroot configuration to assemble BusyBox, libraries, init 
 \label{sec:6.8}
 
 On the personal computer, establish the pinned Linux/WSL2 SDK workspace, initialize submodules and verify dependencies, compiler architecture and generated ELF files (\hyperref[sec:9.2]{§9.2}). Record environment settings, source revisions and output paths. Transfer only approved, checksummed deployment artifacts to the work computer. Keep original SDK outputs and derived deployment images separate.
+
+
+\RunIn{Verification · fresh host}
+Use Ubuntu 24.04 on WSL2 with the checkout on its ext4 filesystem. Verify
+Git, Make, GCC and the standard Buildroot host checks before starting a long
+build. Check the pinned SDK README and Buildroot host dependency list for the
+package set; resolve missing packages on the host before retrying. From Ubuntu 24.04, the pinned SDK README specifies these host packages:
+\begin{verbatim}
+sudo apt-get update
+sudo apt-get install make gcc g++ file git wget cpio unzip rsync bc \
+  bzip2 autoconf libssl-dev libgnutls28-dev
+\end{verbatim}
+Use an approved host with network access and enough free ext4 storage for
+downloads, toolchain, sources and outputs. Buildroot reports missing host
+tools before the component build. Resolve those checks before retrying.
+Use the compiler generated under \path{build64_genesys2/host/bin} and run
+its \code{-dumpmachine} and \code{--print-sysroot} from the build host.
+The verified compiler targeted \code{riscv64-buildroot-linux-gnu}.
+
 \par

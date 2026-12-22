@@ -75,7 +75,7 @@ The exact device tree must correspond to the FPGA SoC implemented on the Genesys
 
 The CVA6 APU reference design includes hardware such as UART, SPI, interrupt controllers and DDR3 memory, but software compatibility depends on the selected FPGA design, kernel version, device-tree contents and enabled drivers \cite{ref4}, \cite{ref15}.
 
-The final manual must verify the hardware descriptions against the selected reference implementation and source-code revisions.
+Compare the effective hardware description against the selected implementation and source revisions before promoting a candidate.
 
 \RunIn{Pre-deployment checks}Compare the effective DTB with the RTL address decode, peripheral inclusion parameters, CPU ISA and MMU configuration, DDR capacity, interrupt routing, clock frequencies and firmware reservations.
 
@@ -100,4 +100,77 @@ If OpenSBI and U-Boot produce UART output but Linux does not, possible causes in
 \end{itemize}
 
 A working bootloader console does not guarantee a working Linux console.
+
+
+\section{Build and qualify a separate candidate}
+Use a separate patched Linux source and object directory with a copy of the
+effective SDK kernel configuration. The offline DEMO-002B record gives the
+exact patch, configuration digest and GCC wrapper. Persist configuration
+changes in a reviewed configuration fragment or a maintained board config.
+Use \code{olddefconfig} to resolve dependencies and review the effective diff.
+First change only the kernel local version to identify the exercise.
+On the WSL build host, set \code{SRC}, \code{OBJ} and \code{CROSS} to the
+isolated source, object directory and verified cross-compiler prefix.
+\begin{verbatim}
+make -C "$SRC" O="$OBJ" ARCH=riscv CROSS_COMPILE="$CROSS" olddefconfig
+make -C "$SRC" O="$OBJ" ARCH=riscv CROSS_COMPILE="$CROSS" kernelrelease
+make -C "$SRC" O="$OBJ" ARCH=riscv CROSS_COMPILE="$CROSS" Image.gz
+\end{verbatim}
+The expected outputs are the selected release string and
+\path{arch/riscv/boot/Image.gz} under the object directory.
+Check the effective config and \code{gzip -t}. Keep the verified DTB and
+ramdisk in the first candidate. Repack a copied SDK FIT source template with
+host \code{mkimage -f}, resolving its input paths relative to the staging
+directory. Compare the selected configuration, load and entry and all three
+payloads against the intended inputs before deployment.
+
+\RunIn{Untested · isolated DTB exercise}
+Start with \path{configs/genesys2/cv64a6_imafdc_sv39.dts} and the board
+configuration at the pinned SDK revision. Confirm which recipe generated
+the exact FIT DTB before editing. In a fresh isolated SDK checkout at the
+same pin, change the root DTS model string only and retain the source
+diff. Run the integrated \code{make XLEN=64 BOARD=genesys2} from the SDK
+root on the Linux build host. The pinned Buildroot configuration selects
+that board DTS and enables the U-Boot DTB output. Retrieve
+\path{install64_genesys2/u-boot.dtb} from this separate build. Use only
+that DTB for the alternate FIT exercise and keep the known-good firmware,
+kernel and deployment ramdisk. Compare decoded baseline and candidate blobs with
+\code{dtc -I dtb -O dts}; the model should be the only intended change.
+Preserve the kernel and ramdisk bytes, rebuild the FIT and use the alternate
+FIT path in Chapter 9. Verify the model under
+\path{/sys/firmware/devicetree/base/model} if exposed, then restore the
+baseline. If the SDK DTB source or build rule cannot be mapped to the
+verified blob, stop this exercise and establish that mapping first.
+\ManualAccess{demo-002b-build-report.md} establishes the isolated kernel
+and packaging precedent; the model change remains proposed.
+
+\section{Component rebuild and deployment matrix}
+The FIT-only rows use a separate candidate on FAT partition 2 after the
+compatibility checks above. Preserve the baseline FIT and verify its
+selection after rollback. Raw firmware or layout changes require a separately
+qualified image and recovery copy. A whole-card reflash is the baseline
+recovery method when the GPT or raw firmware must be restored; a qualified
+partition-specific updater is a separate procedure. Rebuild targets for
+unqualified component-only paths follow the pinned integrated SDK recipe.
+\begin{longtable}{@{}p{.21\linewidth}p{.35\linewidth}p{.34\linewidth}@{}}
+\toprule Change & Rebuild and outputs & Deployment, verification and rollback \\
+\midrule\endhead
+Kernel source & Patch pinned source and build \code{Image.gz}. & Repack FIT. Match DT, ISA and drivers. Boot alternate, then restore baseline FIT. \\
+Kernel configuration & Update maintained config, resolve with \code{olddefconfig}, build \code{Image.gz}. & Repack FIT. Check config diff, kernel release and boot. Restore baseline FIT. \\
+Kernel modules & Build against the matching kernel config and object tree. Stage matching modules in rootfs if packaged there. & Repack FIT when ramdisk changes. Check architecture, release and module load. Restore matching kernel and modules together. \\
+Device tree & Regenerate DTB from pinned DTS/includes. & Repack FIT. Verify nodes, resources and runtime match. Restore baseline FIT. \\
+Root filesystem & Rebuild Buildroot target/archive using maintained overlay/package inputs. & Repack FIT. Check archive, init and shell. Restore baseline ramdisk via FIT. \\
+Userspace application & Build SDK Linux ELF. Integrate with Buildroot if persistent. & FIT only for embedded app. Check interpreter, ABI and exit status. Revert package/FIT or remove temporary ELF. \\
+U-Boot & Rebuild configured binary and regenerate OpenSBI payload. & Update raw P1 in a qualified image. FIT only if its format, inputs or boot contract change. Restore original card and boot environment. \\
+OpenSBI & Rebuild generic firmware and embedded payload through pinned SDK. & Update raw P1. Check firmware, memory reservations and S-mode handoff. Restore original card. \\
+Boot ROM & Regenerate ROM and FPGA implementation from verified inputs. & Reprogram FPGA. Check GPT access and handoff before retaining card. Restore approved FPGA and card pair. \\
+CVA6 RTL & Reimplement FPGA with matching constraints and IP. & Reprogram FPGA. Requalify ISA, privilege and software; rebuild FIT or P1 if affected. Restore approved pair. \\
+FPGA peripherals & Reimplement hardware; update affected DT or ROM and firmware configuration. & Reprogram FPGA. Update FIT or P1 as required by bindings and boot resources. Restore approved pair. \\
+Hardware memory map & Reimplement FPGA; reconcile ROM, firmware placement, DT, FIT entries and kernel limits. & Reprogram FPGA and qualify new image if boot addresses change. Verify live memory regions. Restore approved pair. \\
+SD layout & Rebuild GPT image with matching SDK packaging and ROM/U-Boot expectations. & Whole-card write for the changed layout. Check offsets, payload, FAT and readback. Restore baseline card image. \\
+\bottomrule
+\end{longtable}
+For FIT-only changes, raw P1 and FPGA configuration stay as validated and
+a full reflash is unnecessary when the verified FAT-only procedure applies.
+
 \par
