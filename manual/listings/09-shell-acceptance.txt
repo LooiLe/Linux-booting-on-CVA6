@@ -1,0 +1,8 @@
+uname -rm
+cat /proc/cpuinfo
+cat /proc/cmdline
+cat /proc/mounts
+cat /proc/meminfo
+ps
+printf "CVA6 shell check\n"
+echo $?

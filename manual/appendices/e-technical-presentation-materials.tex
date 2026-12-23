@@ -1,31 +1,12 @@
-\chapter{Technical Presentation Materials}
+\chapter{Engineering Handover Checklist}
 \label{sec:E}
 
-\RunIn{Demonstration plan} DEMO-001P.2 passed on the target. Use the observed results in \hyperref[sec:demo001p2]{Appendix D}. Verify legibility on the actual PuTTY presentation display before the talk.
-
-\RunIn{Host dashboard} DEMO-001V.1R presents Platform, IPC and Workers in a local Windows browser. Job outcomes and timeout measurements are available in Technical details. For narrated replay, start at half speed and advance manually. Keep the replay source label visible. Live display pause buffers UART observations while the FPGA continues running. See \path{tools/demo-dashboard/README.md}.
-
 \begin{enumerate}
-\item Identify the FPGA configuration and approved deployment artifacts.
-\item Walk through the autonomous boot stages using \hyperref[sec:A]{Appendix A}.
-\item Confirm the existing serial shell and verify the ELF against the presentation manifest. Use 115200 8N1, no flow control, at least 80 columns and enough scrollback for the IPC stage. Start a fresh UART capture.
-\item Run \code{./demo001 --present} for the default sequence or \code{./demo001 --present --step --duration 15 --sample 6} for the tested stepped profile. Press Enter at prompts. The short profile auto-advances after three seconds at each prompt. Use \code{./demo001 --present --step} for longer narration.
-\item Show both worker rows, the observed pipe waits and the separate job deadline. After exit, immediately record \code{echo \$?} and check the reaping result.
-\item Separate static verification from measured results. Explain any unresolved failure using \hyperref[sec:12]{Chapter 12}.
+\item Record the board, powered configuration source, approved bitstream and package identities from Appendix~\ref{sec:C}.
+\item Identify the authorized card and serial connection. Record the source image hash, writer settings, verification scope and output log.
+\item Follow Chapter~\ref{sec:9}. Retain serial evidence from ROM to shell. Record each confirmed transition and any deviation.
+\item Preserve the original FIT, firmware, approved bitstream and a verified recovery image. Record the recovery method and its last verification.
+\item Link the setup, captures, discrepancies and acceptance results from Appendix~\ref{sec:D}. Track open repeatability and provenance evidence separately.
 \end{enumerate}
-
-\RunIn{Recorded scheduler evidence}
-On the presentation computer, verify the portable bundle at
-\path{evidence/demo-002d/scheduler/} and launch the recorded dashboard
-using \path{tools/demo-dashboard/README.md}. Start at half speed or step through individual switches.
-Use the worker period buttons to inspect both TIDs, the overview and Pan
-slider to move the zoom window, and Fit capture to restore the full span.
-Expand Capture evidence to show the clock and loss counters. The timeline
-includes idle and other tasks. Scheduled intervals can include interrupt
-handling. The live UART view still shows sampled worker progress and IPC
-on its own clock. Offline browser checks passed at both presentation sizes.
-Check readability on the actual display during the rehearsal.
-See \hyperref[sec:demo002a]{Appendix D} and \path{docs/demo-002e-validation.md}.
-
-If the live view is unavailable or inconclusive, verify the original 18,608-byte DEMO-001C executable with its \code{transfer} manifest in a separate scratch directory and run \code{./demo001 --demo}. Use a verified capture excerpt if the target is unavailable. See \path{linux/apps/demo001/README.md} for paced UART transfer and keep the raw captures on the work computer.
-\par
+Historical application and dashboard procedures remain in
+\path{linux/apps/demo001/README.md} and \path{tools/demo-dashboard/README.md}.

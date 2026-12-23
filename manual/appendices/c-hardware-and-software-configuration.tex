@@ -52,4 +52,30 @@ Linux & 7.1.10 \\
 \end{longtable}
 
 See \hyperref[sec:D]{Appendix D} for artifact verification and deployment identity.
+
+
+\section{Approved deployment and artifact manifest}
+\label{sec:artifact-manifest}
+Obtain \path{BOOT-001-deployment.zip} from the private engineering repository at
+\href{https://github.com/LooiLe/Linux-booting-on-CVA6/blob/40f04fe1573745d1a76b3587393e9cce9100ce7f/BOOT-001-deployment.zip}{deployment commit 40f04fe}.
+Use an account with repository access or request the same verified ZIP through the approved project transfer channel. Stop at the acquisition gate if neither is available.
+
+\begin{description}
+\item[Approved ZIP] 64,250,822 bytes. SHA-256
+\path{1bd20ec48e2481c1a3bfe7f01745de9bce32707b47da969bf19ae048879a1edd}.
+The project verified 41 files and 40 entries in \path{SHA256SUMS.txt}. Read \path{DEPLOYMENT.md} and \path{build-manifest.txt} for package-relative paths and verify the extracted files before use.
+\item[FPGA bitstream] \path{hardware/ariane_xilinx.bit}, 11,443,738 bytes. SHA-256
+\path{cc6cb2ea8ee118ab946f59c622069d040102f046dff4c6ff553643e9aa042863}.
+The recovered Vivado 2025.2 project and synthesis records identify
+the target as \code{xc7k325tffg900-2}. The bitstream header identifies
+\code{7k325tffg900}. See \ManualAccess{hardware-audit.md}. Vivado loads it into the FPGA, including its embedded ROM. The recovered executable ROM bytes matched two saved netlists. Complete immutable RTL provenance and independent identification of the loaded design remain open.
+\item[Approved SD derivative] \path{images/sdcard.img}, 36,175,872 bytes. SHA-256
+\path{44c5a933ccba3224695d29a1ea75c9ad26341c1cd4b13e13f9657d9052c51ea8}.
+The SDK genimage configuration produces a protective MBR and GPT. ROM reads partition 1 and U-Boot reads FAT partition 2. Verify the raw payload, FAT contents and GPT before deployment. The later physical card has different GPT header metadata.
+\item[SDK build outputs] Under \path{install64_genesys2/}, \path{fw_payload.elf} supports host inspection. Its flat \path{fw_payload.bin} is the ROM input on partition 1 and contains the embedded \path{u-boot.bin}. The Linux \path{Image.gz}, packaged \path{u-boot.dtb} and \path{rootfs.cpio.gz} are inputs to host \code{mkimage}. The kernel unpacks the CPIO into initramfs and runs \path{/init}. Inspect the FIT configuration and compare extracted bytes to inputs before copying it into FAT. Compare raw firmware bytes to partition 1 and the FAT image to partition 2.
+\item[Original and derivative] The original SDK initramfs includes generated SSH host keys. The approved derivative removes the four keypairs and rebuilds the archive, FIT, FAT and SD image in separate staging. Kernel, Linux DTB and raw firmware are unchanged. The startup script regenerates host keys during boot. Use the original and derivative size/hash tables in \ManualAccess{sdk-build-report.md}; verify deployment files against the approved ZIP manifest.
+\item[Configuration inputs] The SDK and recursive submodule revisions above select the board configuration, patches and Buildroot recipe. Preserve the effective Buildroot and Linux \code{.config} files and package manifests with each build. Record the actual compiler, ABI, device tree and packaging configuration for candidate images.
+\end{description}
+\ManualAccess{boot-001a-git-transfer.md} records the transfer verification. Access for each new reader depends on repository or approved transfer access.
+
 \par

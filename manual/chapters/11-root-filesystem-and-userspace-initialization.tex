@@ -188,4 +188,25 @@ A compressed cpio archive can be inspected using:
 This lists the archive contents without extracting them.
 
 The actual generated archive should be inspected before making claims about the userspace components or root filesystem behaviour.
+
+
+\section{Controlled root filesystem change}
+\RunIn{Untested · overlay exercise}
+In a separate SDK build, inspect the effective Buildroot configuration for
+\code{BR2\_ROOTFS\_OVERLAY}. The pinned board defconfig uses \path{../rootfs}, relative to the Buildroot
+tree. In a fresh isolated SDK checkout, add \path{rootfs/etc/bringup-note}
+with the single line \code{CVA6 overlay check} and retain its source diff.
+From the SDK root on the Linux build host, run
+\code{make XLEN=64 BOARD=genesys2}. Save the effective configuration and
+build log. From \path{install64_genesys2/}, list the produced archive with
+the command in Section 11.8 and look for \path{etc/bringup-note}. Inspect the staged CPIO for the marker,
+metadata, expected init and runtime loader. Apply the approved derivative's
+host-key handling in separate staging before FIT and image promotion.
+Build a separate FIT, verify component bytes, run it as an alternate and
+check \path{/etc/bringup-note} at the shell. Reset to approved autoboot and
+confirm the baseline shell returns. If the overlay does not appear in the
+archive, check the effective overlay configuration and output directory
+before writing any media. For source-based applications, use a maintained
+Buildroot package rather than altering the generated target tree.
+
 \par
