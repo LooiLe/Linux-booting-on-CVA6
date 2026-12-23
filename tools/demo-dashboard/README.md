@@ -69,3 +69,9 @@ powershell -File tools/demo-dashboard/launch.ps1 -Python tools/demo-dashboard/.v
 ## Presentation topology
 
 Use the work computer and its local browser directly, or workplace-approved screen sharing to the personal laptop. The laptop can run the bundled documented replay offline. A future read-only remote viewer would be a separate approved service with a telemetry-only input, no raw UART and no serial or operator endpoints. The current executable server has no remote binding option. See the [design record](../../docs/demo-001v-design.md).
+
+## Inspect a live IPC message
+
+Open **IPC** and select an entry in **Message history**, or use **Previous message** and **Next message**. The selected message stays visible while the dashboard counts newer IPC messages. Use **Return to live IPC** to resume following the source. After the run, return to IPC to inspect its captured messages. A new run clears the previous history.
+
+The panel shows operation, client/service direction, captured request arguments or reply code and target round-trip duration. Expand **Original telemetry line** to see the source text. The observed-order hint uses adjacent matching telemetry and carries no wire request ID. **Advance target step** controls the target independently. Close **Live controls** for an unobstructed presentation view.

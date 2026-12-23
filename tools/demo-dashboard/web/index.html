@@ -24,8 +24,11 @@
 <div class="identity"><span>Client <b id="platform-client">—</b></span><span>Service <b id="platform-service">—</b></span><span>Workers <b id="platform-workers">—</b></span></div><button class="primary" id="open-ipc">Walk through the messages →</button></section>
 <section class="stage" data-stage="1" hidden><div class="heading"><h2>Follow a message through Linux</h2><p>The client sends requests on one pipe. The service replies on the other.</p></div>
 <div class="ipc-story"><div class="ipc-sequence"><div class="lane-heads"><div>Client <b id="client">PID —</b></div><div>Service <b id="service">PID —</b></div></div><svg id="ipc-sequence" role="img" aria-label="Sequence of observed IPC messages"></svg></div>
-<div class="ipc-reading"><div class="operation" aria-live="polite"><span id="ipc-caption">Ready to begin</span><strong id="operation">Start with the first message</strong><small id="ipc-result">Use Next message to reveal one event and hold it on screen.</small></div>
-<div class="ipc-controls" id="ipc-steps" hidden><strong id="ipc-progress"></strong><div><button id="ipc-prev">← Back</button><button class="primary" id="ipc-next">Next message →</button></div></div>
+<div class="ipc-reading"><div class="operation" aria-live="polite"><span id="ipc-caption">Ready to begin</span><strong id="operation">Start with the first message</strong><small id="ipc-meaning"></small><small id="ipc-result"></small><small id="ipc-pair"></small></div>
+<div class="ipc-controls" id="ipc-steps" hidden><strong id="ipc-progress"></strong><div><button id="ipc-prev">← Previous message</button><button class="primary" id="ipc-next">Next message →</button></div></div>
+<div class="ipc-live"><span id="ipc-follow"></span><button id="ipc-return" hidden>Return to live IPC</button></div>
+<details id="ipc-raw" hidden><summary>Original telemetry line</summary><pre id="ipc-line"></pre></details>
+<div class="ipc-history"><h3>Message history</h3><ol id="ipc-history" aria-label="Chronological IPC messages"></ol></div>
 <button id="ipc-continue" hidden>Continue to worker progress →</button>
 </div></div></section>
 <section class="stage" data-stage="2" hidden><div class="heading split"><div><h2>Worker progress</h2><p>Completed batches · same time and batch scales</p></div><strong id="window">No samples</strong></div>

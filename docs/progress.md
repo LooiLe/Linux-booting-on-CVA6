@@ -128,3 +128,7 @@ Confirmed GitHub `main` still points to `e5fb1d5e021daa7b853f3cbceb37be4ad1c963d
 ## 2026-12-10 — BOOT-001A.3 complete deployment derivative
 
 Regenerated the initramfs, FIT, FAT and SD image in a separate staging directory. Removed only the four SDK-provided SSH host keypairs; preserved remaining CPIO records and kept the original SDK outputs unchanged. The existing SSH startup generates missing keys at runtime. Verified payloads, FIT integrity, FAT readback and both GPT partitions offline. The revised SD image SHA-256 is `44c5a933ccba3224695d29a1ea75c9ad26341c1cd4b13e13f9657d9052c51ea8`. The [build report](sdk-build-report.md) records the original and revised hashes. The complete ZIP is prepared locally. Explicit commit/push approval and workplace transfer confirmation are pending. BOOT-001B and physical boot remain pending.
+
+## DEMO-002F IPC inspector
+
+Host-side IPC inspection and presentation readability changes are documented in [the DEMO-002F record](demo-002f-ipc-inspector.md). Validation uses mocked serial input and recorded scheduler evidence. The accepted R2 physical result remains in effect. The new inspector awaits a separately authorized physical rehearsal.

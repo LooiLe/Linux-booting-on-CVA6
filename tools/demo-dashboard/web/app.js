@@ -6,9 +6,10 @@ const stateColors = {done:"success", cancelled:"warning", expired:"warning"};
 let epoch = -1, cursor = 0, model, status, notice = "", replay = null, source = null;
 let held = null, buffered = 0, shownStage = 0, loading = false, replayRequest = 0, initialized = false;
 let guided = false;
+let selectedIPC = null, renderedHistory = null;
 const empty = () => ({platform:{}, ids:{tids:[]}, byTid:new Map(), samples:new Map(),
   polls:new Map(), jobs:new Map(), raw:[], checks:null, reaped:null, exit:null,
-  events:0, unknown:0, submitted:0, running:null, retained:null, ipc:null, stage:null, errors:0, history:[]});
+  events:0, unknown:0, submitted:0, running:null, retained:null, stage:null, errors:0, history:[]});
 model = empty();
 
 function note(message) {
@@ -17,11 +18,11 @@ function note(message) {
   set("notice", notice);
 }
 
-function drawIPC() {
+function drawIPC(history, position) {
   const d3=globalThis.d3;
   if (!d3) return;
   const svg=d3.select("#ipc-sequence").attr("viewBox","0 0 620 290");
-  const rows=model.history.slice(-5).map((event,index,array)=>({
+  const rows=history.slice(Math.max(0,position-4),position+1).map(({event},index,array)=>({
     ...event,y:28+index*54,current:index===array.length-1
   }));
   const left=62, right=558;
@@ -60,9 +61,7 @@ function apply(record, flashEvent) {
       model.stage = e.stage; break;
     case "request":
     case "response":
-      model.ipc = e;
-      model.history.push(e);
-      if (model.history.length>5) model.history.shift();
+      model.history.push(record);
       if (e.type === "response" && e.operation === "SUBMIT" && e.rc === 0) model.submitted++;
       break;
     case "worker": {
@@ -117,7 +116,9 @@ function graph() {
     const color=i===0?"#225fc2":"#087969";
     const left=(i%columns)*panelWidth;
     const panelTop=Math.floor(i/columns)*panelHeight;
-    const plot={x:left+46,w:panelWidth-72,h:Math.max(24,panelHeight-52)};
+    const axisLeft=ctx.measureText(num(yMax)).width+14;
+    const axisRight=ctx.measureText((xMax/1000).toFixed(1)+" s").width/2+10;
+    const plot={x:left+axisLeft,w:Math.max(1,panelWidth-axisLeft-axisRight),h:panelHeight-52};
     const top=panelTop+26;
     ctx.fillStyle=color;
     ctx.textAlign="center";
@@ -157,6 +158,7 @@ function graph() {
 }
 
 function showStage(n) {
+  if(shownStage!==n) window.scrollTo(0,0);
   shownStage=n;
   document.querySelectorAll(".stage").forEach(el => { el.hidden=Number(el.dataset.stage)!==n; });
   [...$("stages").children].forEach((el,i) => {
@@ -167,6 +169,73 @@ function showStage(n) {
   $("next").disabled=!replay||n===stages.length-1;
   set("stage-indicator",(n+1)+" / "+stages.length+" · "+stages[n]);
   document.querySelector('.stage[data-stage="'+n+'"] .heading').after($("guide"));
+}
+
+const ipcOperations = {
+  SUBMIT: ["Prime limit", "Deadline (ms)", "Submit a prime-count job"],
+  STATUS: ["Job ID", "Argument 2", "Query job state"],
+  CANCEL: ["Job ID", "Argument 2", "Request job cancellation"],
+  COLLECT: ["Job ID", "Consume flag", "Collect a job result"],
+  LIVE: ["Sample duration (s)", "Argument 2", "Request live worker observations"],
+  INFO: ["Argument 1", "Argument 2", "Query service information"]
+};
+
+function paintIPC() {
+  const view=held||model;
+  const history=view.history;
+  const pinned=!replay&&selectedIPC!==null;
+  const position=pinned?history.findIndex(row=>row.id===selectedIPC):history.length-1;
+  const row=history[position], event=row?.event;
+  const request=event?.type==="request";
+  const client="Client"+(view.ids.client==null?"":" (PID "+view.ids.client+")");
+  const service="Service"+(view.ids.service==null?"":" (PID "+view.ids.service+")");
+  set("ipc-caption",event?(request?client+" → "+service:service+" → "+client):"Awaiting IPC telemetry");
+  set("operation",event?(request?"Request · ":"Reply · ")+event.operation:"No message selected");
+  const [first,second,meaning]=ipcOperations[event?.operation]??["Argument 1","Argument 2",""];
+  set("ipc-meaning",meaning);
+  set("ipc-result",event?(request?first+" "+num(event.arg1)+" · "+second+" "+num(event.arg2):
+    "Return code "+num(event.rc)+" · "+num(event.rtt)+" µs round trip"):"");
+  const preceding=history[position-1]?.event;
+  set("ipc-pair",event?.type==="response"&&preceding?.type==="request"&&
+    preceding.operation===event.operation?"Follows message "+position+" · observed order":"");
+  $("ipc-result").className=event?.type==="response"&&event.rc!==0?"error":"";
+  $("ipc-raw").hidden=!row?.line;
+  set("ipc-line",row?.line??"");
+  $("ipc-return").hidden=!pinned;
+  set("ipc-follow",replay?"Replay":pinned?
+    "Inspecting · "+Math.max(0,model.history.length-position-1)+" newer IPC messages":"Following live");
+  if(!replay) {
+    $("ipc-steps").hidden=false;
+    $("ipc-continue").hidden=true;
+    set("ipc-progress",history.length?(position+1)+" / "+history.length+" messages":"No messages");
+    $("ipc-prev").disabled=position<=0;
+    $("ipc-next").disabled=position>=history.length-1;
+  }
+  const list=$("ipc-history");
+  const rows=replay?replay.rows.slice(replay.cuts[1],replay.cuts[2])
+    .filter(item=>["request","response"].includes(item.event?.type)):history;
+  if(renderedHistory?.source!==(replay||history)||renderedHistory?.count!==rows.length) {
+    const scroll=list.scrollTop;
+    list.replaceChildren(...rows.map((item,index)=>{
+      const entry=document.createElement("li"), button=document.createElement("button");
+      button.textContent=(index+1)+" · "+item.event.operation+
+        (item.event.type==="request"?" request":" reply");
+      button.dataset.id=item.id;
+      button.onclick=()=>{
+        if(replay) renderPrefix(replay.reveal(item.id));
+        else { selectedIPC=item.id; paintIPC(); }
+      };
+      entry.append(button);
+      return entry;
+    }));
+    list.scrollTop=scroll;
+    renderedHistory={source:replay||history,count:rows.length};
+  }
+  for(const button of list.querySelectorAll("button")) {
+    if(button.dataset.id===String(row?.id)) button.setAttribute("aria-current","true");
+    else button.removeAttribute("aria-current");
+  }
+  drawIPC(history,position);
 }
 
 function paint() {
@@ -197,21 +266,7 @@ function paint() {
   $("final-list").replaceChildren(...summary.map(([k,v])=>{
     const item=document.createElement("p"); item.textContent=k+" · "+v; return item;
   }));
-  const ipc=model.ipc;
-  set("ipc-caption",ipc?.type==="request"?"Client → service":ipc?.type==="response"?"Service → client":"Ready to begin");
-  set("operation",ipc ? (ipc.type==="request"?"Request · ":"Reply · ")+ipc.operation:"Start with the first message");
-  const requestDetails = {
-    SUBMIT:()=> "Prime limit "+num(ipc.arg1)+" · deadline "+num(ipc.arg2)+" ms",
-    STATUS:()=> "Job "+num(ipc.arg1),
-    CANCEL:()=> "Job "+num(ipc.arg1)+" · cancellation request",
-    COLLECT:()=> "Collect job "+num(ipc.arg1),
-    LIVE:()=> "Live sample duration "+num(ipc.arg1)+" s",
-    INFO:()=> "Query service information"
-  };
-  set("ipc-result",ipc?.type==="response" ? "Return "+ipc.rc+" · "+num(ipc.rtt)+" µs round trip" :
-    ipc?.type==="request" ? requestDetails[ipc.operation]?.() ?? "—" : "Use Next message to reveal one event and hold it on screen.");
-  $("ipc-result").className=ipc?.type==="response"&&ipc.rc!==0?"error":"";
-  drawIPC();
+  paintIPC();
   set("submitted","Submit replies: "+(model.submitted || "—"));
   set("running","Active status: "+(model.running==null?"—":"job "+model.running));
   set("queue","Retained "+num(model.retained));
@@ -379,7 +434,14 @@ function rebuild(stage) {
   renderPrefix(stage!==1&&first!==undefined?replay.reveal(first):rows);
 }
 function stepIPC(direction) {
-  if(replay?.stage!==1) return;
+  if(!replay) {
+    const history=(held||model).history;
+    const current=selectedIPC===null?history.length-1:history.findIndex(row=>row.id===selectedIPC);
+    const next=history[current+direction];
+    if(next) { selectedIPC=next.id; paintIPC(); }
+    return;
+  }
+  if(replay.stage!==1) return;
   const prefix=replay.ipcStep(direction);
   if(prefix) {
     renderPrefix(prefix);
@@ -430,15 +492,21 @@ async function tick() {
     status=await r.json();
     $("scheduler-link").hidden = !status.schedulerTrace;
     if (!replay && status.reset) {
+      const retainedIPC=status.epoch===epoch?model.history:[];
       model=empty();
-      if(!held) showStage(0);
+      model.history=retainedIPC.filter(row=>row.id<(status.events[0]?.id??Infinity));
+      if(status.epoch!==epoch) {
+        selectedIPC=null; held=null; buffered=0;
+        set("freeze","Pause display");
+      }
+      if(!held&&selectedIPC===null) showStage(0);
     }
     epoch=status.epoch; cursor=status.cursor;
     if (!replay) {
       const before=model.stage;
       status.events.forEach(record=>apply(record,!held&&!status.reset));
       if (held) buffered+=status.events.length;
-      else if(model.stage!==before && stageForLive[model.stage]!=null) showStage(stageForLive[model.stage]);
+      else if(selectedIPC===null && model.stage!==before && stageForLive[model.stage]!=null) showStage(stageForLive[model.stage]);
       const stale=status.source==="live"&&status.running&&status.age!=null&&status.age>20;
       const waiting=status.source==="live"&&status.running&&status.age==null;
       source=status.source;
@@ -447,6 +515,7 @@ async function tick() {
       set("connection",held?"Display paused · "+buffered+" new UART lines · "+status.status:
         stale?"No UART input for "+status.age+" s":waiting?"Waiting for first UART line":status.status);
       if (!held && (status.events.length||status.reset||previous!==status.status)) paint();
+      else if(held&&status.events.length) paintIPC();
     }
     $("live").hidden=!status.live_enabled;
     $("advance").hidden=!status.step;
@@ -498,6 +567,11 @@ $("previous").onclick=()=>selectStage(shownStage-1);
 $("next").onclick=()=>selectStage(shownStage+1);
 $("ipc-prev").onclick=()=>stepIPC(-1);
 $("ipc-next").onclick=()=>stepIPC(1);
+$("ipc-return").onclick=()=>{
+  selectedIPC=null;
+  if(!held) showStage(stageForLive[model.stage]??0);
+  paintIPC();
+};
 function guideStep(delta) {
   const steps=replay.walkthrough();
   const selected=steps.findLastIndex(index=>index<=replay.index);
@@ -537,7 +611,7 @@ $("play").onclick=()=>{
 $("freeze").onclick=()=>{
   if(held) {
     held=null; buffered=0;
-    showStage(stageForLive[model.stage]??0);
+    if(selectedIPC===null) showStage(stageForLive[model.stage]??0);
     paint();
     set("freeze","Pause display");
   } else {
@@ -549,7 +623,7 @@ $("freeze").onclick=()=>{
 $("connect").onclick=()=>{
   replayRequest++; loading=false; replay=null; held=null;
   $("guide").hidden=true;
-  model=empty(); epoch=-1; showStage(0); paint();
+  model=empty(); selectedIPC=null; epoch=-1; showStage(0); paint();
   control("connect");
 };
 $("disconnect").onclick=()=>control("disconnect");

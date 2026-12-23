@@ -23,3 +23,7 @@ Start with [shared project context](project-context.md). For rationale and compa
 Use [manual/](../manual/README.md) for the approved manual and `docs/` for engineering evidence. The migration is in the personal checkout based on `0d57572022800f2c83488c44d25d7b0520c351fb`. It covers Chapters 1–14 and Appendices A–E. The local A4 PDF passed compilation, link and visual checks. Living Project Progress synchronization is tracked separately. [Migration verification](../manual/migration-review.md)
 
 For later manual handoffs, record the reviewed commit and local paths, changed sections, PDF path, compilation results, visual checks and synchronization status.
+
+## DEMO-002F IPC inspector
+
+Host-side IPC inspection and presentation readability changes are documented in [the DEMO-002F record](demo-002f-ipc-inspector.md). Validation uses mocked serial input and recorded scheduler evidence. The accepted R2 physical result remains in effect. The new inspector awaits a separately authorized physical rehearsal.
