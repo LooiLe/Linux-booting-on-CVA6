@@ -137,8 +137,16 @@ See \ManualAccess{demo-002c-deployment.md} and
 remain with the corresponding experimental records, including
 \ManualAccess{demo-002e-r2-validation.md}.
 
+\RunIn{Accepted CPU 0 recording} DEMO-002D captured 493 scheduler switches
+with zero recorded loss. The 492 complete intervals cover 9.199234~s.
+Replay transition 18 schedules Worker B (TID 735) at monotonic
+2762.739120~s. Transition 19 switches from Worker B, still runnable, to
+Worker A (TID 734) at 2762.742158~s. The difference is 3.038~ms scheduled
+to Worker B. See \ManualAccess{demo-002d-validation.md} for capture
+boundaries and \ManualAccess{demo-002e-validation.md} for replay verification.
+
 \RunIn{DEMO-002F dashboard evidence} Host tests used mocked serial input
-for message inspection and replayed the accepted recorded scheduler bundle
-with 493 switches and 492 complete intervals. Prior R2 evidence remains
+for message inspection and replayed the accepted recorded scheduler bundle.
+Prior R2 evidence remains
 the physical dashboard result. DEMO-002F physical rehearsal is pending.
 See \ManualAccess{demo-002f-ipc-inspector.md}.

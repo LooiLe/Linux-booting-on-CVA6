@@ -196,7 +196,12 @@ Check that the load succeeds and the transferred byte count matches the intended
 
 Confirm the interactive prompt, DRAM/relocation information, SD/FAT access, successful FIT load and selected configuration. Retain serial output through Linux entry. If storage is absent, inspect SD/SPI and driver configuration; if FAT access fails, check partition layout and filesystem; if bootm fails, inspect FIT metadata, integrity and memory placement. If Linux is silent after handoff, investigate kernel entry, ISA, DTB and console (\hyperref[sec:12.4]{Section 12.4}). Avoid saving modified environment variables or writing storage during initial diagnostics.
 
-Acceptance: observed U-Boot handoff, successful image loading and Linux entry. On the first run, U-Boot 2026.04 autoboot loaded 13,476,736 bytes at \code{0x90000000}, verified all three FIT component hashes and decompressed Linux to \code{0x80200000}. The record captures autoboot without an interactive U-Boot prompt or echoed FAT command. See \hyperref[sec:D]{Appendix D}.
+U-Boot 2026.04 autoboot loaded 13,476,736 bytes at \code{0x90000000}
+and decompressed Linux to \code{0x80200000}. The three FIT SHA-256 checks
+establish component integrity. Signature authentication remains unverified.
+The capture shows autoboot without an interactive prompt or echoed FAT
+command. See \hyperref[sec:D]{Appendix D} for the run and
+\hyperref[sec:13.5]{Section 13.5} for the proposed trust chain.
 
 Verified FIT result: the generated FIT default configuration is standard, with Linux load/entry 0x80200000; extracted kernel, DTB and initramfs match the standalone artifacts. The decoded FIT DTB describes RV64/Sv39, 25 MHz timebase and UART 0x10000000 at 115200 baud. These are software descriptions, not proof of target configuration. See \hyperref[sec:D]{Appendix D} for the SD layout verification.
 
@@ -275,6 +280,11 @@ For repeatable deployment, use a version-controlled Buildroot root filesystem ov
 For an authorized serial application test, probe \code{base64} and \code{sha256sum}, then assemble the numbered chunks in a fresh temporary directory. Check the byte count and SHA-256 before running the ELF and record its output and exit status. The deployed loader and \code{libc.so.6} passed APP-001A host verification. If a present ELF reports a missing file, inspect the interpreter and libraries. For an illegal instruction, inspect the reported PC and CPU ISA. See \path{docs/app-001a-userspace.md} for the host checks and \hyperref[sec:app001b-evidence]{Appendix D} for the executed test. The first boot showed no on-target C compiler. The earlier bare-metal exercise used JTAG.
 
 \ManualFigure[htbp]{application}{Linux application workflow after the serial-shell milestone. APP-001B demonstrated native execution after UART transfer.}{fig:linux-app}[Linux application workflow]
+
+For a verified DEMO-001 run, record the online CPU count and both worker
+TIDs. On the one-CPU CVA6 baseline, both workers can make progress in a
+shared window by taking turns. They do not execute in parallel. Use
+\hyperref[sec:12.6]{Section 12.6} to interpret the timing evidence.
 
 \section{Preparing Boot Media}
 \label{sec:9.8}

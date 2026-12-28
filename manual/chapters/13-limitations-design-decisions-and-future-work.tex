@@ -28,7 +28,29 @@ Direct firmware-to-Linux boot, alternate OpenSBI firmware types, persistent root
 \section{Future Improvements}
 \label{sec:13.5}
 
-Secure Linux boot and custom accelerator integration are future work. The trust model and signature policy remain open. The current FIT checks establish component integrity.
+\RunIn{Proposed secure boot} Establish a hardware root of trust with a
+protected public-key anchor. Define how the FPGA configuration and its
+boot ROM enter the trust chain, including the policy for programming and
+debug access. An initial verifier would authenticate the combined
+OpenSBI/U-Boot payload before executing it, including the U-Boot verification
+key or control data. The authenticated U-Boot would then require a valid
+signature on the selected FIT configuration and verify the referenced
+kernel, DTB and initramfs digests before handoff \cite{ref47}, \cite{ref51}.
+
+\RunIn{Rollback and recovery} Enforce a minimum authorized version using
+protected state. Apply authentication and version policy to recovery and
+alternate boot routes as well as the normal route.
+
+\RunIn{Proposed acceptance} Confirm that an authorized current image reaches
+the expected shell and that authorized recovery works. Require rejection
+before execution for a modified firmware payload, altered FIT configuration
+or component, missing or untrusted signature, and correctly signed image
+below the version floor. Record the rejecting stage and recovery outcome.
+
+This design awaits implementation and validation. FPGA configuration
+security, OTP availability, key storage and signature algorithm support
+remain to be established. Custom accelerator integration is separate
+future work.
 
 \section{Release Readiness Checklist}
 \label{sec:13.6}

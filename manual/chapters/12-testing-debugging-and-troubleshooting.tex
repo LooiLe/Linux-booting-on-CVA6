@@ -65,6 +65,35 @@ For boot tests, start timestamped UART capture before programming and retain it 
 
 \RunIn{Disposition} Evidence paths and classes, limitations, and acceptance status (pass, fail, pending or deferred) with scope. Retain original logs in approved locations. See \path{docs/boot-validation.md} and \hyperref[sec:D]{Appendix D}.
 
+\Needspace{8\baselineskip}
+\RunIn{Task state and counters} A runnable task is eligible for CPU time,
+a running task is currently scheduled on the CPU, and a blocked task waits
+for an event before it can run again. Linux preserves the outgoing task's
+execution context so it can resume when next scheduled. A voluntary switch
+commonly follows a task blocking, while an involuntary switch can occur
+when the scheduler takes the CPU from a task that is still runnable.
+DEMO-001 reads both per-thread counters from procfs. Compare their changes
+for the same TID across the sampling window. The totals give no switch
+order or interval lengths.
+
+\RunIn{Compare the clocks} DEMO-001 uses monotonic elapsed time for the
+measurement window and a per-thread CPU clock for CPU time charged to
+each worker. The experimental kernel exposes \code{sched\_switch} through
+tracefs. A switch records the outgoing task and its state and the incoming
+task. In the accepted CPU~0 trace, a scheduled interval runs from a
+task's switch-in to the next switch. It can include interrupt handling.
+Use the interval as evidence of scheduling order and duration, without
+inferring switch overhead, a real-time bound or workload throughput.
+
+\RunIn{Validate the interval chain} Use the accepted capture's monotonic
+timestamps and ordered begin and end markers. Check for zero reported
+loss, agreement between written and stored entry counts, and continuity
+from each next PID to the following previous PID on the same CPU. Keep
+idle and other tasks in the timeline. Report the partial spans from the
+markers to the first and last switches separately from complete intervals.
+See \hyperref[sec:demo002a]{Appendix D} for the accepted capture and
+\ManualAccess{demo-002-tracing-plan.md} for the capture procedure.
+
 \clearpage
 \section{Troubleshooting Matrix}
 \label{sec:12.7}
