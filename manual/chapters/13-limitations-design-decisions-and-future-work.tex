@@ -28,6 +28,17 @@ Direct firmware-to-Linux boot, alternate OpenSBI firmware types, persistent root
 \section{Future Improvements}
 \label{sec:13.5}
 
+\RunIn{Published CVA6 proposal} Füreder et al.~\cite{ref52} describe an
+immutable Boot ROM as the root of trust. The ROM checks the digest of the
+public key supplied with the image against provisioned digests in one-time
+programmable (OTP) memory, with a revocation bit per digest. It then uses
+an authorized, non-revoked key to verify the next stage before executing it.
+Subsequent stages use keys embedded in previously authenticated software to
+verify the next stage. Under the proposed A/B flash scheme, the previous
+verified slot is retained and re-verified if the updated slot fails to boot.
+The authors report a QEMU simulation implementation. Integration on
+physical CVA6 was ongoing at publication.
+
 \RunIn{Proposed secure boot} Establish a hardware root of trust with a
 protected public-key anchor. Define how the FPGA configuration and its
 boot ROM enter the trust chain, including the policy for programming and
@@ -47,10 +58,11 @@ before execution for a modified firmware payload, altered FIT configuration
 or component, missing or untrusted signature, and correctly signed image
 below the version floor. Record the rejecting stage and recovery outcome.
 
-This design awaits implementation and validation. FPGA configuration
-security, OTP availability, key storage and signature algorithm support
-remain to be established. Custom accelerator integration is separate
-future work.
+The project trust model and signature algorithm await supervisor clarification.
+Before implementation, establish the FPGA configuration trust boundary and
+early firmware verifier, the available protected storage and key provisioning
+process, and the fallback policy under revocation and version constraints.
+Physical secure boot and custom accelerator integration remain future work.
 
 \section{Release Readiness Checklist}
 \label{sec:13.6}

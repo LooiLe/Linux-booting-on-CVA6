@@ -198,7 +198,7 @@ Confirm the interactive prompt, DRAM/relocation information, SD/FAT access, succ
 
 U-Boot 2026.04 autoboot loaded 13,476,736 bytes at \code{0x90000000}
 and decompressed Linux to \code{0x80200000}. The three FIT SHA-256 checks
-establish component integrity. Signature authentication remains unverified.
+establish component integrity. Authenticated boot would require trusted U-Boot to enforce a signature on the selected FIT configuration.
 The capture shows autoboot without an interactive prompt or echoed FAT
 command. See \hyperref[sec:D]{Appendix D} for the run and
 \hyperref[sec:13.5]{Section 13.5} for the proposed trust chain.
