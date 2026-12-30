@@ -40,23 +40,34 @@ The authors report a QEMU simulation implementation. Integration on
 physical CVA6 was ongoing at publication.
 
 \RunIn{Proposed secure boot} Establish a hardware root of trust with a
-protected public-key anchor. Define how the FPGA configuration and its
-boot ROM enter the trust chain, including the policy for programming and
-debug access. An initial verifier would authenticate the combined
+protected public-key anchor. The recovered FPGA Boot ROM is part of the
+loaded design and can change with the bitstream. Treat the configuration
+path as part of the trust boundary before relying on that ROM as a verifier.
+An initial verifier would authenticate the combined
 OpenSBI/U-Boot payload before executing it, including the U-Boot verification
 key or control data. The authenticated U-Boot would then require a valid
 signature on the selected FIT configuration and verify the referenced
 kernel, DTB and initramfs digests before handoff \cite{ref47}, \cite{ref51}.
 
-\RunIn{Rollback and recovery} Enforce a minimum authorized version using
-protected state. Apply authentication and version policy to recovery and
-alternate boot routes as well as the normal route.
+\RunIn{Image handling} Before using untrusted image fields, bound header
+and payload lengths, offsets, and load ranges. Authenticate metadata that
+controls loading, execution, key selection or version policy. Verification
+errors must prevent handoff. Allow recovery only through a path that
+enforces authentication and the authorized version floor using protected state.
+
+\RunIn{Update and debug policy} Define which UART update, JTAG and
+alternate boot paths are allowed in each deployment mode. Admitted paths
+must preserve verification and rollback policy. Scope development debug
+access separately from the authenticated-boot claim.
 
 \RunIn{Proposed acceptance} Confirm that an authorized current image reaches
 the expected shell and that authorized recovery works. Require rejection
 before execution for a modified firmware payload, altered FIT configuration
-or component, missing or untrusted signature, and correctly signed image
-below the version floor. Record the rejecting stage and recovery outcome.
+or component, malformed metadata, missing or untrusted signature, and a
+correctly signed image below the version floor. Confirm that disallowed boot
+paths cannot hand off to firmware. Record the rejecting stage and recovery
+outcome. Establish this acceptance baseline with a software verifier before
+evaluating accelerator integration.
 
 The project trust model and signature algorithm await supervisor clarification.
 Before implementation, establish the FPGA configuration trust boundary and
